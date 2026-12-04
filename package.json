@@ -1,0 +1,16 @@
+{
+  "name": "python-practice-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "db:setup": "node --env-file-if-exists=.env.local vercel/init_db.mjs",
+    "test:vercel": "node --test vercel/api.test.mjs"
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0"
+  }
+}

@@ -1,0 +1,8 @@
+__pycache__/
+*.sqlite3*
+dist/
+outputs/
+node_modules/
+.vercel/
+.env*
+!.env.example
