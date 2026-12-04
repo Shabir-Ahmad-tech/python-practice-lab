@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="158" height="39" viewBox="0 0 158 39" role="img" aria-labelledby="title">
+  <title id="title">Quick start</title>
+  <rect x=".5" y=".5" width="157" height="38" rx="8" fill="#1b3e30" stroke="#406553"/>
+  <path d="M15 12h12v10H15zM18 26h6m-3-4v4" fill="none" stroke="#edf7ee" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="37" y="25" fill="#edf7ee" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">Quick start</text>
+</svg>

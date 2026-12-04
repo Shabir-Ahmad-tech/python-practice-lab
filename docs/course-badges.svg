@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="636" height="39" viewBox="0 0 636 39" role="img" aria-labelledby="title">
+  <title id="title">30 days, 132 topics, 30 projects, 8 cheat sheets</title>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="650" text-anchor="middle">
+    <rect x="1" y="2" width="145" height="34" rx="9" fill="#e7f1dc" stroke="#b7cba9"/>
+    <text x="73" y="24" fill="#213726">30 days</text>
+    <rect x="156" y="2" width="145" height="34" rx="9" fill="#e2eee9" stroke="#acc6bc"/>
+    <text x="228" y="24" fill="#20392f">132 topics</text>
+    <rect x="311" y="2" width="145" height="34" rx="9" fill="#f8ebce" stroke="#d8c196"/>
+    <text x="383" y="24" fill="#513d1d">30 projects</text>
+    <rect x="466" y="2" width="168" height="34" rx="9" fill="#e9ecf8" stroke="#bec7e5"/>
+    <text x="550" y="24" fill="#303a61">8 cheat sheets</text>
+  </g>
+</svg>

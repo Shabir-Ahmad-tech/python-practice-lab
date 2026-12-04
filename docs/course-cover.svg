@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 326" width="1120" height="326" role="img" aria-labelledby="title desc">
+  <title id="title">Python Practice Lab course preview</title>
+  <desc id="desc">A beginner Python course with lessons and a code editor. A running total example adds three readings and prints 12.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#102620"/>
+      <stop offset="1" stop-color="#172f29"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0v32" fill="none" stroke="#afceb8" stroke-opacity=".10"/>
+    </pattern>
+    <clipPath id="corners"><rect width="1120" height="326" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#corners)">
+    <rect width="1120" height="326" fill="url(#background)"/>
+    <path d="M566 0h554v326H566z" fill="url(#grid)"/>
+    <path d="M0 320h1120v6H0z" fill="#d4f487"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <rect x="50" y="50" width="37" height="37" rx="8" fill="#d4f487"/>
+    <path d="m60 61 6 6-6 6m10 0h7" fill="none" stroke="#162620" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="100" y="74" font-size="15" font-weight="700" letter-spacing="1.4" fill="#dee9de">PYTHON PRACTICE LAB</text>
+    <text x="48" y="153" font-size="62" font-weight="700" letter-spacing="-2" fill="#f5faf3">Read a lesson.</text>
+    <text x="48" y="217" font-size="62" font-weight="700" letter-spacing="-2" fill="#d4f487">Run Python.</text>
+    <text x="51" y="263" font-size="21" fill="#d6e6d9">A 30-day course you can work through</text>
+    <text x="51" y="289" font-size="21" fill="#d6e6d9">one topic and one project at a time.</text>
+  </g>
+  <g transform="translate(561 54)" font-family="Consolas, Menlo, monospace" font-size="16">
+    <rect width="508" height="220" rx="12" fill="#101e1a" stroke="#547264"/>
+    <path d="M0 40h508M0 181h508" stroke="#3b554a"/>
+    <text x="19" y="26" fill="#d9e8df" font-size="14">running_total.py</text>
+    <circle cx="456" cy="20" r="3" fill="#708b7e"/>
+    <circle cx="470" cy="20" r="3" fill="#708b7e"/>
+    <circle cx="484" cy="20" r="3" fill="#708b7e"/>
+    <text x="19" y="70" fill="#edf3ef">total = <tspan fill="#f6ce90">0</tspan></text>
+    <text x="19" y="100" fill="#edf3ef"><tspan fill="#d4f487">for</tspan> reading <tspan fill="#d4f487">in</tspan> <tspan fill="#f6ce90">[2, 4, 6]</tspan>:</text>
+    <rect x="10" y="112" width="488" height="30" rx="4" fill="#264539"/>
+    <text x="55" y="133" fill="#f1f8ee">total += reading</text>
+    <text x="19" y="163" fill="#edf3ef"><tspan fill="#d4f487">print</tspan>(total)</text>
+    <text x="19" y="206" font-size="14" fill="#a7c5b0">OUTPUT</text>
+    <text x="485" y="207" text-anchor="end" fill="#d4f487" font-weight="bold">12</text>
+  </g>
+</svg>
