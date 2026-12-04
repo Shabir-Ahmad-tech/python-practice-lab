@@ -1,32 +1,59 @@
 # Python Practice Lab
 
-The public course follows Asabeneh Yetayeh’s 30 Days of Python. Each day is organized as a book of topic pages. Read the explanation beside the Python workspace, then open the topic practice page to try a change. Each day ends with two exercises and a project. Use **Lesson contents** to jump between topics or see more practice activities. The course map awards 10 XP once per completed course activity. All 308 original numbered exercises have an individual description, a link to the source requirements, and a workspace where learners can run code and record how they verified it. Some source exercises and later labs require a local Python environment.
+**Read a topic. Run the code. Build something.**
 
-## Put it on Vercel
+A 30-day Python course for beginners, with lessons beside a live code editor. Follow animated walkthroughs, try an example, then solve it yourself with hints and answer checks.
 
-1. Extract the Vercel source ZIP and push its contents to a Git repository. Import that repository into Vercel. Use the directory containing `vercel.json` as the project root. The configuration serves `web/` and routes classroom requests to a Node.js function. [Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json)
-2. For sign-in and classroom accounts, create an empty Turso libSQL database and obtain its database URL and auth token. Copy `.env.example` to `.env.local`, enter `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, then run `npm ci` and `npm run db:setup` from the project root to create the tables. [Turso TypeScript reference](https://docs.turso.tech/sdk/ts/reference)
-3. In the Vercel project's environment settings, add those two variables and `ADMIN_SETUP_CODE` for Production. Choose a new random setup code and keep all three values private. Deploy or redeploy after adding them. Guests can use the course without database configuration.
-4. Open `/#owner` on the Vercel domain and enter the setup code. Choose the administrator username and password, then open **Class**, select **Create invite link**, and select **Copy link**. Classmates open the link, sign in or create an account, and select **Join class**. A fresh Vercel deployment uses a new database and separate learner accounts. Browser-saved guest progress is specific to the original domain.
+[Quick start](#quick-start) · [Lesson flow](#lesson-flow) · [Classroom setup](#classroom-setup)
 
-## Run locally
+![Day 10 walkthrough showing a countdown from 3 to 0 next to the editable Python example](docs/loops-demo.gif)
 
-On Windows, double-click **Start Python Practice Lab.cmd**. It starts the local server and opens the lab in your browser. Keep the launcher window open while you study.
+## Lesson flow
 
-Open **Cheat sheets** to search the eight interactive references. The previews use built-in sample data. **Run Python** downloads the browser runtime and the relevant library when needed.
+**Learn → Run → Practice → Build**
 
-From a terminal, run `python -B server.py` and open `http://127.0.0.1:8000`. Browser exercises download a pinned Pyodide runtime. The server keeps local learner records in SQLite.
+- Work through **132 topics** one page at a time. Each day ends with **two exercises and a project**.
+- Use **eight searchable cheat sheets** for quick examples in Python, NumPy, Pandas, and more.
+- Pick up saved drafts and progress on your device. The workspace adapts to phones and desktop screens.
 
-To create a local owner, run `python -B server.py --admin <username>` and choose a password when prompted. Sign in with that account and create a class invite from the Class dashboard. Local and hosted accounts use separate databases.
+## Quick start
 
-## Classroom
+**Windows** · Double-click [Start Python Practice Lab.cmd](Start%20Python%20Practice%20Lab.cmd).
 
-Guests can use the full course and keep progress in their browser. Signed-in learners can save drafts and progress across devices. The owner sees class progress from enrollment onward and explicit submissions. Drafts and pre-enrollment progress remain private. Browser results describe practice checks. Local lab results and original exercise completion are recorded by learners.
+**Terminal** · Run `python -B server.py` with Python 3.8 or later.
 
-## Verify and build
+Once it starts, [open the lab](http://127.0.0.1:8000) or [jump to Day 10](http://127.0.0.1:8000/#day/10/learn/topic-1). The first browser run downloads Pyodide. A few setup activities use local tools.
 
-- `python -B -m unittest discover -s .` checks the local catalog and classroom API.
-- `python -B browser_check.py` checks desktop and mobile navigation, browser Python, saving, and local lab recording with Chrome and Playwright installed.
-- `node build_site.mjs` builds the Sites Worker. Run `node --test test_site.mjs` on Node 22 or later to verify hosted account separation against a local SQLite adapter.
-- `npm run test:vercel` exercises the Vercel handler against a temporary libSQL database using the production database adapter.
-- `python -B build_course.py` regenerates the catalog from the adjacent source checkout. The catalog links pin the upstream revision used when mapping the exercises.
+## Classroom setup
+
+<details>
+<summary>Set up a local class</summary>
+
+Run `python -B server.py --admin <username>` and choose a password. Start the lab, sign in, and open **Class** to create an invite link. Local learner records use SQLite.
+
+</details>
+
+<details>
+<summary>Deploy to Vercel and invite classmates</summary>
+
+1. Import this repository into Vercel with the repository root as the project directory.
+2. Create a Turso database. Copy [.env.example](.env.example) to `.env.local`, fill in `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, then run `npm ci` and `npm run db:setup`.
+3. Add both credentials and a private `ADMIN_SETUP_CODE` to Vercel, then deploy.
+4. Visit `/#owner` on your deployed site to create the owner account. Open **Class** to generate an invite. Classmates sign in and select **Join class**.
+
+The owner sees progress after enrollment and work students submit. Student drafts are private. Guest progress stays in the browser.
+
+</details>
+
+<details>
+<summary>Tests and builds</summary>
+
+- Local checks · `python -B -m unittest discover -s .`
+- Browser checks · `python -B browser_check.py` with Chrome and Playwright
+- Sites Worker · `node build_site.mjs` and `node --test test_site.mjs` with Node 22 or later
+- Vercel checks · `npm run test:vercel`
+- Regenerate the catalog · `python -B build_course.py` with an adjacent `30-Days-Of-Python` checkout
+
+</details>
+
+Curriculum adapted from [Asabeneh Yetayeh’s 30 Days of Python](https://github.com/Asabeneh/30-Days-Of-Python).
