@@ -1,4 +1,4 @@
-<h1 align="center">Python Practice Lab</h1>
+<h1 align="center">Python Practice Lab (Still in progress)</h1>
 
 <p align="center">
   <img src="docs/course-cover.svg" alt="Learn Python beside an editable workspace. A running-total example prints 12." width="1120">
