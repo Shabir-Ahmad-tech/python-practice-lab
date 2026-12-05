@@ -4,6 +4,7 @@ function pythonWorker() {
 
   self.onmessage = async ({ data }) => {
     let globals;
+    let pyplot;
     let started = false;
     let output = '';
     const append = line => {
@@ -15,6 +16,11 @@ function pythonWorker() {
         runtime = await loadPyodide({ indexURL });
       }
       if (data.packages?.length) await runtime.loadPackage(data.packages);
+      if (data.packages?.includes('matplotlib')) {
+        runtime.runPython('import matplotlib; matplotlib.use("Agg")');
+        pyplot = runtime.pyimport('matplotlib.pyplot');
+        pyplot.close('all');
+      }
       for (const [name, contents] of Object.entries(data.files || {})) {
         runtime.FS.writeFile(name, contents);
       }
@@ -27,10 +33,36 @@ function pythonWorker() {
       postMessage({ ready: true });
       const result = await runtime.runPythonAsync(data.code, { globals });
       if (result && typeof result.destroy === 'function') result.destroy();
-      postMessage({ output, success: true });
+      let plot;
+      if (pyplot) {
+        plot = runtime.runPython(`
+def _capture_chart():
+    import base64
+    from io import BytesIO
+    from matplotlib import pyplot as plt
+
+    if not plt.get_fignums():
+        return None
+    figure = plt.gcf()
+    width, height = figure.get_size_inches()
+    if width <= 0 or height <= 0:
+        return None
+    dpi = min(100, 840 / width, 560 / height)
+    with BytesIO() as buffer:
+        figure.savefig(buffer, format="png", dpi=dpi)
+        return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+_capture_chart()
+`);
+      }
+      postMessage({ output, plot, success: true });
     } catch (error) {
       postMessage({ output, success: false, startup: !started, error: String(error).slice(-4500) });
     } finally {
+      if (pyplot) {
+        pyplot.close('all');
+        pyplot.destroy();
+      }
       globals?.destroy();
     }
   };

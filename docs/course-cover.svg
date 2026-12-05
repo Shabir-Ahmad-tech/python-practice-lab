@@ -22,7 +22,7 @@
     <text x="100" y="74" font-size="15" font-weight="700" letter-spacing="1.4" fill="#dee9de">PYTHON PRACTICE LAB</text>
     <text x="48" y="153" font-size="62" font-weight="700" letter-spacing="-2" fill="#f5faf3">Read a lesson.</text>
     <text x="48" y="217" font-size="62" font-weight="700" letter-spacing="-2" fill="#d4f487">Run Python.</text>
-    <text x="51" y="263" font-size="21" fill="#d6e6d9">A 30-day course you can work through</text>
+    <text x="51" y="263" font-size="21" fill="#d6e6d9">From Python basics to your first ML model</text>
     <text x="51" y="289" font-size="21" fill="#d6e6d9">one topic and one project at a time.</text>
   </g>
   <g transform="translate(561 54)" font-family="Consolas, Menlo, monospace" font-size="16">

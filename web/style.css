@@ -27,25 +27,10 @@ main:focus{outline:none}
   gap: 0.65rem;
 }
 
-.guided-tiles, .guided-layout, .guided-practice {
+.guided-layout, .guided-practice {
   display: grid;
   gap: 1rem;
 }
-.guided-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.guided-tile {
-  display: grid;
-  gap: 0.4rem;
-  min-width: 0;
-  padding: 1rem 1.15rem;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--white);
-  text-decoration: none;
-}
-.guided-tile:hover { border-color: var(--green); }
-.guided-tile strong { font-size: 1.17rem; }
-.guided-tile strong span { color: var(--green); }
-.guided-tile > span:last-child { color: var(--muted); font-size: 0.92rem; }
 
 .guided-header {
   padding: clamp(1rem, 3vw, 2rem);
@@ -110,7 +95,7 @@ main:focus{outline:none}
 .guided-results li span { font-size: 0.875rem; }
 
 @media (max-width: 660px) {
-  .guided-tiles, .guided-layout, .guided-practice { grid-template-columns: 1fr; }
+  .guided-layout, .guided-practice { grid-template-columns: 1fr; }
   .guided-nav a { font-size: 0.875rem; }
   .guided-code code { font-size: 0.8rem; }
 }

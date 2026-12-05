@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/course-badges.svg" alt="30 days, 132 topics, 30 projects, and 8 cheat sheets" width="636">
+  <img src="docs/course-badges.svg" alt="36 lessons, Python for AI, 36 projects, and FastAPI" width="636">
 </p>
 
 <p align="center">
@@ -51,7 +51,7 @@ Once the server starts, [open the lab](http://127.0.0.1:8000) or [start Day 1](h
 
 ## Course map
 
-Each day ends with **two exercises and a project**. Expand a stage to see what you’ll learn and build.
+After the topic pages, take a **15-question quiz** with five easy, five medium, and five hard questions. Review the explanations, then finish the day’s **two exercises and project**. Signed-in learners can see their best quiz score and attempt count.
 
 <details>
 <summary><strong>Days 01–06 · First steps</strong></summary>
@@ -84,28 +84,45 @@ Handle files and packages, explore classes and web scraping, and work with NumPy
 <details>
 <summary><strong>Days 25–30 · Build for the web</strong></summary>
 
-Analyze orders with Pandas, then explore Flask, MongoDB, and APIs. Build and test a bookmark API.
-
-</details>
-
-## Classroom setup
-
-<details>
-<summary>Set up a local class</summary>
-
-Run `python -B server.py --admin <username>` and choose a password. Start the lab, sign in as owner, and open **Class** to create an invite link. Local learner records use SQLite.
+Analyze orders with Pandas, build Flask pages, and work with MongoDB. Use FastAPI to build and test a bookmark API.
 
 </details>
 
 <details>
-<summary>Deploy to Vercel and invite classmates</summary>
+<summary><strong>Days 31–36 · Python for AI</strong></summary>
+
+Build model inputs with NumPy, check data quality, chart the results with Matplotlib, and use SciPy to explore patterns. Train and evaluate a scikit-learn model in the capstone.
+
+</details>
+
+## Accounts and progress
+
+Days 1–3 are open to guests. Create an account to keep learning and save progress across sessions. **My account** shows progress, streaks, and achievements, with settings for your profile picture, display name, optional date of birth, and password.
+
+Complete both daily exercises and the project for each day, including the final machine-learning project on Day 36, to claim a printable course completion certificate.
+
+<details>
+<summary>Open the owner dashboard locally</summary>
+
+The lab uses SQLite locally. Run `python -B server.py --admin <username>` and choose a password if you are setting up a new owner account. Sign in as the owner and open **Owner dashboard** for learner activity and progress. To configure email sign-in and rotate the existing owner password locally, run `python -B server.py --owner-email <email>` and enter the password at the prompt.
+
+The dashboard shows 14 days of activity, participation and completion for each lesson, individual learner progress, and a CSV export of the filtered learner list. Sign-in, signup, and completion events appear from the reporting update onward. Existing lesson progress and study streaks carry forward.
+
+To copy the local database while the lab is running, use `python -B server.py --backup practice-backup.sqlite3`. Choose a new filename for each backup. You can open a backup with `python -B server.py --database practice-backup.sqlite3`.
+
+</details>
+
+<details>
+<summary>Deploy with a shared database</summary>
 
 1. Import this repository into Vercel with the repository root as the project directory.
 2. Create a Turso database. Copy [.env.example](.env.example) to `.env.local`, fill in `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, then run `npm ci` and `npm run db:setup`.
 3. Add both credentials and a private `ADMIN_SETUP_CODE` to Vercel, then deploy.
-4. Visit `/#owner` on your deployed site to create the owner account. Open **Class** to generate an invite. Classmates sign in and select **Join class**.
+4. Open `/#owner/setup` to create the owner account. Learners open the site and create their own accounts.
 
-The owner sees progress after enrollment and work students submit. Student drafts are private.
+For an existing shared database, run `npm run db:setup` before redeploying to add the reporting tables and indexes.
+
+The owner dashboard shows account and progress summaries. A date of birth is visible only in the learner’s own profile.
 
 </details>
 
@@ -116,7 +133,8 @@ The owner sees progress after enrollment and work students submit. Student draft
 - Browser checks · `python -B browser_check.py` with Chrome and Playwright
 - Sites Worker · `node build_site.mjs` and `node --test test_site.mjs` with Node 22 or later
 - Vercel checks · `npm run test:vercel`
-- Regenerate the catalog · `python -B build_course.py` with an adjacent `30-Days-Of-Python` checkout
+- Regenerate the original catalog source · `python -B build_course.py` with an adjacent `30-Days-Of-Python` checkout
+- Rebuild lesson data after curriculum edits · `npm run build:curriculum`
 
 </details>
 

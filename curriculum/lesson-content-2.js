@@ -861,111 +861,160 @@ if response['status'] == 200:
   ],
   29: [
     {
-      title: 'Map resource operations to Flask routes',
+      title: 'Start a FastAPI app and open its interactive docs',
       text: [
-        'Give the collection a path such as /api/bookmarks. Give an individual record a related path such as /api/bookmarks/2. Publish the expected request and response shapes along with status codes. Use Flask’s test client or an API test tool to send requests through your routes during development.',
-        'The resource can start as an in-memory data set. In a persisted version, keep the route contract and put PyMongo operations behind it. Convert ObjectId values to strings before putting them in JSON, and validate incoming IDs before querying.',
+        'A FastAPI app pairs a URL path and an HTTP method with a Python function. @app.get("/health") tells FastAPI to run the function on a GET request to /health. Returning a Python dictionary sends a JSON response.',
+        'Use Python 3.10 or newer for this local lab. In a virtual environment, run python -m pip install "fastapi[standard]". Save the example as app.py and run fastapi dev app.py --port 8001. Visit http://127.0.0.1:8001/docs to try the route.',
+        'FastAPI builds an OpenAPI description of the routes and data shapes. The interactive page at /docs uses that description. The raw description lives at /openapi.json.',
       ],
+      local: true,
+      code: `from fastapi import FastAPI
+
+app = FastAPI()
+
+@app.get("/health")
+def health():
+    return {"ready": True}`,
+      output: '{"ready":true}',
+      variation: 'Add a GET /welcome route that returns a short message, then try both routes from /docs.',
     },
     {
       title: 'Retrieve a collection or a record with GET',
       text: [
-        'The collection route returns a list of records, which can be empty. The individual route finds the requested ID and returns one record or a JSON error with status 404. When paging a large data set, use a stable ordering and a documented limit.',
-        'Return JSON using jsonify() or Flask’s response conversion for dictionaries. Verify content type and field values as well as the status code in your tests.',
+        'A collection URL such as /api/bookmarks returns a list, which may be empty. An item URL such as /api/bookmarks/2 returns one entry. In FastAPI, declare {bookmark_id} in the URL and bookmark_id: int in the function. FastAPI reads and validates the ID before calling your code.',
+        'Raise HTTPException(404, detail="Bookmark not found") when a valid ID is missing. A segment such as abc cannot become an integer and gets a validation response. Run this example with python app.py after installing "fastapi[standard]". TestClient makes requests without a running web server.',
       ],
       local: true,
-      code: `from flask import Flask, jsonify
+      code: `from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
 
-app = Flask(__name__)
+app = FastAPI()
 bookmarks = {1: {'id': 1, 'name': 'Sketch ideas'}}
 
-@app.route('/api/bookmarks', methods=['GET'])
+@app.get('/api/bookmarks')
 def list_bookmarks():
-    return jsonify(list(bookmarks.values()))
+    return list(bookmarks.values())
 
-@app.route('/api/bookmarks/<int:bookmark_id>', methods=['GET'])
-def get_bookmark(bookmark_id):
+@app.get('/api/bookmarks/{bookmark_id}')
+def get_bookmark(bookmark_id: int):
     record = bookmarks.get(bookmark_id)
     if record is None:
-        return jsonify(error='Bookmark not found'), 404
-    return jsonify(record)
+        raise HTTPException(status_code=404, detail='Bookmark not found')
+    return record
 
-with app.test_client() as client:
-    print(len(client.get('/api/bookmarks').get_json()))
-    print(client.get('/api/bookmarks/1').get_json()['name'])
-    print(client.get('/api/bookmarks/5').status_code)`,
-      output: '1\nSketch ideas\n404',
+if __name__ == '__main__':
+    with TestClient(app) as client:
+        print(len(client.get('/api/bookmarks').json()))
+        print(client.get('/api/bookmarks/1').json()['name'])
+        print(client.get('/api/bookmarks/5').status_code)
+        print(client.get('/api/bookmarks/abc').status_code)`,
+      output: '1\nSketch ideas\n404\n422',
+      variation: 'Add bookmark 5 and rerun the tests. Explain why the last response stays 422.',
     },
     {
       title: 'Create a resource with POST',
       text: [
-        'Read JSON from the request, check that it is an object, and verify that required fields have appropriate values. Create the record only after validation. Return 201 for a successful creation and include a Location header with the individual resource URL.',
-        'An in-memory example can assign integers. A real database can supply an ID and store the data durably. Choose a consistent error body so a client can show an invalid request without guessing what went wrong.',
+        'A Pydantic BaseModel lists the fields a JSON request body should contain. When a route receives a model parameter, FastAPI checks the body and gives the function a Python object. An invalid or missing field normally produces a 422 response before the route changes anything.',
+        'Declare 201 for a successful creation. Set a Location header to the URL where the client can retrieve the new record. The server assigns the ID and adds it to the response.',
+        'The schema below strips outside whitespace and then checks that the name has at least one character. An empty name and an all-space name both fail. The example assigns IDs in memory, so its records are lost when the program restarts.',
       ],
+      local: true,
+      code: `from typing import Annotated
+from fastapi import FastAPI, Response
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, StringConstraints
+
+app = FastAPI()
+bookmarks = []
+
+class BookmarkInput(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+@app.post('/api/bookmarks', status_code=201)
+def create_bookmark(item: BookmarkInput, response: Response):
+    record = {'id': len(bookmarks) + 1, 'name': item.name}
+    bookmarks.append(record)
+    response.headers['Location'] = f"/api/bookmarks/{record['id']}"
+    return record
+
+with TestClient(app) as client:
+    created = client.post('/api/bookmarks', json={'name': '  Study plan '})
+    invalid = client.post('/api/bookmarks', json={'name': ' '})
+    print(created.status_code, created.json()['name'])
+    print(created.headers['Location'])
+    print(invalid.status_code, len(bookmarks))`,
+      output: '201 Study plan\n/api/bookmarks/1\n422 1',
       check: ['What should a successful creation return?', ['404 with the collection path', '201 with the created record and its location', '204 with an error message'], 1, '201 reports creation and a Location header tells the client where to retrieve the new record.'],
     },
     {
       title: 'Replace or remove a record',
       text: [
         'For a PUT replacement, validate the whole new representation, check whether the target exists under your contract, and save the replacement under that ID. A PATCH route is available when you need to change selected fields. In either case, preserve server-controlled fields such as the record’s ID.',
-        'A DELETE route removes the identified record and can return 204 with an empty body. Choose how to handle a missing record and document that behavior. In MongoDB, replace_one() and delete_one() can match on _id. Check results to distinguish an existing record from an unknown ID.',
+        'In FastAPI, use @app.put() and @app.delete() to register the operations. A DELETE route can return Response(status_code=204) with an empty body. Raise HTTPException when the requested ID is missing. In a database version, use replace_one() and delete_one() and check the result to see whether the record existed.',
       ],
+      variation: 'Write down the expected status and body for a valid PUT, a valid DELETE, and a DELETE for an unknown ID. Use those expectations as test cases on the next page.',
     },
     {
       title: 'Test the create, replace, and delete sequence',
       text: [
-        'This local Flask example uses a temporary in-memory store and the test client. The checks send real Flask requests within the process. It shows persistence across requests to the same app while keeping the example independent of a database and a live listener.',
-        'Extend it with checks for missing names, unknown IDs, and the saved record after a valid PUT. For a deployed service, use persistent storage and add appropriate permission checks to operations that change data.',
+        'TestClient sends HTTP-style requests to a FastAPI app in the same Python process. Test an entire sequence. Create a bookmark, read the Location header, replace its name, and remove it. A GET after deletion checks that the record really went away.',
+        'The counter assigns a new ID even after you delete an old record. The dictionary keeps data until the application restarts. For a persistent version, store records in a database and validate IDs before querying.',
       ],
       local: true,
       code: `from itertools import count
-from urllib.parse import urlsplit
-from flask import Flask, jsonify, request
+from typing import Annotated
+from fastapi import FastAPI, HTTPException, Response
+from fastapi.testclient import TestClient
+from pydantic import BaseModel, StringConstraints
 
-app = Flask(__name__)
+app = FastAPI()
 bookmarks = {}
 ids = count(1)
 
-def read_name():
-    data = request.get_json(silent=True)
-    name = data.get('name') if isinstance(data, dict) else None
-    return name.strip() if isinstance(name, str) else ''
+class BookmarkInput(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
-@app.route('/api/bookmarks', methods=['POST'])
-def create_bookmark():
-    name = read_name()
-    if not name:
-        return jsonify(error='Name is required'), 400
-    record = {'id': next(ids), 'name': name}
-    bookmark_id = record['id']
-    bookmarks[bookmark_id] = record
-    return jsonify(record), 201, {'Location': f'/api/bookmarks/{bookmark_id}'}
+@app.get('/api/bookmarks')
+def list_bookmarks():
+    return list(bookmarks.values())
 
-@app.route('/api/bookmarks/<int:bookmark_id>', methods=['PUT'])
-def replace_bookmark(bookmark_id):
+@app.get('/api/bookmarks/{bookmark_id}')
+def read_bookmark(bookmark_id: int):
     if bookmark_id not in bookmarks:
-        return jsonify(error='Bookmark not found'), 404
-    name = read_name()
-    if not name:
-        return jsonify(error='Name is required'), 400
-    bookmarks[bookmark_id] = {'id': bookmark_id, 'name': name}
-    return jsonify(bookmarks[bookmark_id])
+        raise HTTPException(status_code=404, detail='Bookmark not found')
+    return bookmarks[bookmark_id]
 
-@app.route('/api/bookmarks/<int:bookmark_id>', methods=['DELETE'])
-def delete_bookmark(bookmark_id):
+@app.post('/api/bookmarks', status_code=201)
+def create_bookmark(item: BookmarkInput, response: Response):
+    bookmark_id = next(ids)
+    record = {'id': bookmark_id, 'name': item.name}
+    bookmarks[bookmark_id] = record
+    response.headers['Location'] = f'/api/bookmarks/{bookmark_id}'
+    return record
+
+@app.put('/api/bookmarks/{bookmark_id}')
+def replace_bookmark(bookmark_id: int, item: BookmarkInput):
+    read_bookmark(bookmark_id)
+    bookmarks[bookmark_id] = {'id': bookmark_id, 'name': item.name}
+    return bookmarks[bookmark_id]
+
+@app.delete('/api/bookmarks/{bookmark_id}', status_code=204)
+def delete_bookmark(bookmark_id: int):
     if bookmarks.pop(bookmark_id, None) is None:
-        return jsonify(error='Bookmark not found'), 404
-    return '', 204
+        raise HTTPException(status_code=404, detail='Bookmark not found')
+    return Response(status_code=204)
 
-with app.test_client() as client:
-    created = client.post('/api/bookmarks', json={'name': 'Music'})
-    location = urlsplit(created.headers['Location']).path
-    print(created.status_code, location)
-    updated = client.put(location, json={'name': 'Study music'})
-    print(updated.status_code, updated.get_json()['name'])
-    print(client.delete(location).status_code)
-    print(client.delete(location).status_code)`,
+if __name__ == '__main__':
+    with TestClient(app) as client:
+        created = client.post('/api/bookmarks', json={'name': 'Music'})
+        location = created.headers['Location']
+        print(created.status_code, location)
+        updated = client.put(location, json={'name': 'Study music'})
+        print(updated.status_code, updated.json()['name'])
+        print(client.delete(location).status_code)
+        print(client.get(location).status_code)`,
       output: '201 /api/bookmarks/1\n200 Study music\n204\n404',
+      variation: 'Add a test that posts a blank name and checks that the list size stays the same. Then try replacing an unknown ID and expect 404.',
     },
   ],
   30: [

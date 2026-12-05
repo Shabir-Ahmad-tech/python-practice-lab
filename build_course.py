@@ -43,7 +43,7 @@ Pandas|A DataFrame stores named data columns. A boolean mask selects rows that m
 Python on the web|A route associates a method and a URL path with a handler. The handler produces a response.|Create a response dictionary with status set to ok. Serialize it to JSON and print it.|import json\nresponse = {}|{"status": "ok"}|Pass the response dictionary into json.dumps().
 Python with MongoDB|MongoDB stores documents with fields. A filter specifies which documents should be returned.|Simulate a filter by printing the names whose active field is True.|devices = [{'name': 'rover', 'active': True}, {'name': 'arm', 'active': False}]|['rover']|Use a comprehension with a condition on each device's active field.
 APIs|An HTTP request includes a method and URL. Parse a JSON response before reading its fields.|Parse this sample API response and print its temperature value.|import json\nbody = '{"station":"lab","temperature":21}'|21|Use json.loads(body), then access the temperature key.
-Building an API|Validate incoming data before storing it. An API should return a useful response for invalid input.|Print accepted only when sensor is a nonempty string. Otherwise print invalid.|payload = {'sensor': ''}|invalid|Use payload.get('sensor') before checking its type and content.
+Build an API with FastAPI|Create typed routes and validate JSON before adding or updating records.|Print accepted only when sensor is a nonempty string. Otherwise print invalid.|payload = {'sensor': ''}|invalid|Use payload.get('sensor') before checking its type and content.
 Course review|Combining functions, lists, and error handling turns small exercises into programs you can explain and maintain.|Write a function that ignores values that cannot be converted to an integer and prints the sum of the valid values.|readings = ['2', 'offline', '5']\n# Write and call a function.|7|Try int(value) for each reading and handle ValueError inside the loop.'''
 
 # Task, setup, verification, and evidence are presented together in the lab.
@@ -55,7 +55,7 @@ LABS = {
     26: ('Run a Flask site', 'In a virtual environment install Flask. Create app.py with a Flask application and a GET route at / that returns Practice Lab. Run python -m flask --app app run.', 'From a second terminal, run curl.exe -i http://127.0.0.1:5000/ (curl on macOS/Linux). Expect HTTP 200 and Practice Lab in the response body.'),
     27: ('Query documents with PyMongo', 'Start a local MongoDB Community instance or use a classroom-provided test database. Install pymongo. Create a practice collection and insert two device documents, one active and one inactive.', 'Run python mongo_lab.py using a filter for active: true. Confirm only the active document is printed. Use test data and keep connection credentials out of submissions.'),
     28: ('Read a JSON API', 'Install requests in a virtual environment. Fetch https://jsonplaceholder.typicode.com/todos/1 with a timeout and parse the JSON after checking the response status.', 'Run python fetch_todo.py. Expect an integer id of 1. Test the failure path in a separate run by asking for a missing resource.'),
-    29: ('Build a telemetry API', 'Install Flask in a virtual environment. Add GET /readings and POST /readings, using an in-memory list. Validate the sensor field and use status 400 for malformed data.', 'Run python -m flask --app app run. GET /readings should start with an empty list. POST {"sensor":"front"} should return 201, and a second GET should include the new reading.'),
+    29: ('Build a FastAPI telemetry API', 'In a virtual environment, run python -m pip install "fastapi[standard]". Add GET /readings and POST /readings in app.py, using an in-memory list. Use a Pydantic model with a required sensor name.', 'Run fastapi dev app.py --port 8001 and open http://127.0.0.1:8001/docs. GET /readings should return an empty list. POST {"sensor":"front"} should return 201, and POST {} should return 422. GET again and verify that only the valid record was saved.'),
 }
 
 TRACES = {
@@ -95,10 +95,10 @@ from html.parser import HTMLParser\n# Subclass HTMLParser to handle tags and tex
 python -m venv .venv\n# This creates an isolated environment in the .venv folder.
 from statistics import mean\nprint(mean([2, 4, 6])) → 4
 import pandas as pd\nrows = pd.DataFrame({'port': [80, 443]})\nprint(len(rows)) → 2
-from flask import Flask\napp = Flask(__name__)\n\n@app.get('/health')\ndef health():\n    return {'alive': True}
+from flask import Flask\napp = Flask(__name__)\n\n@app.get('/')\ndef home():\n    return '<h1>Practice Lab</h1>'
 query = {'kind': 'motor'}\n# A PyMongo find(query) selects documents whose kind is motor.
 import json\nprint(json.loads('{"alive": true}')['alive']) → True
-if not isinstance(payload, dict):\n    return {'error': 'Expected an object'}, 400
+from fastapi import FastAPI\napp = FastAPI()\n\n@app.get('/health')\ndef health():\n    return {'ready': True}
 def safe_total(values):\n    return sum(value for value in values if isinstance(value, int))\n\nprint(safe_total([7, None, 2])) → 9'''.splitlines()
 
 
@@ -134,7 +134,8 @@ def source_tasks(path, day):
         yield {
             'id': f'source-{number}', 'kind': 'source', 'title': f'{level}Exercise {label}',
             'focus': goals[number - 1],
-            'prompt': 'Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.',
+            'prompt': ('Build the original API exercise using FastAPI. Use the original exercise to identify the fields and behavior, then follow the FastAPI worked examples for setup, routing, and tests.' if day == 29
+                       else 'Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.'),
             'source': f'{BASE}{path.relative_to(UPSTREAM).as_posix()}#L{line_no}',
         }
     if number != len(goals):
@@ -170,11 +171,13 @@ def build_course():
                   'example': {'code': example_code, 'result': example_result}, 'tasks': tasks}
         if day in TRACES:
             lesson['traceTitle'], lesson['trace'] = TRACES[day]
+        if day == 29:
+            lesson['documentation'] = 'https://fastapi.tiangolo.com/tutorial/'
         days.append(lesson)
     return days
 
 
 if __name__ == '__main__':
-    output = ROOT / 'web' / 'course.json'
+    output = ROOT / 'curriculum' / 'course.json'
     output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(build_course(), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

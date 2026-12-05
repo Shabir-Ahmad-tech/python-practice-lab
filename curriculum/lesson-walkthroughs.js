@@ -1,0 +1,157 @@
+// Each pair shows a step and the value, output, or state a learner should see.
+export const openingWalkthroughs = {
+  1: ['Run your first expression', [
+    ['python --version', 'Check that Python 3 is installed'],
+    ['python', 'Open the interactive shell'],
+    ['>>> 7 * 6', '42 · the shell displays the result'],
+    ['>>> exit()', 'Return to the terminal'],
+  ]],
+  2: ['Summarize a list with built-ins', [
+    ["measurements = [3, 8, 5]", 'Three measurements'],
+    ['len(measurements)', '3 · number of items'],
+    ['max(measurements)', '8 · largest item'],
+    ['sum(measurements)', '16 · all items added together'],
+  ]],
+  3: ['Follow a changing variable', [
+    ['stock = 5', 'Start with 5'],
+    ['stock += 3', 'Now 8'],
+    ['stock -= 2', 'Now 6'],
+    ['stock == 6', 'True · the values are equal'],
+  ]],
+  4: ['Build a string one piece at a time', [
+    ["'North' + ' '", "'North ' · includes a trailing space"],
+    ["label = 'North ' + 'Gate'", "'North Gate'"],
+    ['len(label)', '10 · the space counts too'],
+  ]],
+  5: ['Count items and check membership', [
+    ["tasks = ['label', 'weigh', 'label']", 'The list keeps both copies of label'],
+    ['len(tasks)', '3'],
+    ["'weigh' in tasks", 'True'],
+    ["'ship' in tasks", 'False'],
+  ]],
+  6: ['See what makes a tuple', [
+    ["('quiet')", "'quiet' · parentheses group the string"],
+    ["('quiet',)", "('quiet',) · the comma makes a tuple"],
+    ["len(('quiet',))", '1 · one item'],
+  ]],
+  7: ['Remove duplicates with a set', [
+    ["scans = ['north', 'south', 'north', 'west']", '4 scans, including a repeat'],
+    ['zones = set(scans)', 'north, south, west · each value appears once'],
+    ['len(zones)', '3 · unique zones'],
+  ]],
+  8: ['Follow a dictionary lookup', [
+    ['desk = {"room": 12, "open": True}', 'Each key points to a value'],
+    ['desk["room"]', '12 · the value for room'],
+    ['"room" in desk', 'True · membership checks keys'],
+    ['12 in desk', 'False · 12 is a value here'],
+  ]],
+  9: ['Follow a branch', [
+    ['balance = 8; cost = 6', 'Compare available money and price'],
+    ['balance >= cost', 'True'],
+    ['print("Purchase allowed")', 'The indented line runs'],
+    ['print("Check finished")', 'This line runs after the if block'],
+  ]],
+  12: ['Follow an import across files', [
+    ['conversion.py → minutes_to_seconds', 'Define the reusable function'],
+    ['from conversion import minutes_to_seconds as to_seconds', 'Make it available in main.py under a shorter name'],
+    ['to_seconds(3)', '180 · the function multiplies 3 by 60'],
+  ]],
+  13: ['Build a list with a comprehension', [
+    ['amounts = [3, 5, 7]', 'Start with three values'],
+    ['amount * 2 when amount is 3', '[6]'],
+    ['amount * 2 when amount is 5', '[6, 10]'],
+    ['amount * 2 when amount is 7', '[6, 10, 14]'],
+  ]],
+  14: ['Pass a function into another function', [
+    ['action = shift_by(3)', 'Create a function that adds 3'],
+    ['apply_twice(action, 4)', 'Start with 4'],
+    ['action(4)', '7 · the inner call returns first'],
+    ['action(7)', '10 · the outer call uses that result'],
+  ]],
+  15: ['Fix a syntax error using the traceback', [
+    ['if True', 'Python expects a colon before the indented block'],
+    ['SyntaxError: expected \':\'', 'Inspect the indicated line'],
+    ['if True:', 'Add the missing colon'],
+    ["    print('ready')", 'ready · the corrected block runs'],
+  ]],
+  16: ['Read the parts of a timestamp', [
+    ['opening = datetime(2026, 4, 16, 9, 30, tzinfo=timezone.utc)', '16 April 2026 at 09:30 UTC'],
+    ['opening.month', '4 · April'],
+    ['opening.hour, opening.minute', '(9, 30)'],
+  ]],
+  18: ['Choose match, search, or fullmatch', [
+    ["entry = 'room B24 is open'", 'The room code starts inside the text'],
+    ["re.match(r'[A-Z]\\d{2}', entry)", 'None · match starts at the beginning'],
+    ["re.search(r'[A-Z]\\d{2}', entry).group()", "'B24' · search scans the text"],
+    ["re.fullmatch(r'[A-Z]\\d{2}', 'C11')", 'Match · the whole string fits'],
+  ]],
+  19: ['Read a file one line at a time', [
+    ["with StringIO('North hall\\nEast hall\\n') as file:", 'Start at the beginning of the file-like object'],
+    ['file.readline().strip()', "'North hall' · advances to the next line"],
+    ['file.readlines()', "['East hall\\n'] · reads the remaining lines"],
+  ]],
+  20: ['See where pip installs a package', [
+    ['python -m pip --version', 'See the pip path and Python version'],
+    ['python -m pip install requests', 'Install requests for that interpreter'],
+    ['python -m pip show requests', 'Confirm the version and install location'],
+  ]],
+  21: ['Create two objects from one class', [
+    ['class Shelf:', 'Define what every Shelf can store'],
+    ["cupboard = Shelf('Cupboard')", 'This object uses the default capacity of 5'],
+    ["cart = Shelf('Cart', 2)", 'This object has a capacity of 2'],
+    ['cupboard.capacity, cart.capacity', '(5, 2) · each object has its own value'],
+  ]],
+  22: ['Turn HTML into a record', [
+    ['<h2>Study room</h2>', 'Start with a local HTML sample'],
+    ['BeautifulSoup(html, "html.parser")', 'Build a tree of HTML elements'],
+    ['soup.find("h2").get_text(strip=True)', "'Study room'"],
+    ['{"name": "Study room"}', 'Store the extracted name in a record'],
+  ]],
+  23: ['Follow a dependency into an isolated environment', [
+    ['python -m venv .venv', 'Create an environment for this project'],
+    ['Use the Python interpreter inside .venv', 'Commands target this project’s environment'],
+    ['python -m pip install requests', 'With the environment activated, install a project dependency'],
+  ]],
+  24: ['Compare the mean, median, and mode', [
+    ['waits = [2, 3, 3, 4, 13]', 'Five wait times, including one long wait'],
+    ['mean(waits)', '5 · total divided by 5'],
+    ['median(waits)', '3 · the middle value in order'],
+    ['mode(waits)', '3 · the most frequent value'],
+  ]],
+  25: ['Look up a value by its Series label', [
+    ["counts = pd.Series({'east': 7, 'west': 4})", 'Two values with named labels'],
+    ['counts.index.tolist()', "['east', 'west']"],
+    ["counts.loc['west']", '4 · select by label'],
+    ['counts.iloc[0]', '7 · select by position'],
+  ]],
+  26: ['Start a local Flask app', [
+    ['python -m pip install Flask', 'Install Flask in your project environment'],
+    ['app.py', 'Create the application and define a route'],
+    ['python -m flask --app app run', 'Start the local development server'],
+    ['http://127.0.0.1:5000/', 'Open the route in the browser'],
+  ]],
+  27: ['See how a database groups documents', [
+    ['lab', 'A database for the project'],
+    ['lab.readings', 'A collection that holds sensor readings'],
+    ['{"sensor": "front", "value": 8}', 'One document in the readings collection'],
+    ['{"sensor": "rear", "value": 12}', 'Another document in the same collection'],
+  ]],
+  28: ['Read a simple API contract', [
+    ['GET /sales', 'The client requests the sales summary'],
+    ['200 OK', 'The server reports success'],
+    ['Content-Type: application/json', 'The response body is JSON'],
+    ['{"rows": 3}', 'The body contains the documented rows field'],
+  ]],
+  29: ['Follow a request through FastAPI', [
+    ['GET /health', 'The client sends a request'],
+    ['@app.get("/health")', 'FastAPI finds the matching function'],
+    ['return {"ready": True}', 'The result becomes a JSON response'],
+    ['200 OK', 'The client receives {"ready": true}'],
+  ]],
+  30: ['Turn a capstone idea into a test', [
+    ['Goal: summarize a day of sales', 'Choose a small input you can check by hand'],
+    ['sales = [4, 6, 10]', 'These sales add up to 20'],
+    ['assert total_sales(sales) == 20', 'Compare the program output with the expected total'],
+    ['assert total_sales([]) == 0', 'Check what happens when there are no sales'],
+  ]],
+};

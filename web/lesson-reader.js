@@ -1,5 +1,3 @@
-import { topicDrills } from './topic-drills.js';
-
 export const reviewIds = ['exercise-1', 'exercise-2', 'project'];
 const labels = ['Exercise 1', 'Exercise 2', 'Project'];
 const topicUrl = (day, index) => '#day/' + day + '/learn/topic-' + (index + 1);
@@ -20,31 +18,42 @@ function inline(value, escape) {
     ? '<code>' + escape(part.slice(1, -1)) + '</code>' : escape(part)).join('');
 }
 
-function pagesFor(day, topics) {
+function pagesFor(day, topics, worked, finalDay) {
   const pages = topics.flatMap((topic, index) => {
     const url = topicUrl(day.day, index);
-    const drill = topicDrills[day.day]?.[index];
-    const practice = drill
-      ? { ...topic, ...drill, local: false, language: 'Python', code: drill.starter ?? topic.code, output: drill.expected }
-      : { local: true, reference: topic.code, language: topic.language,
-          prompt: topic.code ? 'Try the example with the tools described on the topic page. Change one part and record the result.'
-            : 'Explain this idea in your own words and give an example of where you would use it.',
-          hint: topic.check?.[3] || 'Describe your starting point, the step you took, and the result you observed.' };
+    const drill = topic.practice;
+    let practice;
+    if (drill) {
+      practice = { ...topic, ...drill, local: false, language: 'Python', code: drill.starter ?? topic.code,
+        output: drill.expected, variation: undefined };
+    } else if (topic.variation && topic.code && !isLocal(topic)) {
+      practice = { ...topic, prompt: topic.variation, variation: undefined, output: undefined };
+    } else {
+      practice = { local: true, reference: topic.code, language: topic.language,
+        prompt: topic.variation ?? (topic.code ? 'Try the example with the tools described on the topic page. Change one part and record the result.'
+          : 'Explain this idea in your own words and give an example of where you would use it.'),
+        hint: topic.check?.[3] || 'Describe your starting point, the step you took, and the result you observed.' };
+    }
     return [
       { url, title: topic.title, label: 'Topic ' + (index + 1) + ' of ' + topics.length, topic, activity: topic, reading: true },
       { url: url + '/exercise', title: topic.title, label: 'Topic practice', topic, activity: practice },
     ];
   });
+  for (const [index, topic] of worked.entries()) {
+    pages.push({ url: '#day/' + day.day + '/learn/worked-' + (index + 1),
+      title: topic.title, label: 'Worked example ' + (index + 1),
+      topic, activity: topic, reading: true, worked: true });
+  }
   for (const [index, id] of reviewIds.entries()) {
     const task = day.tasks.find(task => task.id === id);
-    if (task) pages.push({ url: practiceUrl(day.day, id), title: task.title, label: labels[index], task,
+    if (task) pages.push({ url: practiceUrl(day.day, id), title: task.title, label: id === 'project' && day.day === finalDay ? 'Final project' : labels[index], task,
       activity: { ...task, code: task.starter, output: task.expected } });
   }
   return pages;
 }
 
-export function showBook({ main, show, escape, execute, cancel, save, work, username, day, topics, references }, url) {
-  const pages = pagesFor(day, topics);
+export function showBook({ main, show, escape, execute, cancel, save, work, username, day, topics, worked = [], trace, nextDay, finalDay }, url) {
+  const pages = pagesFor(day, topics, worked, finalDay);
   const index = Math.max(0, pages.findIndex(page => page.url === url));
   const page = pages[index];
   if (!page) return;
@@ -55,12 +64,15 @@ export function showBook({ main, show, escape, execute, cancel, save, work, user
   const draft = read(draftKey) ?? record.draft ?? (isLocal(activity) ? '' : starter);
   const next = pages[index + 1];
   const previous = pages[index - 1];
-  const nextUrl = next?.url || (day.day < 30 ? '#day/' + (day.day + 1) + '/learn' : '#course');
-  const nextLabel = next?.label === 'Topic practice' ? 'Practice this topic'
-    : next?.reading ? 'Next topic' : next?.label || (day.day < 30 ? 'Next lesson' : 'Course map');
+  const quizUrl = '#day/' + day.day + '/quiz';
+  const beforeReviews = !page.task && next?.task?.id === 'exercise-1';
+  const nextUrl = beforeReviews ? quizUrl : next?.url || (nextDay ? '#day/' + nextDay + '/learn' : '#course');
+  const nextLabel = beforeReviews ? 'Take the lesson quiz' : next?.label === 'Topic practice' ? 'Practice this topic'
+    : next?.worked ? next.label : next?.reading ? 'Next topic'
+      : next?.label || (nextDay ? 'Next lesson' : 'Course map');
   const choices = page.reading ? activity.check : null;
   const lessonText = page.reading ? activity.text : activity.prompt.split('\n').filter(Boolean);
-  const visual = page.reading ? walkThrough(day, page.topic.title) : null;
+  const visual = page.reading && !page.worked ? page.topic.trace || (index === 0 ? trace : null) : null;
   const linkTo = (target, label, primary = false) => '<a class="' + (primary ? 'action' : 'button')
     + '" href="' + escape(target) + '">' + escape(label) + '</a>';
 
@@ -68,9 +80,10 @@ export function showBook({ main, show, escape, execute, cancel, save, work, user
     + '<header class="book-header"><div><p class="eyebrow">Day ' + String(day.day).padStart(2, '0') + ' · ' + escape(day.title)
     + '</p><h1>' + escape(page.title) + '</h1><p class="book-position">' + escape(page.label) + '</p></div>'
     + '<div class="book-header-actions"><details class="book-contents"><summary>Lesson contents</summary><nav aria-label="Lesson contents"><ol>'
-    + pages.filter(item => item.reading || item.task).map(item => '<li><a href="' + escape(item.url) + '"'
+    + pages.filter(item => item.reading || item.task).map(item => (item.task?.id === 'exercise-1'
+      ? '<li><a href="' + quizUrl + '">Lesson quiz</a></li>' : '') + '<li><a href="' + escape(item.url) + '"'
       + (item === page || (item.reading && item.topic === page.topic) ? ' aria-current="location"' : '') + '>'
-      + escape(item.task ? item.label + ' · ' + item.title : item.title) + '</a></li>').join('')
+      + escape(item.task || item.worked ? item.label + ' · ' + item.title : item.title) + '</a></li>').join('')
     + '</ol><a href="#day/' + day.day + '/practice/all">More practice activities →</a></nav></details>'
     + '<button class="button book-jump" type="button" data-book-jump>Go to workspace ↓</button></div></header>'
     + '<progress class="book-progress" value="' + (index + 1) + '" max="' + pages.length + '" aria-label="Position in lesson"></progress>'
@@ -79,16 +92,20 @@ export function showBook({ main, show, escape, execute, cancel, save, work, user
     + lessonText.map(text => '<p>' + inline(text, escape) + '</p>').join('') + '</div>'
     + (visual ? visualMarkup(visual[0], visual[1].length, escape) : '')
     + (choices ? checkpointMarkup(choices, escape) : '')
+    + (activity.variation ? '<section class="book-variation"><h3>Try a variation</h3><p>'
+      + inline(activity.variation, escape) + '</p></section>' : '')
     + details('Show hint', activity.hint, escape)
     + details('How to verify', activity.verify, escape)
     + (activity.input ? details('Example input', activity.input, escape, true) : '')
-    + (page.reading ? '<details class="book-references"><summary>Further reading</summary><ul><li><a href="' + escape(day.source)
-      + '" target="_blank" rel="noopener noreferrer">Original lesson ↗</a></li>' + references.map(([id, name]) =>
-        '<li><a href="#sheets/' + escape(id) + '">' + escape(name) + ' cheat sheet</a></li>').join('') + '</ul></details>' : '')
+    + (page.reading ? '<details class="book-references"><summary>Further reading</summary><ul>'
+      + (day.documentation ? '<li><a href="' + escape(day.documentation) + '" target="_blank" rel="noopener noreferrer">FastAPI tutorial ↗</a></li>' : '')
+      + '<li><a href="' + escape(day.source)
+      + '" target="_blank" rel="noopener noreferrer">' + (day.topics ? 'Documentation' : 'Original lesson') + ' ↗</a></li></ul></details>' : '')
     + '</section><section class="panel book-workbench" id="book-workspace" aria-labelledby="book-workspace-title" tabindex="-1">'
     + workspaceMarkup(activity, page.reading, draft, record.status || read(draftKey + ':done'), escape)
     + '</section></div><nav class="day-nav book-navigation" aria-label="Lesson page navigation"><span>'
-    + (previous ? linkTo(previous.url, '← Previous') : day.day > 1 ? linkTo('#day/' + (day.day - 1) + '/learn', '← Previous lesson') : '')
+    + (page.task?.id === 'exercise-1' ? linkTo(quizUrl, '← Lesson quiz') : previous ? linkTo(previous.url, '← Previous')
+      : day.day > 1 ? linkTo('#day/' + (day.day - 1) + '/learn', '← Previous lesson') : '')
     + '</span>' + linkTo(nextUrl, nextLabel + ' →', true) + '</nav></div>');
   const body = main.querySelector('.book');
   const workspace = body.querySelector('#book-workspace');
@@ -124,18 +141,21 @@ function workspaceMarkup(activity, reading, draft, completed, escape) {
   if (local) return heading + reference + editor + '<div class="controls"><button id="book-save" class="button">Save notes</button>'
     + '<button id="book-check" class="button primary">Record completion</button></div>' + output;
   const files = Object.entries(activity.files || {});
+  const plot = activity.packages?.includes('matplotlib')
+    ? '<img id="book-plot" class="book-plot" alt="Chart generated by your Python code" hidden>' : '';
   return heading + '<div class="workspace book-editor"><div class="terminal-head"><span>solution.py</span><span>Python</span></div>'
     + editor + '</div>' + (files.length ? '<details class="hint"><summary>Starter files</summary>' + files.map(([name, value]) =>
       '<strong>' + escape(name) + '</strong><pre class="book-static">' + escape(value) + '</pre>').join('') + '</details>' : '')
     + '<div class="controls"><button id="book-run" class="button' + (reading ? ' primary' : '') + '">Run Python</button>'
     + (reading || activity.output === undefined ? '' : '<button id="book-check" class="button primary">Check answer</button>')
-    + '<button id="book-stop" class="button" hidden>Stop</button><button id="book-reset" class="button">Reset</button></div>' + output + expected;
+    + '<button id="book-stop" class="button" hidden>Stop</button><button id="book-reset" class="button">Reset</button></div>' + output + plot + expected;
 }
 
 function bindWorkspace({ workspace, activity, starter, draftKey, execute, cancel, save }) {
   const editor = workspace.querySelector('#book-editor');
   if (!editor) return;
   const output = workspace.querySelector('#book-output');
+  const plot = workspace.querySelector('#book-plot');
   const stop = workspace.querySelector('#book-stop');
   const buttons = [...workspace.querySelectorAll('button:not(#book-stop)')];
 
@@ -150,6 +170,7 @@ function bindWorkspace({ workspace, activity, starter, draftKey, execute, cancel
     write(draftKey, starter);
     output.dataset.result = '';
     output.textContent = 'Output appears here.';
+    if (plot) plot.hidden = true;
     editor.focus();
   });
   stop?.addEventListener('click', () => cancel('Run stopped.'));
@@ -181,16 +202,21 @@ function bindWorkspace({ workspace, activity, starter, draftKey, execute, cancel
     }
     busy(true);
     stop.hidden = false;
+    if (plot) plot.hidden = true;
     output.dataset.result = '';
     output.textContent = 'Starting Python…';
     try {
       const result = await execute({ code, input: activity.input, files: activity.files, packages: activity.packages });
       if (!output.isConnected) return;
       if (result.startup) throw new Error('Python could not load. Check your connection and try again.');
-      const actual = normalize(result.output);
+      const actual = normalize(result.output ?? '');
       if (!result.success) throw new Error([actual, result.error].filter(Boolean).join('\n') || 'Python could not run this code.');
+      if (plot && typeof result.plot === 'string' && result.plot.length < 3000000 && /^[A-Za-z0-9+/]+={0,2}$/.test(result.plot)) {
+        plot.src = 'data:image/png;base64,' + result.plot;
+        plot.hidden = false;
+      }
       if (!grade) {
-        output.textContent = actual || 'Finished without printed output.';
+        output.textContent = actual || (plot && !plot.hidden ? 'Chart ready.' : 'Finished without printed output.');
         return;
       }
       const correct = actual === normalize(activity.output);
@@ -228,30 +254,6 @@ function bindCheckpoint(body, check) {
     button.dataset.answerResult = correct ? 'correct' : 'retry';
     body.querySelector('.chapter-feedback').textContent = correct ? 'Correct. ' + check[3] : 'Try again. Review the example.';
   });
-}
-
-function walkThrough(day, title) {
-  if (day.day === 10 && /while/i.test(title)) return ['Follow a countdown',
-    [['count = 3', '3'], ['count -= 1', '2'], ['count -= 1', '1'], ['count -= 1', '0'], ['count > 0', 'False · stop']]];
-  if (day.day === 4 && /slic/i.test(title)) return ['Walk through a slice',
-    [['word = "python"', 'p · y · t · h · o · n'], ['start = 1', 'Start at y'], ['stop = 4', 'Stop before o'], ['word[1:4]', 'yth']]];
-  if (day.day === 9 && /^if\b/i.test(title)) return ['Follow a branch',
-    [['score = 72', 'Set the score'], ['score >= 60', 'True'], ['print("pass")', 'pass']]];
-  if (day.trace && /for with|append|defining/i.test(title)) return [day.traceTitle, day.trace];
-  const demos = {
-    7: ['shared|operations', 'Compare two sets', [['A = {1, 2}', 'Left set'], ['B = {2, 3}', 'Right set'], ['A & B', '{2}'], ['A | B', '{1, 2, 3}']]],
-    8: ['keys|access', 'Follow a dictionary lookup', [['scores = {"Mina": 8}', 'Key → value'], ['scores["Mina"]', '8'], ['scores.get("Jin", 0)', '0 · default']]],
-    13: ['filter', 'Filter a list', [['[2, 5, 8]', 'Start with three values'], ['2 > 4', 'Skip 2'], ['5 > 4', 'Keep 5'], ['8 > 4', 'Keep 8'], ['[n for n in values if n > 4]', '[5, 8]']]],
-    16: ['format', 'From text to a date and back', [['"2027-03-04"', 'Input text'], ['strptime(…, "%Y-%m-%d")', 'A datetime object'], ['strftime("%d/%m")', '"04/03"']]],
-    17: ['handle exceptions', 'Follow the exception path', [['int("12")', 'Returns 12'], ['int("oops")', 'Raises ValueError'], ['except ValueError:', 'Runs the recovery block']]],
-    19: ['JSON', 'Trace JSON conversion', [['\'{"ready": true}\'', 'JSON text'], ['json.loads(text)', 'Python dictionary'], ['data["ready"]', 'True']]],
-    21: ['change state', 'Follow an object’s state', [['counter = Counter()', 'Count starts at 0'], ['counter.add()', 'Count becomes 1'], ['counter.add()', 'Count becomes 2']]],
-    24: ['along an axis', 'Sum a matrix', [['[[1, 2], [3, 4]]', 'Two rows'], ['grid.sum(axis=0)', '[4, 6] · column totals'], ['grid.sum(axis=1)', '[3, 7] · row totals']]],
-    25: ['filter, sort', 'Filter and sort rows', [['cups = [4, 2, 5]', 'Three rows'], ['cups >= 4', 'Keep 4 and 5'], ['sort_values(ascending=False)', '5, 4']]],
-    28: ['request and response', 'Follow a request', [['GET /sales', 'Client asks for sales'], ['200 OK', 'Server accepts the request'], ['{"rows": 3}', 'Client receives JSON']]],
-  };
-  const demo = demos[day.day];
-  return demo && new RegExp(demo[0], 'i').test(title) ? [demo[1], demo[2]] : null;
 }
 
 function visualMarkup(title, count, escape) {

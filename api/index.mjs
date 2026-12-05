@@ -1,9 +1,14 @@
-import course from '../web/course.json' with { type: 'json' };
+import catalog from '../curriculum/catalog.json' with { type: 'json' };
+import lessons from '../curriculum/lessons.json' with { type: 'json' };
+import quizzes1 from '../curriculum/quizzes-1.json' with { type: 'json' };
+import quizzes2 from '../curriculum/quizzes-2.json' with { type: 'json' };
+import quizzes3 from '../curriculum/quizzes-3.json' with { type: 'json' };
 import { createSiteWorker } from '../site_worker.mjs';
 import { dbAdapter, openDatabase } from '../vercel/database.mjs';
 
-const worker = createSiteWorker(course, {}, 'X-Forwarded-For');
-const actions = new Set(['me', 'work', 'class', 'login', 'signup', 'owner-setup', 'logout', 'invite', 'join', 'save', 'import', 'submit']);
+const worker = createSiteWorker(catalog, {}, 'X-Forwarded-For', lessons, { ...quizzes1, ...quizzes2, ...quizzes3 });
+const actions = new Set(['me', 'work', 'owner', 'owner-picture', 'catalog', 'lesson', 'certificate', 'profile', 'avatar', 'password',
+  'login', 'signup', 'owner-setup', 'logout', 'save', 'import', 'quiz']);
 export function createVercelApi(env, connect = openDatabase) {
   let database;
   return { async fetch(request) {
@@ -12,15 +17,10 @@ export function createVercelApi(env, connect = openDatabase) {
     const action = actions.has(originalAction) ? originalAction : url.searchParams.get('labAction');
     if (!actions.has(action)) return Response.json({ error: 'Page not found.' }, { status: 404 });
     const configured = env.TURSO_DATABASE_URL && env.TURSO_AUTH_TOKEN;
-    if (!configured) {
-      return action === 'me' && request.method === 'GET'
-        ? Response.json({ user: null }, { headers: { 'Cache-Control': 'no-store' } })
-        : Response.json({ error: 'Classroom storage is not configured. You can still practice as a guest.' }, { status: 503 });
-    }
-    database ??= dbAdapter(connect(env));
+    if (configured && action !== 'catalog') database ??= dbAdapter(connect(env));
     url.pathname = `/api/${action}`;
-    url.search = '';
-    return worker.fetch(new Request(url, request), { DB: database, ADMIN_SETUP_CODE: env.ADMIN_SETUP_CODE });
+    url.searchParams.delete('labAction');
+    return worker.fetch(new Request(url, request), { DB: configured ? database : undefined, ADMIN_SETUP_CODE: env.ADMIN_SETUP_CODE });
   } };
 }
 

@@ -4029,7 +4029,7 @@
       ]
     },
     "example": {
-      "code": "from flask import Flask\napp = Flask(__name__)\n\n@app.get('/health')\ndef health():\n    return {'alive': True}",
+      "code": "from flask import Flask\napp = Flask(__name__)\n\n@app.get('/')\ndef home():\n    return '<h1>Practice Lab</h1>'",
       "result": ""
     },
     "tasks": [
@@ -4225,13 +4225,13 @@
   },
   {
     "day": 29,
-    "title": "Building an API",
-    "summary": "Validate incoming data before storing it. An API should return a useful response for invalid input.",
+    "title": "Build an API with FastAPI",
+    "summary": "Create typed routes and validate JSON before adding or updating records.",
     "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/29_Day_Building_API/29_building_API.md",
     "guide": {
-      "concept": "An API server accepts input from clients. Validation prevents malformed requests from changing the stored records.",
-      "build": "A telemetry API with a route for reading records and another for creating one.",
-      "check": "Try an empty list, a valid record, and a malformed record. Confirm that only valid submissions change the list.",
+      "concept": "FastAPI maps requests to Python functions and checks typed inputs before calling those functions.",
+      "build": "A FastAPI service for creating, reading, replacing, and deleting records.",
+      "check": "Test creation, lookup, update, deletion, and invalid input with TestClient or the interactive docs.",
       "ideas": [
         "Use resource paths such as /readings, with separate methods to read and create entries.",
         "Validate required fields and return a clear 4xx response for invalid requests.",
@@ -4239,7 +4239,7 @@
       ]
     },
     "example": {
-      "code": "if not isinstance(payload, dict):\n    return {'error': 'Expected an object'}, 400",
+      "code": "from fastapi import FastAPI\napp = FastAPI()\n\n@app.get('/health')\ndef health():\n    return {'ready': True}",
       "result": ""
     },
     "tasks": [
@@ -4265,32 +4265,32 @@
         "id": "exercise-2",
         "kind": "python",
         "title": "Validate a POST body before creating a record",
-        "prompt": "Complete create_bookmark(payload). If payload is missing a title, or the title is not a string or is blank after stripping, return (400, {'error': 'Title is required'}) without adding anything. Otherwise strip the title, build a record with id 1 and that title, append it to records, and return (201, RECORD). For both fixtures print 'STATUS MESSAGE', using title or error as the message. Finish with 'Stored: N'.",
+        "prompt": "Practice the rules a FastAPI request model will enforce. Complete create_bookmark(payload). Return (422, {'error': 'Title is required'}) if title is missing, is not a string, or is blank after stripping. Otherwise strip the title, build and append a record with id 1, and return (201, RECORD). Print 'STATUS MESSAGE' for each fixture, using title or error for MESSAGE. Finish with 'Stored: N'.",
         "starter": "records = []\npayloads = [{\"title\": \"  Maps  \"}, {\"title\": \" \"}]\n\ndef create_bookmark(payload):\n    pass\n\nfor payload in payloads:\n    # Print the status and title or error from create_bookmark().\n    pass\n# Print the size of records.",
-        "expected": "201 Maps\n400 Title is required\nStored: 1",
+        "expected": "201 Maps\n422 Title is required\nStored: 1",
         "hint": "Check the title's type before you call strip(). Append only after all checks pass."
       },
       {
         "id": "project",
         "kind": "local",
         "title": "Implement and test a complete bookmark lifecycle",
-        "prompt": "Create app.py in a local virtual environment with Flask installed. Use an in-memory dictionary to store bookmarks with an integer id and a nonempty title. Add POST /api/bookmarks to validate and create a record with status 201 and a Location header, GET /api/bookmarks/<int:bookmark_id> to retrieve a record or return JSON with status 404, and PUT and DELETE on that same detail path to replace or remove it. PUT should return the updated record with status 200. A successful DELETE should return 204 with an empty body. In a separate local Python script, use app.test_client() to verify the lifecycle without starting a server.",
-        "hint": "Store the record under its integer ID and use request.get_json() when reading POST and PUT data. The Location header from POST gives you the detail path for the other requests.",
-        "verify": "Post {'title': 'Maps'} and expect 201 with /api/bookmarks/1 as the Location path. GET that path and expect 200 with title 'Maps'. PUT {'title': 'Trail maps'} and expect 200 with the new title. DELETE the path and expect 204 with an empty body. GET it again and expect 404."
+        "prompt": "Create app.py in a virtual environment. Run python -m pip install \"fastapi[standard]\". Use a Pydantic model to accept a nonempty title. Store bookmarks in a dictionary with separate integer IDs. Add GET and POST at /api/bookmarks, and GET, PUT, and DELETE at /api/bookmarks/{bookmark_id}. Return 201 and a Location header on create, 204 with an empty body on delete, and 404 for a missing item. Test the API in a separate script with fastapi.testclient.TestClient.",
+        "hint": "Annotate bookmark_id as int. Use a Pydantic model parameter for POST and PUT, and raise HTTPException for a missing ID. Use a counter so an ID is not reused after deletion.",
+        "verify": "POST a blank title and expect 422. POST {'title': 'Maps'} and expect 201 and Location /api/bookmarks/1. GET that path, then PUT {'title': 'Trail maps'} and check the new title. DELETE it and confirm the body is empty and GET now returns 404."
       },
       {
         "id": "lab",
         "kind": "local",
-        "title": "Build a telemetry API",
-        "prompt": "Install Flask in a virtual environment. Add GET /readings and POST /readings, using an in-memory list. Validate the sensor field and use status 400 for malformed data.",
-        "verify": "Run python -m flask --app app run. GET /readings should start with an empty list. POST {\"sensor\":\"front\"} should return 201, and a second GET should include the new reading."
+        "title": "Build a FastAPI telemetry API",
+        "prompt": "In a virtual environment, run python -m pip install \"fastapi[standard]\". Add GET /readings and POST /readings in app.py, using an in-memory list. Use a Pydantic model with a required sensor name.",
+        "verify": "Run fastapi dev app.py --port 8001 and open http://127.0.0.1:8001/docs. GET /readings should return an empty list. POST {\"sensor\":\"front\"} should return 201, and POST {} should return 422. GET again and verify that only the valid record was saved."
       },
       {
         "id": "source-1",
         "kind": "source",
         "title": "Exercise 1",
         "focus": "Implementing and testing the course API",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
+        "prompt": "Build the original API exercise using FastAPI. Use the original exercise to identify the fields and behavior, then follow the FastAPI worked examples for setup, routing, and tests.",
         "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/29_Day_Building_API/29_building_API.md#L499"
       },
       {
@@ -4300,7 +4300,8 @@
         "prompt": "Extend your POST route to reject a reading without a numeric value, then verify both the accepted and rejected responses.",
         "optional": true
       }
-    ]
+    ],
+    "documentation": "https://fastapi.tiangolo.com/tutorial/"
   },
   {
     "day": 30,

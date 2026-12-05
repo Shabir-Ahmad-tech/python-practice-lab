@@ -790,7 +790,7 @@ if name:
     bookmarks[1] = {'name': name}
     print('201', bookmarks[1]['name'])
 else:
-    print('400 Name is required')`
+    print('422 Name is required')`
     ),
     exercise(
       'Set the target ID to 1 so deletion succeeds. Check the status and number of remaining records.',

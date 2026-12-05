@@ -549,7 +549,7 @@ TASKS_2 = {
         ),
         _python(
             "exercise-2", "Validate a POST body before creating a record",
-            "Complete create_bookmark(payload). If payload is missing a title, or the title is not a string or is blank after stripping, return (400, {'error': 'Title is required'}) without adding anything. Otherwise strip the title, build a record with id 1 and that title, append it to records, and return (201, RECORD). For both fixtures print 'STATUS MESSAGE', using title or error as the message. Finish with 'Stored: N'.",
+            "Practice the rules a FastAPI request model will enforce. Complete create_bookmark(payload). Return (422, {'error': 'Title is required'}) if title is missing, is not a string, or is blank after stripping. Otherwise strip the title, build and append a record with id 1, and return (201, RECORD). Print 'STATUS MESSAGE' for each fixture, using title or error for MESSAGE. Finish with 'Stored: N'.",
             '''
             records = []
             payloads = [{"title": "  Maps  "}, {"title": " "}]
@@ -562,14 +562,14 @@ TASKS_2 = {
                 pass
             # Print the size of records.
             ''',
-            "201 Maps\n400 Title is required\nStored: 1",
+            "201 Maps\n422 Title is required\nStored: 1",
             "Check the title's type before you call strip(). Append only after all checks pass.",
         ),
         _local(
             "project", "Implement and test a complete bookmark lifecycle",
-            "Create app.py in a local virtual environment with Flask installed. Use an in-memory dictionary to store bookmarks with an integer id and a nonempty title. Add POST /api/bookmarks to validate and create a record with status 201 and a Location header, GET /api/bookmarks/<int:bookmark_id> to retrieve a record or return JSON with status 404, and PUT and DELETE on that same detail path to replace or remove it. PUT should return the updated record with status 200. A successful DELETE should return 204 with an empty body. In a separate local Python script, use app.test_client() to verify the lifecycle without starting a server.",
-            "Store the record under its integer ID and use request.get_json() when reading POST and PUT data. The Location header from POST gives you the detail path for the other requests.",
-            "Post {'title': 'Maps'} and expect 201 with /api/bookmarks/1 as the Location path. GET that path and expect 200 with title 'Maps'. PUT {'title': 'Trail maps'} and expect 200 with the new title. DELETE the path and expect 204 with an empty body. GET it again and expect 404.",
+            'Create app.py in a virtual environment. Run python -m pip install "fastapi[standard]". Use a Pydantic model to accept a nonempty title. Store bookmarks in a dictionary with separate integer IDs. Add GET and POST at /api/bookmarks, and GET, PUT, and DELETE at /api/bookmarks/{bookmark_id}. Return 201 and a Location header on create, 204 with an empty body on delete, and 404 for a missing item. Test the API in a separate script with fastapi.testclient.TestClient.',
+            "Annotate bookmark_id as int. Use a Pydantic model parameter for POST and PUT, and raise HTTPException for a missing ID. Use a counter so an ID is not reused after deletion.",
+            "POST a blank title and expect 422. POST {'title': 'Maps'} and expect 201 and Location /api/bookmarks/1. GET that path, then PUT {'title': 'Trail maps'} and check the new title. DELETE it and confirm the body is empty and GET now returns 404.",
         ),
     ],
     30: [

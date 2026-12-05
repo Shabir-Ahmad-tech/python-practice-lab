@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS account_details (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+    email TEXT COLLATE NOCASE UNIQUE,
+    avatar TEXT NOT NULL DEFAULT ''
+);
