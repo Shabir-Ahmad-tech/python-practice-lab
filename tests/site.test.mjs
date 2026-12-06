@@ -2,16 +2,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import worker from './dist/server/index.js';
-import { createSiteWorker } from './site_worker.mjs';
+import worker from '../dist/server/index.js';
+import { createSiteWorker } from '../backend/site_worker.mjs';
 
 function database() {
   const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(readFileSync(new URL('./drizzle/0000_practice_lab.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../drizzle/0000_practice_lab.sql', import.meta.url), 'utf8'));
   sqlite.exec("INSERT INTO users (id,username,password,joined) VALUES (900,'legacy','unneeded',1)");
   sqlite.exec("INSERT INTO work (user_id,activity,draft,status,class_status) VALUES (900,'1:exercise-1','legacy draft','passed','passed')");
   for (const file of ['0001_learner_accounts.sql', '0002_account_details.sql', '0003_owner_reporting.sql', '0004_quiz_results.sql', '0005_review_cards.sql', '0006_coding_review_cards.sql', '0007_learning_evidence.sql']) {
-    const upgrade = readFileSync(new URL('./drizzle/' + file, import.meta.url), 'utf8');
+    const upgrade = readFileSync(new URL('../drizzle/' + file, import.meta.url), 'utf8');
     sqlite.exec(upgrade);
     sqlite.exec(upgrade);
   }

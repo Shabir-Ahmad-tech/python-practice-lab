@@ -4,7 +4,7 @@ import quizzes1 from '../curriculum/quizzes-1.json' with { type: 'json' };
 import quizzes2 from '../curriculum/quizzes-2.json' with { type: 'json' };
 import quizzes3 from '../curriculum/quizzes-3.json' with { type: 'json' };
 import reviewMap from '../curriculum/review-map.json' with { type: 'json' };
-import { createSiteWorker } from '../site_worker.mjs';
+import { createSiteWorker } from '../backend/site_worker.mjs';
 import { dbAdapter, openDatabase } from '../vercel/database.mjs';
 
 const worker = createSiteWorker(catalog, {}, 'X-Forwarded-For', lessons, { ...quizzes1, ...quizzes2, ...quizzes3 }, reviewMap);

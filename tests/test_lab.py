@@ -12,7 +12,7 @@ from urllib.request import HTTPCookieProcessor, Request, build_opener
 
 from server import backup_database, configure_owner_login, make_server, provision_admin
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parents[1]
 CATALOG = json.loads((ROOT / 'curriculum/catalog.json').read_text(encoding='utf-8'))
 LESSONS = json.loads((ROOT / 'curriculum/lessons.json').read_text(encoding='utf-8'))
 QUIZZES = {}

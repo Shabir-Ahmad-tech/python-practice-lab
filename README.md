@@ -133,15 +133,39 @@ The owner dashboard shows account and progress summaries. A date of birth is vis
 <details>
 <summary>Tests and builds</summary>
 
-- Local checks · `python -B -m unittest discover -s .`
-- Browser checks · `python -B browser_check.py` with Chrome and Playwright
-- Sites Worker · `node build_site.mjs` and `node --test test_site.mjs` with Node 22 or later
+- All automated checks · `npm test` (Python and Node required)
+- Local checks · `npm run test:python`
+- Browser checks · `npm run test:browser` with Chrome and Playwright
+- Sites Worker · `npm run test:site` with Node 22 or later
 - Vercel checks · `npm run test:vercel`
-- Coding checks · `node --test curriculum/grading.test.mjs` with Python on your path. The Day 36 check also uses scikit-learn.
-- Regenerate the original catalog source · `python -B build_course.py` with an adjacent `30-Days-Of-Python` checkout
+- Curriculum and coding checks · `npm run test:curriculum` with Python on your path. The Day 36 check also uses scikit-learn.
+- Regenerate the original catalog source · `npm run build:course` with an adjacent `30-Days-Of-Python` checkout
 - Rebuild lesson data after curriculum edits · `npm run build:curriculum`
 
 </details>
+
+### Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `server.py` | Local Python server; start with `python -B server.py` |
+| `Start Python Practice Lab.cmd` | Windows launcher |
+| `web/` | Browser interface, styles, and Python runner |
+| `backend/` | Shared learning API used by the Sites Worker and Vercel |
+| `api/` | Vercel API entry point |
+| `vercel/` | Turso database adapter and migration runner |
+| `curriculum/` | Lesson content, generated lesson data, and lesson builder |
+| `curriculum/source/` | Python source material for generating the original course catalog |
+| `scripts/` | Build utilities and browser smoke check |
+| `tests/` | Python, Sites, and Vercel automated checks |
+| `tests/curriculum/` | Lesson coverage, grading, and learning path checks |
+| `drizzle/` | Database migrations |
+| `docs/` | Guide images and implementation notes |
+
+Run contributor commands from the repository root. `npm run build` rebuilds
+the lesson data and packages the Sites Worker. Local databases (`*.sqlite3`),
+build output (`dist/`), browser artifacts (`outputs/`), dependencies
+(`node_modules/`), and `.env.local` are ignored by Git.
 
 Existing Sites deployments need [the review queue migration](drizzle/0005_review_cards.sql) applied to the bound D1 database before publishing the updated worker.
 

@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { codeForCase } from '../web/lesson-reader.js';
+import { codeForCase } from '../../web/lesson-reader.js';
 
-const curriculum = JSON.parse(readFileSync(new URL('lessons.json', import.meta.url), 'utf8'));
+const curriculum = JSON.parse(readFileSync(new URL('../../curriculum/lessons.json', import.meta.url), 'utf8'));
 const python = process.env.PYTHON || 'python';
 const run = (code, args = ['-']) => spawnSync(python, args, { input: code, encoding: 'utf8' });
 const output = result => result.stdout.replace(/\r\n/g, '\n').trim();
