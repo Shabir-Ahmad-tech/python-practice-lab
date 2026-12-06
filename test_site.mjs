@@ -10,7 +10,7 @@ function database() {
   sqlite.exec(readFileSync(new URL('./drizzle/0000_practice_lab.sql', import.meta.url), 'utf8'));
   sqlite.exec("INSERT INTO users (id,username,password,joined) VALUES (900,'legacy','unneeded',1)");
   sqlite.exec("INSERT INTO work (user_id,activity,draft,status,class_status) VALUES (900,'1:exercise-1','legacy draft','passed','passed')");
-  for (const file of ['0001_learner_accounts.sql', '0002_account_details.sql', '0003_owner_reporting.sql', '0004_quiz_results.sql']) {
+  for (const file of ['0001_learner_accounts.sql', '0002_account_details.sql', '0003_owner_reporting.sql', '0004_quiz_results.sql', '0005_review_cards.sql', '0006_coding_review_cards.sql', '0007_learning_evidence.sql']) {
     const upgrade = readFileSync(new URL('./drizzle/' + file, import.meta.url), 'utf8');
     sqlite.exec(upgrade);
     sqlite.exec(upgrade);
@@ -56,6 +56,25 @@ function apiClient(site, env) {
   };
 }
 
+test('Assessment belongs to the saved draft and changes clear completion', async () => {
+  const api = apiClient(worker, { DB: database() });
+  const learner = await api('signup', { username: 'evidence', password: 'test-password-123' });
+  const record = { activity: '1:project', draft: 'print(24)', status: 'passed', assessment: { kind: 'tests', checks: 2, hintUsed: true } };
+  assert.equal((await api('save', record, learner.cookie)).status, 200);
+  let work = (await api('work', undefined, learner.cookie)).data['1:project'];
+  assert.equal(work.assessment.kind, 'tests');
+  assert.equal(work.assessment.source, 'browser');
+  assert.equal(work.assessment.hintUsed, true);
+  await api('save', { activity: '1:project', draft: record.draft }, learner.cookie);
+  assert.equal((await api('work', undefined, learner.cookie)).data['1:project'].status, 'passed');
+  await api('save', { activity: '1:project', draft: 'broken(' }, learner.cookie);
+  work = (await api('work', undefined, learner.cookie)).data['1:project'];
+  assert.equal(work.status, '');
+  assert.equal(work.assessment, null);
+  record.assessment.checks = -1;
+  assert.equal((await api('save', record, learner.cookie)).status, 400);
+});
+
 test('Hosted site gates lessons and keeps personal details out of the owner dashboard', async () => {
   const env = { DB: database(), ADMIN_SETUP_CODE: 'one-time-test-code' };
   const api = apiClient(worker, env);
@@ -96,6 +115,18 @@ test('Hosted site gates lessons and keeps personal details out of the owner dash
   const secondAttempt = await api('quiz?day=4', { answers: correctAnswers }, student.cookie);
   assert.deepEqual(secondAttempt.data.record, { attempts: 2, bestScore: 15, lastScore: 15 });
   assert.equal((await api('quiz?day=4', undefined, peer.cookie)).data.record, null);
+  const reviewBefore = await api('review', undefined, student.cookie);
+  assert.equal(reviewBefore.status, 200);
+  assert.ok(reviewBefore.data.pending > 0);
+  assert.equal(reviewBefore.data.due.length, 0);
+  await env.DB.prepare('UPDATE review_cards SET due_day = 0').bind().run();
+  const review = await api('review', undefined, student.cookie);
+  assert.ok(review.data.due.length > 0 && review.data.due.length <= 3);
+  assert.ok(review.data.due[0].prompt);
+  assert.deepEqual((await api('review', undefined, peer.cookie)).data.due, []);
+  const recalled = await api('review', { id: review.data.due[0].id, recalled: true }, student.cookie);
+  assert.equal(recalled.status, 200, JSON.stringify(recalled.data));
+  assert.equal(recalled.data.completed, 1);
   assert.equal((await api('class', undefined, owner.cookie)).status, 404);
   for (const removed of ['invite', 'join', 'submit']) assert.equal((await api(removed, {}, owner.cookie)).status, 404);
   assert.equal((await api('profile', { displayName: 'Learner', birthDate: '2024-02-31' }, student.cookie)).status, 400);

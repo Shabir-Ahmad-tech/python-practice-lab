@@ -1,52 +1,51 @@
 export const lessons1 = {
   "1": [
     {
-      "title": "Why Python and where to run it",
+      "title": "Say hello in Python",
       "text": [
-        "Python is a general-purpose language used for tasks such as organizing files, analyzing data, and building web services. A short program can automate the same calculation you would otherwise repeat by hand. In this course you will progress from running one expression to writing complete programs.",
-        "The practice runner can evaluate the browser examples without a local installation. For a local workspace, install Python 3 from python.org and verify the interpreter in a terminal. On Windows, try `py --version` if `python --version` does not find Python. On macOS or Linux, the command is commonly `python3 --version`. A version check should report Python 3."
+        "Welcome to Python! You do not need to install anything yet—everything runs right here in your browser.",
+        "The simplest way to talk to Python is `print()`. Put any message inside quotes and Python displays it back to you. Try changing the message in the editor and clicking Run!"
       ],
-      "code": "python --version",
-      "language": "shell",
-      "local": true
+      "code": "print('Hello, Python!')\nprint('My first line of code works!')",
+      "output": "Hello, Python!\nMy first line of code works!",
+      "intro": "Click Run example, then change the message to your own name and run it again."
     },
     {
-      "title": "The interactive shell and script files",
+      "title": "Store values in variables",
       "text": [
-        "Start the interactive shell by entering `python`, `py`, or `python3` in your terminal. The `>>>` prompt is supplied by the shell. Try typing `7 * 6` at that prompt to see its value immediately. `exit()` ends the session.",
-        "A script is a text file ending in `.py`. Create `greeting.py` in an editor such as Visual Studio Code, save your changes, then run `python greeting.py` from that folder. The Python extension for VS Code offers interpreter selection and a run button. In a script, a bare calculation does not display its result. Use `print()` to make the result visible."
+        "Programs get useful when they remember things. A variable is just a labeled box: `xp = 10` stores the number `10` under the name `xp`.",
+        "You can do math with variables (`xp + 5`), combine them, and print the result without retyping the values."
       ],
-      "code": "greeting = 'Welcome to the lab!'\nscore = 7 * 6\nprint(greeting)\nprint(score)",
-      "output": "Welcome to the lab!\n42",
+      "code": "player = 'Shabir'\nxp = 10\nbonus = 5\nprint(player)\nprint(xp + bonus)",
+      "output": "Shabir\n15",
       "check": [
-        "Why use print() for the score in a script?",
+        "Why use print() in a Python script?",
         [
           "It converts every number to an integer.",
           "It sends the value to the output so you can see it.",
           "It saves the score to a file."
         ],
         1,
-        "The shell echoes results from bare expressions. A script generally displays only what you explicitly send to its output."
+        "`print()` displays values in the output box so you can see what your program produced."
       ]
     },
     {
-      "title": "Syntax, indentation, and comments",
+      "title": "Make a simple decision",
       "text": [
-        "Python syntax specifies how to write a valid instruction. An `if` statement has a condition followed by a colon. Indent the statements in its block by the same amount, usually four spaces. A line that returns to the previous indentation level ends the block.",
-        "The `#` symbol starts a comment outside a quoted string. Python ignores the text after it on that line. Use comments to capture an assumption or a reason, such as how a limit was chosen."
+        "Code can also react to conditions using `if`. Write `if`, a condition, and a colon `:`, then indent the next line by four spaces so Python knows what belongs inside.",
+        "Use `#` to leave a quick human note (a comment) for yourself—Python ignores everything after `#` on that line."
       ],
-      "code": "seats_left = 2\n# A reservation takes one seat.\nif seats_left > 0:\n    print('Room available')\nprint('Reservation desk')",
-      "output": "Room available\nReservation desk"
+      "code": "seats_left = 2\n# Check if a seat is still open.\nif seats_left > 0:\n    print('Seat available!')\nprint('Done checking.')",
+      "output": "Seat available!\nDone checking."
     },
     {
-      "title": "Common data types",
+      "title": "The four everyday data types",
       "text": [
-        "Python stores whole numbers in `int`, decimal approximations in `float`, and numbers with an imaginary component in `complex` using `j`, as in `2 + 3j`. A `str` contains text. A `bool` is `True` or `False`. Strings can contain digit characters while remaining text.",
-        "Lists use square brackets and hold values in order. Tuples group values in order with a fixed set of positions. Dictionaries use key-value pairs such as `{'room': 204}`. Sets hold unique values, such as `{'east', 'west'}`. An empty set is `set()`, while `{}` creates an empty dictionary.",
-        "Use `type()` to inspect a value as you learn. A short exercise is to create a room sign using a room number, a list of equipment, and a Boolean for availability, then print the type of each value."
+        "Almost everything you build early on uses four basic types: whole numbers (`int` like `42`), decimals (`float` like `3.5`), text (`str` like `'hello'`), and yes/no flags (`bool`: `True` or `False`).",
+        "Whenever you are unsure what kind of value you have, `type()` tells you."
       ],
-      "code": "print(type(204).__name__)\nprint(type('204').__name__)\nprint(type(['projector', 'screen']).__name__)\nprint(type({'room': 204}).__name__)",
-      "output": "int\nstr\nlist\ndict"
+      "code": "print(type(204).__name__)\nprint(type('204').__name__)\nprint(type(3.5).__name__)\nprint(type(True).__name__)",
+      "output": "int\nstr\nfloat\nbool"
     }
   ],
   "2": [

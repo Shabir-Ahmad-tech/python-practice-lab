@@ -166,10 +166,17 @@ function prepareWork(db, user, path, record, activities) {
   if (draft !== null && (typeof draft !== 'string' || draft.length > 24000)) throw new RequestError(400, 'Drafts can contain up to 24,000 characters.');
   if (status !== '' && status !== (kind === 'python' ? 'passed' : 'recorded')) throw new RequestError(400, 'Invalid completion status.');
   if (status === 'recorded' && !draft?.trim()) throw new RequestError(400, 'Record verification before marking this activity complete.');
+  const a = record.assessment;
+  if (a != null && (!a || !['sample','tests','local'].includes(a.kind) || !Number.isInteger(a.checks) || a.checks < 0 || a.checks > 100
+      || typeof a.hintUsed !== 'boolean' || typeof draft !== 'string' || !status
+      || (a.kind === 'local') !== (status === 'recorded') || (a.kind === 'tests' && a.checks < 2))) {
+    throw new RequestError(400, 'Invalid assessment evidence.');
+  }
   if (path === '/api/import') return query(db, `INSERT OR IGNORE INTO work(user_id,activity,draft,status) VALUES (?,?,COALESCE(?,''),?)`, user.id, activity, draft, status);
   return query(db, `INSERT INTO work(user_id,activity,draft,status) VALUES (?,?,COALESCE(?,''),?)
     ON CONFLICT(user_id,activity) DO UPDATE SET draft = COALESCE(?,work.draft),
-    status = COALESCE(NULLIF(excluded.status,''),work.status)`, user.id, activity, draft, status, draft);
+    status = CASE WHEN excluded.status <> '' THEN excluded.status
+                  WHEN ? IS NOT NULL AND ? <> work.draft THEN '' ELSE work.status END`, user.id, activity, draft, status, draft, draft, draft);
 }
 
 async function profileFor(db, user) {
@@ -300,6 +307,15 @@ async function getApi(path, db, user, requiredByDay, activities, params) {
   if (path === '/api/work') {
     requireUser(user);
     const { results } = await query(db, 'SELECT activity,draft,status FROM work WHERE user_id = ?', user.id).all();
+    const evidence = await query(db, 'SELECT * FROM activity_evidence WHERE user_id = ?', user.id).all();
+    for (const record of results) {
+      record.assessment = null;
+      const a = evidence.results.find(a => a.activity === record.activity);
+      if (a && record.status && a.draft_hash === await digest(record.draft)) {
+        record.assessment = { kind: a.kind, checks: a.checks, hintUsed: Boolean(a.hint_used),
+          source: a.kind === 'local' ? 'self' : 'browser', draftHash: a.draft_hash, checkedAt: a.updated_at };
+      }
+    }
     return json(Object.fromEntries(results.map(record => [record.activity, record])));
   }
   if (path === '/api/owner') {
@@ -389,6 +405,14 @@ async function postApi(path, request, env, user, session, activities, requiredBy
     if (!Array.isArray(records) || records.length > 40) throw new RequestError(400, 'Invalid set of activities.');
     const operations = records.map(record => prepareWork(db, user, path, record, activities));
     if (path === '/api/save' && data.status) {
+      operations.push(query(db, 'DELETE FROM activity_evidence WHERE user_id = ? AND activity = ?', user.id, data.activity));
+      if (data.assessment) {
+        const a = data.assessment;
+        operations.push(query(db, 'INSERT INTO activity_evidence VALUES (?,?,?,?,?,?,?)', user.id, data.activity,
+          await digest(data.draft), a.kind, a.checks, a.hintUsed ? 1 : 0, epoch()));
+      }
+    }
+    if (path === '/api/save' && data.status) {
       const now = epoch();
       if (!user.admin) {
         operations.unshift(query(db, `INSERT OR IGNORE INTO account_events(user_id,kind,occurred_at,activity)
@@ -404,7 +428,7 @@ async function postApi(path, request, env, user, session, activities, requiredBy
   throw new RequestError(404, 'Page not found.');
 }
 
-async function quizResponse(request, db, user, quizzes, params) {
+async function quizResponse(request, db, user, quizzes, params, reviewMap) {
   const days = params.getAll('day');
   const day = Number(days[0]);
   const questions = days.length === 1 && /^[1-9][0-9]*$/.test(days[0]) && Object.hasOwn(quizzes, days[0])
@@ -424,17 +448,131 @@ async function quizResponse(request, db, user, quizzes, params) {
     correct: correct === answers[index], correctIndex: correct, explanation,
   }));
   const score = results.filter(result => result.correct).length;
-  const record = user ? await query(db, `
-    INSERT INTO quiz_results (user_id,day,attempts,best_score,last_score,updated_at) VALUES (?,?,1,?,?,?)
-    ON CONFLICT(user_id,day) DO UPDATE SET attempts = attempts + 1,
-      best_score = max(quiz_results.best_score, excluded.best_score),
-      last_score = excluded.last_score, updated_at = excluded.updated_at
-    RETURNING attempts,best_score AS bestScore,last_score AS lastScore
-  `, user.id, day, score, score, epoch()).first() : null;
-  return json({ score, results, record });
+  let record = null;
+  const topics = new Set();
+  if (user) {
+    const now = epoch();
+    const tomorrow = Math.floor(now / daySeconds) + 1;
+    const mapping = reviewMap[day] || '';
+    Array.from(mapping).forEach((topic, index) => {
+      if (!results[index].correct) topics.add(Number(topic));
+    });
+    await db.batch([
+      query(db, `INSERT INTO quiz_results (user_id,day,attempts,best_score,last_score,updated_at) VALUES (?,?,1,?,?,?)
+        ON CONFLICT(user_id,day) DO UPDATE SET attempts = attempts + 1,
+          best_score = max(quiz_results.best_score, excluded.best_score),
+          last_score = excluded.last_score, updated_at = excluded.updated_at`, user.id, day, score, score, now),
+      ...Array.from(topics, topic => query(db, `INSERT INTO review_cards(user_id,day,topic,misses,due_day) VALUES(?,?,?,1,?)
+        ON CONFLICT(user_id,day,topic) DO UPDATE SET misses = misses + 1, stage = 0,
+          due_day = min(coalesce(review_cards.due_day, excluded.due_day), excluded.due_day)`, user.id, day, topic, tomorrow)),
+    ]);
+    record = await query(db, 'SELECT attempts,best_score AS bestScore,last_score AS lastScore FROM quiz_results WHERE user_id = ? AND day = ?', user.id, day).first();
+  }
+  return json({ score, results, record, reviewCount: topics.size });
 }
 
-export function createSiteWorker(course, assets = {}, addressHeader = 'CF-Connecting-IP', lessons = {}, quizzes = {}) {
+const reviewsPerDay = 3;
+
+function reviewCard({ day, topic: index }, lessons, reviewMap) {
+  const topic = lessons[day].topics[index];
+  const id = `${day}:${index}`;
+  const custom = reviewMap.prompts?.[id];
+  let prompt, starter, expected;
+  if (custom) [prompt, starter, expected] = custom;
+  else if (topic.practice?.expected && (topic.language || 'python') === 'python') {
+    prompt = `${topic.practice.prompt} Write your edit and predict the output before running it. Then choose another input and explain how it would change the output.`;
+    starter = topic.practice.starter ?? topic.code;
+    expected = `Output for the first edit\n${topic.practice.expected}\n\n${topic.practice.hint}\n\nUse the same reasoning to check the input you chose.`;
+  } else {
+    prompt = 'Describe a new situation where you would use this technique. Write the command, code, or steps you would use and explain why.';
+    starter = '';
+    expected = [...topic.text, topic.code].filter(Boolean).join('\n\n');
+  }
+  return { id, day, title: topic.title, prompt, starter, expected };
+}
+
+async function reviewQueueResponse(request, db, user, reviewMap) {
+  requireUser(user);
+  const { day, taskId, passed } = await readObject(request);
+  if (!Number.isInteger(day) || day < 1 || typeof taskId !== 'string') {
+    throw new RequestError(400, 'Invalid review trigger.');
+  }
+  if (passed && taskId !== 'debug') return json({ queued: false });
+  const cardId = day === 10 ? '10:bus-fare' : null;
+  if (!cardId || !reviewMap.coding?.[cardId]) return json({ queued: false });
+  const dueDay = Math.floor(epoch() / daySeconds) + 2;
+  await query(db, `INSERT INTO coding_review_cards(user_id,card_id,day,misses,due_day) VALUES(?,?,?,1,?)
+    ON CONFLICT(user_id,card_id) DO UPDATE SET
+      misses = misses + CASE WHEN ? THEN 0 ELSE 1 END,
+      stage = 0,
+      due_day = min(coalesce(coding_review_cards.due_day, excluded.due_day), excluded.due_day)`,
+  user.id, cardId, day, dueDay, passed ? 1 : 0).run();
+  return json({ queued: true, cardId, dueDay });
+}
+
+async function reviewResponse(request, db, user, lessons, reviewMap, searchParams) {
+  const preview = searchParams?.get('preview') === '1';
+  const today = Math.floor(epoch() / daySeconds) + (preview ? 2 : 0);
+  if (request.method === 'POST') {
+    requireUser(user);
+    const { id, recalled, hintUsed } = await readObject(request);
+    if (typeof id === 'string' && reviewMap.coding?.[id]) {
+      if (typeof recalled !== 'boolean') throw new RequestError(400, 'Choose how well you recalled this prompt.');
+      const remembered = Number(recalled);
+      const saved = await query(db, `UPDATE coding_review_cards SET reviewed_day = ?,
+        stage = CASE WHEN ? THEN stage + 1 ELSE 0 END,
+        due_day = CASE WHEN NOT ? THEN ? WHEN stage = 0 THEN ? WHEN stage = 1 THEN ? ELSE NULL END,
+        misses = misses + (NOT ?),
+        hint_used = ?
+        WHERE user_id = ? AND card_id = ? AND due_day <= ?
+          AND (reviewed_day IS NULL OR reviewed_day < ?)
+          AND ((SELECT count(*) FROM review_cards WHERE user_id = ? AND reviewed_day = ?)
+             + (SELECT count(*) FROM coding_review_cards WHERE user_id = ? AND reviewed_day = ?)) < ?
+        RETURNING day`, today, remembered, remembered, today + 1, today + 3, today + 7, remembered,
+      hintUsed ? 1 : 0, user.id, id, today, today, user.id, today, user.id, today, reviewsPerDay).first();
+      if (!saved) throw new RequestError(409, 'This prompt is no longer due today. Refresh your review to continue.');
+    } else {
+      if (typeof id !== 'string' || !/^[1-9][0-9]?:[0-9]$/.test(id) || typeof recalled !== 'boolean') {
+        throw new RequestError(400, 'Choose how well you recalled this prompt.');
+      }
+      const [day, topic] = id.split(':').map(Number);
+      const remembered = Number(recalled);
+      const saved = await query(db, `UPDATE review_cards SET reviewed_day = ?,
+        stage = CASE WHEN ? THEN stage + 1 ELSE 0 END,
+        due_day = CASE WHEN NOT ? THEN ? WHEN stage = 0 THEN ? WHEN stage = 1 THEN ? ELSE NULL END,
+        misses = misses + (NOT ?)
+        WHERE user_id = ? AND day = ? AND topic = ? AND due_day <= ?
+          AND (reviewed_day IS NULL OR reviewed_day < ?)
+          AND ((SELECT count(*) FROM review_cards WHERE user_id = ? AND reviewed_day = ?)
+             + (SELECT count(*) FROM coding_review_cards WHERE user_id = ? AND reviewed_day = ?)) < ?
+        RETURNING day`, today, remembered, remembered, today + 1, today + 3, today + 7, remembered,
+      user.id, day, topic, today, today, user.id, today, user.id, today, reviewsPerDay).first();
+      if (!saved) throw new RequestError(409, 'This prompt is no longer due today. Refresh your review to continue.');
+    }
+  } else if (request.method !== 'GET') return json({ error: 'Method not allowed.' }, 405);
+  if (!user) return json({ signedIn: false, due: [], completed: 0, pending: 0, nextDue: null });
+  const { results } = await query(db, `SELECT day,topic,due_day,reviewed_day FROM review_cards WHERE user_id = ?
+    ORDER BY misses DESC, due_day, day, topic`, user.id).all();
+  const { results: codingResults } = await query(db, `SELECT card_id,day,due_day,reviewed_day FROM coding_review_cards WHERE user_id = ?
+    ORDER BY misses DESC, due_day, card_id`, user.id).all();
+  const completed = results.filter(row => row.reviewed_day === today).length
+    + codingResults.filter(row => row.reviewed_day === today).length;
+  const pending = results.filter(row => row.due_day !== null);
+  const codingPending = codingResults.filter(row => row.due_day !== null);
+  const budget = Math.max(0, reviewsPerDay - completed);
+  const due = [
+    ...codingPending.filter(row => row.due_day <= today && reviewMap.coding?.[row.card_id])
+      .map(row => ({ id: row.card_id, kind: 'coding', ...reviewMap.coding[row.card_id] })),
+    ...pending.filter(row => row.due_day <= today).map(row => reviewCard(row, lessons, reviewMap)),
+  ].slice(0, budget);
+  const allDueDays = [...pending.map(row => row.due_day), ...codingPending.map(row => row.due_day)];
+  const nextDay = Math.min(...allDueDays);
+  return json({ signedIn: true, due, completed,
+    pending: pending.length + codingPending.length,
+    nextDue: allDueDays.length ? utcDay(Math.max(today + 1, nextDay) * daySeconds) : null });
+}
+
+export function createSiteWorker(course, assets = {}, addressHeader = 'CF-Connecting-IP', lessons = {}, quizzes = {}, reviewMap = {}) {
   const activities = new Map(course.flatMap(day => day.tasks.map(task => [`${day.day}:${task.id}`, task.kind])));
   const requiredByDay = course.map(({ day }) => ['exercise-1', 'exercise-2', 'project'].map(task => `${day}:${task}`));
   return { async fetch(request, env) {
@@ -452,7 +590,15 @@ export function createSiteWorker(course, assets = {}, addressHeader = 'CF-Connec
     try {
       if (path === '/api/quiz') {
         const session = env.DB ? await lookupSession(env.DB, request) : {};
-        return await quizResponse(request, env.DB, session.user, quizzes, url.searchParams);
+        return await quizResponse(request, env.DB, session.user, quizzes, url.searchParams, reviewMap);
+      }
+      if (path === '/api/review') {
+        const session = env.DB ? await lookupSession(env.DB, request) : {};
+        return await reviewResponse(request, env.DB, session.user, lessons, reviewMap, url.searchParams);
+      }
+      if (path === '/api/review-queue' && request.method === 'POST') {
+        const session = env.DB ? await lookupSession(env.DB, request) : {};
+        return await reviewQueueResponse(request, env.DB, session.user, reviewMap);
       }
       if (request.method === 'GET' && path === '/api/catalog') return json(course);
       if (request.method === 'GET' && path === '/api/lesson') {

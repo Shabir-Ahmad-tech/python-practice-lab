@@ -16,7 +16,7 @@
 
 ## See it in action
 
-Read on the left and run Python on the right. Follow a walkthrough, try a change, then use hints and answer checks as you practice.
+Open a lesson and run the example already in the editor. Predict its output, change one line, and see what happens. Then try a related exercise with hints available if you get stuck.
 
 ![Day 10 walkthrough stepping through a countdown beside the Python editor](docs/loops-demo.gif)
 
@@ -51,7 +51,11 @@ Once the server starts, [open the lab](http://127.0.0.1:8000) or [start Day 1](h
 
 ## Course map
 
-After the topic pages, take a **15-question quiz** with five easy, five medium, and five hard questions. Review the explanations, then finish the day’s **two exercises and project**. Signed-in learners can see their best quiz score and attempt count.
+After the topic pages, take a **15-question quiz** with five easy, five medium, and five hard questions. Review the explanations, then finish the day’s **two exercises and project**. Selected exercises check several cases and describe which behavior needs work.
+
+Open **Quick review** for up to three short prompts based on missed quiz topics. Sign in to keep your review queue across devices. Use **Continue learning** to return to your last lesson page in the same browser. Save a practice draft to keep your code in your account.
+
+**Build a project** follows one CSV data-quality tool through validation, file handling, tests, and a FastAPI endpoint. The first checkpoints can run in the browser. Later checkpoints use a local Python environment and a new requirement you implement yourself.
 
 <details>
 <summary><strong>Days 01–06 · First steps</strong></summary>
@@ -120,7 +124,7 @@ To copy the local database while the lab is running, use `python -B server.py --
 3. Add both credentials and a private `ADMIN_SETUP_CODE` to Vercel, then deploy.
 4. Open `/#owner/setup` to create the owner account. Learners open the site and create their own accounts.
 
-For an existing shared database, run `npm run db:setup` before redeploying to add the reporting tables and indexes.
+For an existing shared database, run `npm run db:setup` before redeploying to apply the latest migrations, including the review queue.
 
 The owner dashboard shows account and progress summaries. A date of birth is visible only in the learner’s own profile.
 
@@ -133,9 +137,12 @@ The owner dashboard shows account and progress summaries. A date of birth is vis
 - Browser checks · `python -B browser_check.py` with Chrome and Playwright
 - Sites Worker · `node build_site.mjs` and `node --test test_site.mjs` with Node 22 or later
 - Vercel checks · `npm run test:vercel`
+- Coding checks · `node --test curriculum/grading.test.mjs` with Python on your path. The Day 36 check also uses scikit-learn.
 - Regenerate the original catalog source · `python -B build_course.py` with an adjacent `30-Days-Of-Python` checkout
 - Rebuild lesson data after curriculum edits · `npm run build:curriculum`
 
 </details>
+
+Existing Sites deployments need [the review queue migration](drizzle/0005_review_cards.sql) applied to the bound D1 database before publishing the updated worker.
 
 Curriculum adapted from [Asabeneh Yetayeh’s 30 Days of Python](https://github.com/Asabeneh/30-Days-Of-Python).
