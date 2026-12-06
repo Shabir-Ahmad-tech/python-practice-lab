@@ -1949,6 +1949,40 @@
         "hint": "Add the current reading to total inside the loop, then print after the loop."
       },
       {
+        "id": "debug",
+        "kind": "debug",
+        "title": "Fix the campus café total",
+        "prompt": "This café script should total three orders, but it only prints the last price. Pick an input that exposes the bug, step through the running total, and fix the code.",
+        "starter": "orders = [3, 5, 4]\nfor price in orders:\n    total = 0\n    total += price\nprint(total)",
+        "expected": "12",
+        "hint": "On which line does the previous total disappear?",
+        "hints": [
+          "On which line does the previous total disappear?",
+          "Move total = 0 above the for loop so it runs once before the loop starts."
+        ],
+        "bugInputs": [
+          {
+            "label": "One order: [5]",
+            "assignment": "orders = [5]",
+            "exposes": false,
+            "note": "Prints 5 — with one order, the bug stays hidden."
+          },
+          {
+            "label": "Three orders: [3, 5, 4]",
+            "assignment": "orders = [3, 5, 4]",
+            "exposes": true,
+            "note": "Expected 12, but prints 4. Click Step to watch total reset."
+          },
+          {
+            "label": "Zero order: [0]",
+            "assignment": "orders = [0]",
+            "exposes": false,
+            "note": "Prints 0 — try multiple non-zero orders to expose the reset."
+          }
+        ],
+        "reviewId": "10:bus-fare"
+      },
+      {
         "id": "exercise-1",
         "kind": "python",
         "title": "Count steps with a while loop",

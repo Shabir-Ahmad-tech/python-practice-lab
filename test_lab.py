@@ -16,6 +16,7 @@ ROOT = Path(__file__).parent
 CATALOG = json.loads((ROOT / 'curriculum/catalog.json').read_text(encoding='utf-8'))
 LESSONS = json.loads((ROOT / 'curriculum/lessons.json').read_text(encoding='utf-8'))
 QUIZZES = {}
+REVIEW_MAP = json.loads((ROOT / 'curriculum/review-map.json').read_text(encoding='utf-8'))
 for part in range(1, 4):
     QUIZZES.update(json.loads((ROOT / f'curriculum/quizzes-{part}.json').read_text(encoding='utf-8')))
 REQUIRED_TASKS = {'exercise-1', 'exercise-2', 'project'}
@@ -52,12 +53,42 @@ class CourseTest(unittest.TestCase):
             self.assertGreaterEqual(len(item['topics']), 4)
             self.assertTrue(all(topic['code'] and topic['practice']['hint'] for topic in item['topics']))
 
+    def test_review_links_every_quiz_question_to_a_lesson_concept(self):
+        self.assertEqual(set(REVIEW_MAP) - {'prompts', 'coding'}, set(QUIZZES))
+        for day, questions in QUIZZES.items():
+            with self.subTest(day=day):
+                mapping = REVIEW_MAP[day]
+                self.assertEqual(len(mapping), len(questions))
+                self.assertTrue(all(0 <= int(index) < len(LESSONS[day]['topics']) for index in mapping))
+        for key, (prompt, _, reference) in REVIEW_MAP['prompts'].items():
+            day, index = key.split(':')
+            self.assertIn(index, REVIEW_MAP[day])
+            self.assertTrue(prompt and reference)
+
 
 def browser():
     return build_opener(HTTPCookieProcessor(CookieJar()))
 
 
 class LearningApiTest(unittest.TestCase):
+    def test_assessment_tracks_hints_and_changed_drafts_clear_completion(self):
+        self.sign_up(self.learner)
+        evidence = {'kind': 'tests', 'checks': 2, 'hintUsed': True}
+        record = {'activity': '1:project', 'draft': 'print(24)', 'status': 'passed', 'assessment': evidence}
+        self.assertEqual(self.api(self.learner, 'save', record)[0], 200)
+        work = self.api(self.learner, 'work')[1]['1:project']
+        self.assertEqual(work['assessment']['kind'], 'tests')
+        self.assertTrue(work['assessment']['hintUsed'])
+        self.assertEqual(work['assessment']['source'], 'browser')
+        self.api(self.learner, 'save', {'activity': '1:project', 'draft': 'print(24)'})
+        self.assertEqual(self.api(self.learner, 'work')[1]['1:project']['status'], 'passed')
+        self.api(self.learner, 'save', {'activity': '1:project', 'draft': 'broken('})
+        changed = self.api(self.learner, 'work')[1]['1:project']
+        self.assertEqual(changed['status'], '')
+        self.assertIsNone(changed['assessment'])
+        record['assessment']['checks'] = -1
+        self.assertEqual(self.api(self.learner, 'save', record)[0], 400)
+
     password = 'a-test-password'
 
     def setUp(self):
@@ -153,6 +184,36 @@ class LearningApiTest(unittest.TestCase):
         self.sign_up(self.peer, 'peer')
         self.assertIsNone(self.api(self.peer, 'quiz?day=4')[1]['record'])
 
+    def test_review_queues_distinct_missed_concepts_and_limits_daily_practice(self):
+        self.assertFalse(self.api(self.learner, 'review')[1].get('signedIn'))
+        self.assertEqual(self.api(self.learner, 'review', {'id': '4:0', 'recalled': True})[0], 401)
+        self.sign_up(self.learner)
+        self.sign_up(self.peer, 'peer')
+        right = [question['correct'] for question in QUIZZES['4']]
+        wrong = [(answer + 1) % 4 for answer in right]
+        self.assertEqual(self.api(self.learner, 'quiz?day=4', {'answers': right})[1]['reviewCount'], 0)
+        self.assertGreater(self.api(self.learner, 'quiz?day=4', {'answers': wrong})[1]['reviewCount'], 3)
+        queue = self.api(self.learner, 'review')[1]
+        self.assertEqual(queue['due'], [])
+        self.assertGreater(queue['pending'], 3)
+        self.assertEqual(self.api(self.peer, 'review')[1]['pending'], 0)
+        with closing(sqlite3.connect(self.database)) as db, db:
+            db.execute('UPDATE review_cards SET due_day = 1')
+        queue = self.api(self.learner, 'review')[1]
+        self.assertEqual(len(queue['due']), 3)
+        first = queue['due'][0]
+        self.assertTrue(first['prompt'] and first['expected'])
+        self.assertTrue(all(first['prompt'] != item['question'] for item in QUIZZES['4']))
+        assessment = {'id': first['id'], 'recalled': True}
+        self.assertEqual(self.api(self.peer, 'review', assessment)[0], 409)
+        self.assertEqual(self.api(self.learner, 'review', assessment)[1]['completed'], 1)
+        self.assertEqual(self.api(self.learner, 'review', assessment)[0], 409)
+        for card in queue['due'][1:]:
+            self.assertEqual(self.api(self.learner, 'review', {'id': card['id'], 'recalled': False})[0], 200)
+        queue = self.api(self.learner, 'review')[1]
+        self.assertEqual(queue['completed'], 3)
+        self.assertEqual(queue['due'], [])
+
     def test_learning_days_are_unique_and_drafts_do_not_extend_streak(self):
         self.sign_up(self.learner)
         self.assertEqual(self.api(self.learner, 'save', {'activity': '1:exercise-1', 'draft': 'print(1)'})[0], 200)
@@ -239,6 +300,26 @@ class LearningApiTest(unittest.TestCase):
         self.sign_up(self.peer, 'peer')
         self.assertIsNone(self.api(self.peer, 'certificate')[1]['certificate'])
         self.assertEqual(self.api(self.peer, 'work')[1], {})
+
+    def test_coding_review_queue_and_hint_tracking(self):
+        self.sign_up(self.learner)
+        status, queued = self.api(self.learner, 'review-queue', {'day': 10, 'taskId': 'debug', 'passed': True})
+        self.assertEqual(status, 200)
+        self.assertTrue(queued['queued'])
+        self.assertEqual(queued['cardId'], '10:bus-fare')
+        _, today_queue = self.api(self.learner, 'review')
+        self.assertEqual(today_queue['due'], [])
+        self.assertEqual(today_queue['pending'], 1)
+        _, preview_queue = self.api(self.learner, 'review?preview=1')
+        self.assertEqual(len(preview_queue['due']), 1)
+        self.assertEqual(preview_queue['due'][0]['id'], '10:bus-fare')
+        self.assertEqual(preview_queue['due'][0]['kind'], 'coding')
+        status, after = self.api(self.learner, 'review?preview=1', {'id': '10:bus-fare', 'recalled': True, 'hintUsed': False})
+        self.assertEqual(status, 200)
+        self.assertEqual(after['completed'], 1)
+        with closing(sqlite3.connect(self.database)) as db:
+            hint_used = db.execute("SELECT hint_used FROM coding_review_cards WHERE card_id='10:bus-fare'").fetchone()[0]
+            self.assertEqual(hint_used, 0)
 
 
 if __name__ == '__main__':

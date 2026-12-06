@@ -3,12 +3,13 @@ import lessons from '../curriculum/lessons.json' with { type: 'json' };
 import quizzes1 from '../curriculum/quizzes-1.json' with { type: 'json' };
 import quizzes2 from '../curriculum/quizzes-2.json' with { type: 'json' };
 import quizzes3 from '../curriculum/quizzes-3.json' with { type: 'json' };
+import reviewMap from '../curriculum/review-map.json' with { type: 'json' };
 import { createSiteWorker } from '../site_worker.mjs';
 import { dbAdapter, openDatabase } from '../vercel/database.mjs';
 
-const worker = createSiteWorker(catalog, {}, 'X-Forwarded-For', lessons, { ...quizzes1, ...quizzes2, ...quizzes3 });
+const worker = createSiteWorker(catalog, {}, 'X-Forwarded-For', lessons, { ...quizzes1, ...quizzes2, ...quizzes3 }, reviewMap);
 const actions = new Set(['me', 'work', 'owner', 'owner-picture', 'catalog', 'lesson', 'certificate', 'profile', 'avatar', 'password',
-  'login', 'signup', 'owner-setup', 'logout', 'save', 'import', 'quiz']);
+  'login', 'signup', 'owner-setup', 'logout', 'save', 'import', 'quiz', 'review', 'review-queue']);
 export function createVercelApi(env, connect = openDatabase) {
   let database;
   return { async fetch(request) {

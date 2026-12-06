@@ -36,7 +36,17 @@
           "prompt": "Add the missing punctuation after the condition, then indent the line that prints the copying notice. Keep the closing line outside the block. The script should print the notice and then the closing line.",
           "starter": "copies = 3\nif copies > 0\nprint('Copies ready')\nprint('Desk closed')",
           "expected": "Copies ready\nDesk closed",
-          "hint": "An if header ends with a colon. Use four spaces for the line it controls."
+          "hint": "An if header ends with a colon. Use four spaces for the line it controls.",
+          "cases": [
+            {
+              "assignments": {
+                "copies": "0"
+              },
+              "expected": "Desk closed",
+              "label": "No copies",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -45,7 +55,19 @@
           "prompt": "Use type(value).__name__ to print the type of each starter value. Print one type name per line in this order: room, seat, open_now. Keep the values exactly as given.",
           "starter": "room = '304'\nseat = 8\nopen_now = False\n# Print the three type names.",
           "expected": "str\nint\nbool",
-          "hint": "The quotes around room make it text even though it contains digits."
+          "hint": "The quotes around room make it text even though it contains digits.",
+          "cases": [
+            {
+              "assignments": {
+                "room": "101",
+                "seat": "'0'",
+                "open_now": "None"
+              },
+              "expected": "int\nstr\nNoneType",
+              "label": "Different value types",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -54,7 +76,28 @@
           "prompt": "Make a three-line card for a gallery. Print the word 'Station' followed by the station name and print 'Slots' followed by the total capacity, calculated from shelves times slots_per_shelf. Then print 'Open' followed by the Boolean value from open_now. Use a single space between each label and value.",
           "starter": "station = 'Workshop'\nshelves = 4\nslots_per_shelf = 6\nopen_now = True\n# Calculate the total and print three lines.",
           "expected": "Station Workshop\nSlots 24\nOpen True",
-          "hint": "A print call can take a label and a value as separate arguments. Python inserts a space between them."
+          "hint": "A print call can take a label and a value as separate arguments. Python inserts a space between them.",
+          "cases": [
+            {
+              "assignments": {
+                "station": "'East'",
+                "shelves": "2",
+                "slots_per_shelf": "5",
+                "open_now": "False"
+              },
+              "expected": "Station East\nSlots 10\nOpen False",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "shelves": "0"
+              },
+              "expected": "Station Workshop\nSlots 0\nOpen True",
+              "label": "Zero shelves",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -116,14 +159,14 @@
     },
     "topics": [
       {
-        "title": "Why Python and where to run it",
+        "title": "Say hello in Python",
         "text": [
-          "Python is a general-purpose language used for tasks such as organizing files, analyzing data, and building web services. A short program can automate the same calculation you would otherwise repeat by hand. In this course you will progress from running one expression to writing complete programs.",
-          "The practice runner can evaluate the browser examples without a local installation. For a local workspace, install Python 3 from python.org and verify the interpreter in a terminal. On Windows, try `py --version` if `python --version` does not find Python. On macOS or Linux, the command is commonly `python3 --version`. A version check should report Python 3."
+          "Welcome to Python! You do not need to install anything yet—everything runs right here in your browser.",
+          "The simplest way to talk to Python is `print()`. Put any message inside quotes and Python displays it back to you. Try changing the message in the editor and clicking Run!"
         ],
-        "code": "python --version",
-        "language": "shell",
-        "local": true,
+        "code": "print('Hello, Python!')\nprint('My first line of code works!')",
+        "output": "Hello, Python!\nMy first line of code works!",
+        "intro": "Click Run example, then change the message to your own name and run it again.",
         "practice": {
           "prompt": "Make this browser interpreter report its major version as a single number.",
           "hint": "Change tuple slicing to index 0. The version numbers are stored from largest component to smallest.",
@@ -150,25 +193,29 @@
               "Return to the terminal"
             ]
           ]
-        ]
+        ],
+        "browserExample": {
+          "code": "minutes = 3 * 25\nprint(\"Study minutes:\", minutes)",
+          "output": "Study minutes: 75"
+        }
       },
       {
-        "title": "The interactive shell and script files",
+        "title": "Store values in variables",
         "text": [
-          "Start the interactive shell by entering `python`, `py`, or `python3` in your terminal. The `>>>` prompt is supplied by the shell. Try typing `7 * 6` at that prompt to see its value immediately. `exit()` ends the session.",
-          "A script is a text file ending in `.py`. Create `greeting.py` in an editor such as Visual Studio Code, save your changes, then run `python greeting.py` from that folder. The Python extension for VS Code offers interpreter selection and a run button. In a script, a bare calculation does not display its result. Use `print()` to make the result visible."
+          "Programs get useful when they remember things. A variable is just a labeled box: `xp = 10` stores the number `10` under the name `xp`.",
+          "You can do math with variables (`xp + 5`), combine them, and print the result without retyping the values."
         ],
-        "code": "greeting = 'Welcome to the lab!'\nscore = 7 * 6\nprint(greeting)\nprint(score)",
-        "output": "Welcome to the lab!\n42",
+        "code": "player = 'Shabir'\nxp = 10\nbonus = 5\nprint(player)\nprint(xp + bonus)",
+        "output": "Shabir\n15",
         "check": [
-          "Why use print() for the score in a script?",
+          "Why use print() in a Python script?",
           [
             "It converts every number to an integer.",
             "It sends the value to the output so you can see it.",
             "It saves the score to a file."
           ],
           1,
-          "The shell echoes results from bare expressions. A script generally displays only what you explicitly send to its output."
+          "`print()` displays values in the output box so you can see what your program produced."
         ],
         "practice": {
           "prompt": "Change the multiplier from 6 to 8, then run the script and check both output lines.",
@@ -177,13 +224,13 @@
         }
       },
       {
-        "title": "Syntax, indentation, and comments",
+        "title": "Make a simple decision",
         "text": [
-          "Python syntax specifies how to write a valid instruction. An `if` statement has a condition followed by a colon. Indent the statements in its block by the same amount, usually four spaces. A line that returns to the previous indentation level ends the block.",
-          "The `#` symbol starts a comment outside a quoted string. Python ignores the text after it on that line. Use comments to capture an assumption or a reason, such as how a limit was chosen."
+          "Code can also react to conditions using `if`. Write `if`, a condition, and a colon `:`, then indent the next line by four spaces so Python knows what belongs inside.",
+          "Use `#` to leave a quick human note (a comment) for yourself—Python ignores everything after `#` on that line."
         ],
-        "code": "seats_left = 2\n# A reservation takes one seat.\nif seats_left > 0:\n    print('Room available')\nprint('Reservation desk')",
-        "output": "Room available\nReservation desk",
+        "code": "seats_left = 2\n# Check if a seat is still open.\nif seats_left > 0:\n    print('Seat available!')\nprint('Done checking.')",
+        "output": "Seat available!\nDone checking.",
         "practice": {
           "prompt": "Set seats_left to zero. Check which message still prints when the room is full.",
           "hint": "The reservation desk message sits outside the indented if block.",
@@ -191,14 +238,13 @@
         }
       },
       {
-        "title": "Common data types",
+        "title": "The four everyday data types",
         "text": [
-          "Python stores whole numbers in `int`, decimal approximations in `float`, and numbers with an imaginary component in `complex` using `j`, as in `2 + 3j`. A `str` contains text. A `bool` is `True` or `False`. Strings can contain digit characters while remaining text.",
-          "Lists use square brackets and hold values in order. Tuples group values in order with a fixed set of positions. Dictionaries use key-value pairs such as `{'room': 204}`. Sets hold unique values, such as `{'east', 'west'}`. An empty set is `set()`, while `{}` creates an empty dictionary.",
-          "Use `type()` to inspect a value as you learn. A short exercise is to create a room sign using a room number, a list of equipment, and a Boolean for availability, then print the type of each value."
+          "Almost everything you build early on uses four basic types: whole numbers (`int` like `42`), decimals (`float` like `3.5`), text (`str` like `'hello'`), and yes/no flags (`bool`: `True` or `False`).",
+          "Whenever you are unsure what kind of value you have, `type()` tells you."
         ],
-        "code": "print(type(204).__name__)\nprint(type('204').__name__)\nprint(type(['projector', 'screen']).__name__)\nprint(type({'room': 204}).__name__)",
-        "output": "int\nstr\nlist\ndict",
+        "code": "print(type(204).__name__)\nprint(type('204').__name__)\nprint(type(3.5).__name__)\nprint(type(True).__name__)",
+        "output": "int\nstr\nfloat\nbool",
         "practice": {
           "prompt": "Replace the first value with the decimal 204.5 and check the reported type.",
           "hint": "A decimal point creates a float literal. Keep the other three values as they are.",
@@ -299,7 +345,18 @@
           "prompt": "Convert the text '18.5' to a float, add the 2.5-minute transfer, and print the total. On a second line print the type name of the total.",
           "starter": "ride_text = '18.5'\ntransfer_minutes = 2.5\n# Convert, add, and print.",
           "expected": "21.0\nfloat",
-          "hint": "float() can parse a string containing a decimal number."
+          "hint": "float() can parse a string containing a decimal number.",
+          "cases": [
+            {
+              "assignments": {
+                "ride_text": "'0'",
+                "transfer_minutes": "1.5"
+              },
+              "expected": "1.5\nfloat",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -308,7 +365,17 @@
           "prompt": "Unpack the four counts into variables named red, blue, green, and yellow. Print the blue and yellow counts on the first line, separated by a space. Use built-ins to print the smallest and largest counts on the second line, also separated by a space.",
           "starter": "counts = (9, 5, 7, 2)\n# Unpack the counts and inspect the extremes.",
           "expected": "5 2\n2 9",
-          "hint": "Write the four target names on one side of an assignment. Then use min(counts) and max(counts)."
+          "hint": "Write the four target names on one side of an assignment. Then use min(counts) and max(counts).",
+          "cases": [
+            {
+              "assignments": {
+                "counts": "(0, 12, -2, 6)"
+              },
+              "expected": "12 6\n-2 12",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -317,7 +384,19 @@
           "prompt": "A fundraiser records donations as whole-dollar strings. Keep the three entries in the starter. Convert all three to integers and collect them in a list. Print three lines: 'Donations' and the number of entries, 'Total' and the sum, then 'Largest' and the maximum. Separate each label and number with one space.",
           "starter": "first, second, third = '12', '3', '15'\n# Convert the three values and summarize them.",
           "expected": "Donations 3\nTotal 30\nLargest 15",
-          "hint": "Build a list by calling int() on each string. len(), sum(), and max() give the three figures."
+          "hint": "Build a list by calling int() on each string. len(), sum(), and max() give the three figures.",
+          "cases": [
+            {
+              "assignments": {
+                "first": "'0'",
+                "second": "'8'",
+                "third": "'2'"
+              },
+              "expected": "Donations 3\nTotal 10\nLargest 8",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -744,7 +823,27 @@
           "prompt": "Calculate how many full trays can be packed from 53 tiles at 12 tiles per tray. Print the number of full trays on the first line and the number of leftover tiles on the second line. Use whole-number division and remainder.",
           "starter": "tiles = 53\nper_tray = 12\n# Print the full trays and leftover tiles.",
           "expected": "4\n5",
-          "hint": "Use // for the whole quotient and % for the remainder."
+          "hint": "Use // for the whole quotient and % for the remainder.",
+          "cases": [
+            {
+              "assignments": {
+                "tiles": "24",
+                "per_tray": "12"
+              },
+              "expected": "2\n0",
+              "label": "Exact tray",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "tiles": "3",
+                "per_tray": "12"
+              },
+              "expected": "0\n3",
+              "label": "Less than a tray",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -753,7 +852,25 @@
           "prompt": "Print whether the reading of 19 is between 18 and 22 inclusive. On the next line, print whether the reading is strictly outside that inclusive range. Use a chained comparison for the first check and or for the second.",
           "starter": "reading = 19\nminimum = 18\nmaximum = 22\n# Print the two Boolean results.",
           "expected": "True\nFalse",
-          "hint": "The only ways to be outside an inclusive range are to be below its minimum or above its maximum."
+          "hint": "The only ways to be outside an inclusive range are to be below its minimum or above its maximum.",
+          "cases": [
+            {
+              "assignments": {
+                "reading": "18"
+              },
+              "expected": "True\nFalse",
+              "label": "Inclusive boundary",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "reading": "23"
+              },
+              "expected": "False\nTrue",
+              "label": "Outside range",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -762,7 +879,20 @@
           "prompt": "A courier has three crates, each weighing 7 kg, plus 2 kg of packing material. Calculate and print the loaded weight as 'Weight' followed by a space and the number. Then print 'Fits' followed by a space and a Boolean that is true only when the load is no heavier than the limit and the truck is reserved. Finally print 'Room left' followed by a space and the unused weight capacity.",
           "starter": "crates = 3\nkg_per_crate = 7\npadding_kg = 2\nlimit_kg = 25\nreserved = True\n# Calculate the weight, test the plan, and report capacity.",
           "expected": "Weight 23\nFits True\nRoom left 2",
-          "hint": "Use multiplication before adding the padding. Combine the weight comparison and reserved with and."
+          "hint": "Use multiplication before adding the padding. Combine the weight comparison and reserved with and.",
+          "cases": [
+            {
+              "assignments": {
+                "crates": "2",
+                "kg_per_crate": "10",
+                "padding_kg": "5",
+                "reserved": "False"
+              },
+              "expected": "Weight 25\nFits False\nRoom left 0",
+              "label": "Full but unreserved",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -1133,7 +1263,25 @@
           "prompt": "Convert the heading to lowercase, split it into its words, and join the words with hyphens. Print just the slug. Treat the leading spaces, repeated spaces, and tab as whitespace.",
           "starter": "heading = '  River   TRAIL\\tGuide '\n# Normalize the heading and print the slug.",
           "expected": "river-trail-guide",
-          "hint": "split() without an argument groups consecutive whitespace. Call join() on '-'."
+          "hint": "split() without an argument groups consecutive whitespace. Call join() on '-'.",
+          "cases": [
+            {
+              "label": "Mixed case and extra whitespace",
+              "assignments": {
+                "heading": "\"\\tSCIENCE  fair\\nSchedule  \""
+              },
+              "expected": "science-fair-schedule",
+              "hint": "Split on any whitespace before joining the words."
+            },
+            {
+              "label": "One word",
+              "assignments": {
+                "heading": "\"  PYTHON  \""
+              },
+              "expected": "python",
+              "hint": "A single word has no hyphens. Use the words that actually came from the heading."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -1142,7 +1290,17 @@
           "prompt": "Use string search methods to find the first and last starting indexes of 'go' in the starter text. Print them separated by a space. Then use a slice based on those positions to print the text between the two markers, including its hyphens.",
           "starter": "route = 'go-east-go-north'\nmarker = 'go'\n# Locate both occurrences and slice between them.",
           "expected": "0 8\n-east-",
-          "hint": "Call find() and rfind(). Start the slice after the first marker by adding len(marker) to its starting index."
+          "hint": "Call find() and rfind(). Start the slice after the first marker by adding len(marker) to its starting index.",
+          "cases": [
+            {
+              "assignments": {
+                "route": "'xx-go-up-go-end'"
+              },
+              "expected": "3 9\n-up-",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -1151,7 +1309,17 @@
           "prompt": "Split the starter line into three pipe-separated fields in this order: name, size, and price. Strip space around every field and title-case the name. In the price text, replace the decimal comma with a period and convert it to a float. Use an f-string to print the product name, size in parentheses, a space, dash, space, and a dollar price with two decimal places.",
           "starter": "record = '  cedar tray | small | 7,5 '\n# Clean the three fields and print a single price card.",
           "expected": "Cedar Tray (small) - $7.50",
-          "hint": "Assign name, size, and price from record.split('|'). Use strip(), title(), replace(), and the :.2f format specifier."
+          "hint": "Assign name, size, and price from record.split('|'). Use strip(), title(), replace(), and the :.2f format specifier.",
+          "cases": [
+            {
+              "assignments": {
+                "record": "' blue bowl | large | 12,25 '"
+              },
+              "expected": "Blue Bowl (large) - $12.25",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -1656,7 +1824,25 @@
           "prompt": "Make a list containing the first three positions of the starter queue using a slice. In the new list only, replace the second entry with 'quartz'. Print the new list and then the original list. Leave the original queue unchanged.",
           "starter": "queue = ['amber', 'jade', 'opal', 'pearl']\n# Slice the queue and revise the second entry in the new list.",
           "expected": "['amber', 'quartz', 'opal']\n['amber', 'jade', 'opal', 'pearl']",
-          "hint": "A list slice makes a new list. Its second entry has index 1."
+          "hint": "A list slice makes a new list. Its second entry has index 1.",
+          "cases": [
+            {
+              "label": "A longer queue",
+              "assignments": {
+                "queue": "['lime', 'plum', 'gold', 'blue', 'red']"
+              },
+              "expected": "['lime', 'quartz', 'gold']\n['lime', 'plum', 'gold', 'blue', 'red']",
+              "hint": "Take only the first three entries and edit the slice, leaving the full queue as it was."
+            },
+            {
+              "label": "Exactly three entries",
+              "assignments": {
+                "queue": "['ruby', 'ruby', 'onyx']"
+              },
+              "expected": "['ruby', 'quartz', 'onyx']\n['ruby', 'ruby', 'onyx']",
+              "hint": "Replace by position so another entry with the same value stays in place."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -1665,7 +1851,17 @@
           "prompt": "Add 'fuse' to the end of the list. Insert 'tape' before 'clip'. Remove the first occurrence of 'nut' by value, then pop the last element. Print the removed last element on one line and the remaining list on the next.",
           "starter": "crate = ['nut', 'clip', 'nut']\n# Apply the edits in the stated order.",
           "expected": "fuse\n['tape', 'clip', 'nut']",
-          "hint": "append() adds one element. Calling insert(1, value) makes room at the original second position. remove() finds the first match."
+          "hint": "append() adds one element. Calling insert(1, value) makes room at the original second position. remove() finds the first match.",
+          "cases": [
+            {
+              "assignments": {
+                "crate": "['clip', 'nut', 'bolt']"
+              },
+              "expected": "fuse\n['tape', 'clip', 'bolt']",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -1674,7 +1870,18 @@
           "prompt": "Keep the original pick list intact. Copy it, remove one 'sleeve', extend the copy with the two follow-up items, then sort the copy alphabetically. Print 'Sleeves' and the number of remaining sleeves on one line. Print the final list, then the original list, on their own lines.",
           "starter": "picks = ['sleeve', 'box', 'sleeve', 'insert']\nfollow_up = ['label', 'bag']\n# Build the revised list and print the three results.",
           "expected": "Sleeves 1\n['bag', 'box', 'insert', 'label', 'sleeve']\n['sleeve', 'box', 'sleeve', 'insert']",
-          "hint": "Start with picks.copy(), then call remove(), extend(), and sort() on the copy. Call count() on that same list."
+          "hint": "Start with picks.copy(), then call remove(), extend(), and sort() on the copy. Call count() on that same list.",
+          "cases": [
+            {
+              "assignments": {
+                "picks": "['sleeve', 'sleeve', 'sleeve']",
+                "follow_up": "['zip']"
+              },
+              "expected": "Sleeves 2\n['sleeve', 'sleeve', 'zip']\n['sleeve', 'sleeve', 'sleeve']",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -2154,7 +2361,27 @@
           "prompt": "Create a one-item tuple containing the value from suffix and concatenate it onto the existing record tuple. Print the combined tuple and then print its length on a separate line.",
           "starter": "record = ('D4', 'ready')\nsuffix = 'north'\n# Add suffix as a tuple field and print the result.",
           "expected": "('D4', 'ready', 'north')\n3",
-          "hint": "Use a trailing comma inside the parentheses around suffix."
+          "hint": "Use a trailing comma inside the parentheses around suffix.",
+          "cases": [
+            {
+              "label": "A different suffix",
+              "assignments": {
+                "record": "('A2', 'queued')",
+                "suffix": "'west'"
+              },
+              "expected": "('A2', 'queued', 'west')\n3",
+              "hint": "Use the supplied suffix to create a one-item tuple."
+            },
+            {
+              "label": "A longer record",
+              "assignments": {
+                "record": "('R3', 'ready', 'fragile')",
+                "suffix": "'east'"
+              },
+              "expected": "('R3', 'ready', 'fragile', 'east')\n4",
+              "hint": "Append to the entire tuple and measure the resulting length."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -2163,7 +2390,25 @@
           "prompt": "Unpack the tuple into the first racer, a list of middle racers, and the last racer. Print the first and last racers separated by one space. Print the middle racers as a list on the second line. On the third line print whether 'Nico' is among the middle racers.",
           "starter": "racers = ('Luz', 'Nico', 'Zara', 'Ike')\n# Unpack the finishing order and check the middle positions.",
           "expected": "Luz Ike\n['Nico', 'Zara']\nTrue",
-          "hint": "Put a starred target between the first and last variable names. Use in to check its contents."
+          "hint": "Put a starred target between the first and last variable names. Use in to check its contents.",
+          "cases": [
+            {
+              "assignments": {
+                "racers": "('A', 'B')"
+              },
+              "expected": "A B\n[]\nFalse",
+              "label": "Empty middle",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "racers": "('A', 'Nico', 'B')"
+              },
+              "expected": "A B\n['Nico']\nTrue",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -2172,7 +2417,17 @@
           "prompt": "Prepare a new tuple for a transit notice. Convert the original route tuple to a list so you can change its second stop to 'Museum'. Convert that list back to a tuple and concatenate a one-item tuple for the new final stop, 'Depot'. Print the revised tuple, its middle stops as a tuple slice excluding the first and last, and then the original tuple. Print one tuple per line.",
           "starter": "route = ('Pier', 'Market', 'Garden')\n# Make a new route and keep the published route intact.",
           "expected": "('Pier', 'Museum', 'Garden', 'Depot')\n('Museum', 'Garden')\n('Pier', 'Market', 'Garden')",
-          "hint": "Use list(route) while editing and tuple(editable) when finished. A slice ending at -1 excludes the last item."
+          "hint": "Use list(route) while editing and tuple(editable) when finished. A slice ending at -1 excludes the last item.",
+          "cases": [
+            {
+              "assignments": {
+                "route": "('North', 'Old', 'South', 'West')"
+              },
+              "expected": "('North', 'Museum', 'South', 'West', 'Depot')\n('Museum', 'South', 'West')\n('North', 'Old', 'South', 'West')",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -2419,10 +2674,28 @@
           "id": "exercise-1",
           "kind": "python",
           "title": "Remove duplicates from a badge list",
-          "prompt": "Convert the badge list to a set. Add 'Mira' and discard 'Inez' even though she was absent. Print the updated number of unique badges, then print the badges as a list sorted alphabetically.",
+          "prompt": "Convert the badge list to a set. Add 'Mira' and use discard to remove 'Inez' if present. Print the updated number of unique badges, then print the badges as a list sorted alphabetically.",
           "starter": "badges = ['Kai', 'Bo', 'Kai', 'Uma']\n# Deduplicate the badges and apply the two updates.",
           "expected": "4\n['Bo', 'Kai', 'Mira', 'Uma']",
-          "hint": "Use set() to deduplicate, add() for the new badge, and discard() for the missing one."
+          "hint": "Use set() to deduplicate, add() for the new badge, and discard() for the missing one.",
+          "cases": [
+            {
+              "label": "Mira and Inez already on the list",
+              "assignments": {
+                "badges": "['Inez', 'Mira', 'Inez', 'Bo']"
+              },
+              "expected": "2\n['Bo', 'Mira']",
+              "hint": "Adding a member that is already present leaves the count alone. Discard Inez whenever she is present."
+            },
+            {
+              "label": "Empty list",
+              "assignments": {
+                "badges": "[]"
+              },
+              "expected": "1\n['Mira']",
+              "hint": "The updates still apply to an empty set."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -2431,7 +2704,27 @@
           "prompt": "Print whether the available set contains every required tool. Then print the required tools that are missing, as an alphabetically sorted list. On a third line, print whether the sets have no members in common.",
           "starter": "required = {'wrench', 'ruler', 'tape'}\navailable = {'tape', 'ruler', 'brush'}\n# Compare the two sets.",
           "expected": "False\n['wrench']\nFalse",
-          "hint": "Check required.issubset(available). The order of operands matters when subtracting sets."
+          "hint": "Check required.issubset(available). The order of operands matters when subtracting sets.",
+          "cases": [
+            {
+              "assignments": {
+                "required": "{'tape'}",
+                "available": "{'tape', 'brush'}"
+              },
+              "expected": "True\n[]\nFalse",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "required": "set()",
+                "available": "set()"
+              },
+              "expected": "True\n[]\nTrue",
+              "label": "Empty sets",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -2440,7 +2733,18 @@
           "prompt": "Each list contains check-in records, including repeats. Convert each session's records into a set. Print 'Unique guests' and the total attending one or both sessions. Then print 'Both' followed by the names attending both sessions, and 'One only' followed by the names attending exactly one. On each names line join the alphabetically sorted names with a single space and separate the label from the names with one space.",
           "starter": "morning = ['Eli', 'Jo', 'Eli', 'Min']\nafternoon = ['Jo', 'Rae', 'Min', 'Rae']\n# Report shared and exclusive attendance.",
           "expected": "Unique guests 4\nBoth Jo Min\nOne only Eli Rae",
-          "hint": "Use union for everyone, intersection for both sessions, and symmetric difference for exactly one."
+          "hint": "Use union for everyone, intersection for both sessions, and symmetric difference for exactly one.",
+          "cases": [
+            {
+              "assignments": {
+                "morning": "['A', 'B', 'B']",
+                "afternoon": "['B', 'C']"
+              },
+              "expected": "Unique guests 3\nBoth B\nOne only A C",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -2749,7 +3053,29 @@
           "prompt": "Raise the folder count by the number delivered. Record 'clips' with the provided count. Print how many different items are stored, then print the folder and clip counts separated by a space. Finally print the tape count using a fallback of 0 without adding a 'tape' key.",
           "starter": "stock = {'folders': 5, 'labels': 2}\nfolders_delivered = 4\nclips_delivered = 6\n# Update stock and print the three lines.",
           "expected": "3\n9 6\n0",
-          "hint": "Use bracket assignment for updates, len() for the number of keys, and get() for the tape lookup."
+          "hint": "Use bracket assignment for updates, len() for the number of keys, and get() for the tape lookup.",
+          "cases": [
+            {
+              "label": "Tape already in stock",
+              "assignments": {
+                "stock": "{'folders': 3, 'tape': 7}",
+                "folders_delivered": "2",
+                "clips_delivered": "4"
+              },
+              "expected": "3\n5 4\n7",
+              "hint": "Return the tape count when its key exists and use 0 only when it is missing."
+            },
+            {
+              "label": "No new folders delivered",
+              "assignments": {
+                "stock": "{'folders': 8, 'labels': 1, 'tags': 2}",
+                "folders_delivered": "0",
+                "clips_delivered": "1"
+              },
+              "expected": "4\n8 1\n0",
+              "hint": "Add the delivered count to the existing folders and preserve all other items."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -2758,7 +3084,17 @@
           "prompt": "Make a copy of the pickups dictionary. Remove 'A2' from the copy and print its stored count. Then print the remaining key-value pairs of the copy as a list and the keys of the original as a list. Keep both lists in the dictionary's insertion order.",
           "starter": "pickups = {'A1': 3, 'A2': 5, 'B1': 2}\n# Remove the completed pickup only from the copy.",
           "expected": "5\n[('A1', 3), ('B1', 2)]\n['A1', 'A2', 'B1']",
-          "hint": "pop(key) returns the deleted value. Wrap items() and keys() in list() to see their entries."
+          "hint": "pop(key) returns the deleted value. Wrap items() and keys() in list() to see their entries.",
+          "cases": [
+            {
+              "assignments": {
+                "pickups": "{'A2': 0, 'Z9': 8}"
+              },
+              "expected": "0\n[('Z9', 8)]\n['A2', 'Z9']",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -2767,7 +3103,18 @@
           "prompt": "Start with a copy of the morning dictionary. Add the afternoon postcard count to the existing postcard count, then add the new pin count using a default of 0 for a previously missing item. Print 'Items' followed by the number of distinct products and 'Total units' followed by the sum of all counts. Print the product names in insertion order on the final line, separated by commas and single spaces.",
           "starter": "morning = {'postcard': 5, 'sticker': 4}\nafternoon = {'postcard': 3, 'pin': 2}\n# Merge the tallies without treating a repeated item as a replacement.",
           "expected": "Items 3\nTotal units 14\npostcard, sticker, pin",
-          "hint": "Use get(key, 0) when adding a count. sum() can add a dictionary's values view."
+          "hint": "Use get(key, 0) when adding a count. sum() can add a dictionary's values view.",
+          "cases": [
+            {
+              "assignments": {
+                "morning": "{'postcard': 0, 'pin': 5}",
+                "afternoon": "{'postcard': 2, 'pin': 3}"
+              },
+              "expected": "Items 2\nTotal units 10\npostcard, pin",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -3069,10 +3416,36 @@
           "id": "exercise-1",
           "kind": "python",
           "title": "Classify a beam length",
-          "prompt": "Use if, elif, and else to print one word for the supplied length. Use 'short' below 40 cm, 'standard' from 40 to 60 cm inclusive, and 'long' above 60 cm. The supplied length is 60 cm.",
+          "prompt": "Use if, elif, and else to print one word for the supplied length. Use 'short' below 40 cm, 'standard' from 40 to 60 cm inclusive, and 'long' above 60 cm.",
           "starter": "length_cm = 60\n# Print the beam category.",
           "expected": "standard",
-          "hint": "After the below-40 check, the next comparison only needs to check the upper limit."
+          "hint": "After the below-40 check, the next comparison only needs to check the upper limit.",
+          "cases": [
+            {
+              "label": "Just below the standard range",
+              "assignments": {
+                "length_cm": "39"
+              },
+              "expected": "short",
+              "hint": "The short range ends just before 40 cm."
+            },
+            {
+              "label": "Lower boundary of the standard range",
+              "assignments": {
+                "length_cm": "40"
+              },
+              "expected": "standard",
+              "hint": "The standard range includes 40 and 60 cm."
+            },
+            {
+              "label": "Just above the standard range",
+              "assignments": {
+                "length_cm": "61"
+              },
+              "expected": "long",
+              "hint": "Lengths above 60 cm need their own result."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -3081,7 +3454,36 @@
           "prompt": "Print 'confirmed' only if there is at least one seat left and the visitor is either a student or a staff member. Otherwise print 'waitlist'. Use a compound condition with parentheses around the visitor-role checks.",
           "starter": "role = 'staff'\nseats_left = 1\n# Decide which message to print.",
           "expected": "confirmed",
-          "hint": "Join the two allowed roles with or, then connect that whole group to the seat check with and."
+          "hint": "Join the two allowed roles with or, then connect that whole group to the seat check with and.",
+          "cases": [
+            {
+              "assignments": {
+                "role": "'staff'",
+                "seats_left": "0"
+              },
+              "expected": "waitlist",
+              "label": "No seats",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "role": "'guest'",
+                "seats_left": "4"
+              },
+              "expected": "waitlist",
+              "label": "Ineligible visitor",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "role": "'student'",
+                "seats_left": "1"
+              },
+              "expected": "confirmed",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -3090,7 +3492,28 @@
           "prompt": "Calculate a delivery fee in whole dollars. Local deliveries have a base fee of 4 if the package is at most 2 kg and 7 otherwise. Regional deliveries always have a base fee of 9. Add 3 for express service. Print the destination type on the first line as 'Zone' followed by a space and the zone, then print the fee as 'Fee $' followed immediately by the amount.",
           "starter": "zone = 'local'\nweight_kg = 2\nexpress = True\n# Choose the base fee, apply express pricing, and print the quote.",
           "expected": "Zone local\nFee $7",
-          "hint": "Use one conditional for the zone and a nested one for the local weight rule. Handle the express surcharge after choosing the base fee."
+          "hint": "Use one conditional for the zone and a nested one for the local weight rule. Handle the express surcharge after choosing the base fee.",
+          "cases": [
+            {
+              "assignments": {
+                "zone": "'regional'",
+                "weight_kg": "1",
+                "express": "False"
+              },
+              "expected": "Zone regional\nFee $9",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "weight_kg": "3",
+                "express": "False"
+              },
+              "expected": "Zone local\nFee $7",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -3317,13 +3740,86 @@
           "hint": "Add the current reading to total inside the loop, then print after the loop."
         },
         {
+          "id": "debug",
+          "kind": "debug",
+          "title": "Fix the campus café total",
+          "prompt": "This café script should total three orders, but it only prints the last price. Pick an input that exposes the bug, step through the running total, and fix the code.",
+          "starter": "orders = [3, 5, 4]\nfor price in orders:\n    total = 0\n    total += price\nprint(total)",
+          "expected": "12",
+          "hint": "On which line does the previous total disappear?",
+          "hints": [
+            "On which line does the previous total disappear?",
+            "Move total = 0 above the for loop so it runs once before the loop starts."
+          ],
+          "bugInputs": [
+            {
+              "label": "One order: [5]",
+              "assignment": "orders = [5]",
+              "exposes": false,
+              "note": "Prints 5 — with one order, the bug stays hidden."
+            },
+            {
+              "label": "Three orders: [3, 5, 4]",
+              "assignment": "orders = [3, 5, 4]",
+              "exposes": true,
+              "note": "Expected 12, but prints 4. Click Step to watch total reset."
+            },
+            {
+              "label": "Zero order: [0]",
+              "assignment": "orders = [0]",
+              "exposes": false,
+              "note": "Prints 0 — try multiple non-zero orders to expose the reset."
+            }
+          ],
+          "reviewId": "10:bus-fare",
+          "cases": [
+            {
+              "label": "Four orders",
+              "assignments": {
+                "orders": "[2, 8, 1, 4]"
+              },
+              "expected": "15",
+              "hint": "Keep total = 0 before the loop so every order adds up."
+            },
+            {
+              "label": "Empty orders",
+              "assignments": {
+                "orders": "[]"
+              },
+              "expected": "0",
+              "hint": "With total = 0 before the loop, an empty list still prints 0."
+            }
+          ],
+          "interactiveTrace": true
+        },
+        {
           "id": "exercise-1",
           "kind": "python",
           "title": "Count steps with a while loop",
-          "prompt": "Use a while loop to build an increasing list of numbers from 3 through 9, stepping by 2 each time. Start from the given value and include the limit. Print the completed list, then print its sum on the second line.",
+          "prompt": "Use a while loop to build an increasing list of numbers, starting at the value in step and increasing it by 2 each time. Include each value up to and including limit. Print the list, then print its sum on a second line.",
           "starter": "step = 3\nlimit = 9\nvisited = []\n# Collect each value through the limit.",
           "expected": "[3, 5, 7, 9]\n24",
-          "hint": "Append the current value before increasing it. Use <= so the loop includes the upper boundary."
+          "hint": "Append the current value before increasing it. Use <= so the loop includes the upper boundary.",
+          "cases": [
+            {
+              "label": "Limit between two steps",
+              "assignments": {
+                "step": "2",
+                "limit": "7"
+              },
+              "expected": "[2, 4, 6]\n12",
+              "hint": "Stop before appending a value that would go past the limit."
+            },
+            {
+              "label": "Start equals the limit",
+              "assignments": {
+                "step": "8",
+                "limit": "8"
+              },
+              "expected": "[8]\n8",
+              "hint": "When the first value equals the limit, append it exactly once."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -3332,7 +3828,25 @@
           "prompt": "For each row in the starter list, use an inner loop over seats 1 through 3. Skip seat 2 in every row. Print each remaining code with the row letter immediately followed by its seat number, keeping the given row order. Print one code per line.",
           "starter": "rows = ['M', 'N']\n# Combine a row loop and a seat loop.",
           "expected": "M1\nM3\nN1\nN3",
-          "hint": "range(1, 4) includes seat 3. In the inner loop, use continue when seat is 2."
+          "hint": "range(1, 4) includes seat 3. In the inner loop, use continue when seat is 2.",
+          "cases": [
+            {
+              "assignments": {
+                "rows": "['A']"
+              },
+              "expected": "A1\nA3",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "rows": "[]"
+              },
+              "expected": "",
+              "label": "Empty rows",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -3341,7 +3855,33 @@
           "prompt": "Process the starter readings in order. Stop immediately at 'STOP' and ignore later readings. Skip zero readings without changing the count or total. Count and add every other reading before 'STOP'. Print 'Readings' followed by the count and 'Total' followed by the sum, with one space after each label.",
           "starter": "readings = [6, 0, 4, 'STOP', 9]\ncount = 0\ntotal = 0\n# Process the batch and print the two totals.",
           "expected": "Readings 2\nTotal 10",
-          "hint": "Test for 'STOP' with break before adding numbers, then use continue to skip zeros."
+          "hint": "Test for 'STOP' with break before adding numbers, then use continue to skip zeros.",
+          "cases": [
+            {
+              "assignments": {
+                "readings": "[0, -2, 5, 'STOP', 100]"
+              },
+              "expected": "Readings 2\nTotal 3",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "readings": "['STOP', 2]"
+              },
+              "expected": "Readings 0\nTotal 0",
+              "label": "Stop immediately",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "readings": "[]"
+              },
+              "expected": "Readings 0\nTotal 0",
+              "label": "Empty batch",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -3534,7 +4074,13 @@
               "False · stop"
             ]
           ]
-        ]
+        ],
+        "browserExample": {
+          "code": "readings = [2, 4, 6]\ntotal = 0\nfor reading in readings:\n    total += reading\nprint(total)",
+          "output": "12",
+          "intro": "Click Step to watch total update, then move print(total) inside the loop and predict what appears."
+        },
+        "interactiveTrace": true
       },
       {
         "title": "Using for with common collections",
@@ -3573,7 +4119,8 @@
               "12"
             ]
           ]
-        ]
+        ],
+        "interactiveTrace": true
       },
       {
         "title": "Controlling repetition with range",
@@ -3597,7 +4144,8 @@
           "prompt": "Change the middle range to advance by 2 rather than 3. Keep the same start and stop.",
           "hint": "The third argument to range controls its step.",
           "expected": "[0, 1, 2]\n[2, 4, 6, 8]\n[5, 4, 3, 2]"
-        }
+        },
+        "interactiveTrace": true
       },
       {
         "title": "Nested loops, loop else, and pass",
@@ -3611,7 +4159,8 @@
           "prompt": "Search for the existing seat 'B2'. Check what the loop's else block does when a match is found.",
           "hint": "Only change the comparison in the second loop. break skips that loop’s else block.",
           "expected": "A1\nA2\nB1\nB2"
-        }
+        },
+        "interactiveTrace": true
       },
       {
         "title": "Count up and down, then keep a running total",
@@ -3622,7 +4171,8 @@
         ],
         "code": "print(list(range(0, 5)))\ncountdown = []\nnumber = 4\nwhile number >= 0:\n    countdown.append(number)\n    number -= 1\nprint(countdown)\neven_total = 0\nodd_total = 0\nfor number in range(11):\n    if number % 2 == 0:\n        even_total += number\n    else:\n        odd_total += number\nprint(even_total, odd_total)\nfor width in range(1, 4):\n    print(\"#\" * width)",
         "output": "[0, 1, 2, 3, 4]\n[4, 3, 2, 1, 0]\n30 25\n#\n##\n###",
-        "variation": "Expand the totals to the numbers 0 through 100. Verify that the even and odd totals add up to the sum of all the numbers."
+        "variation": "Expand the totals to the numbers 0 through 100. Verify that the even and odd totals add up to the sum of all the numbers.",
+        "interactiveTrace": true
       },
       {
         "title": "Loop through country records and rank results",
@@ -3633,7 +4183,8 @@
         ],
         "code": "countries = [\n    {\"name\": \"Northland\", \"languages\": [\"English\", \"French\"], \"population\": 30},\n    {\"name\": \"Sun Coast\", \"languages\": [\"English\", \"Arabic\"], \"population\": 75},\n    {\"name\": \"Riverland\", \"languages\": [\"English\"], \"population\": 20},\n]\ncounts = {}\nfor country in countries:\n    if \"land\" in country[\"name\"].lower():\n        print(country[\"name\"])\n    for language in country[\"languages\"]:\n        counts[language] = counts.get(language, 0) + 1\nranking = sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))\nprint(len(counts), ranking[:2])\nby_population = sorted(countries, key=lambda country: country[\"population\"], reverse=True)\nprint(by_population[0][\"name\"])",
         "output": "Northland\nRiverland\n3 [('English', 3), ('Arabic', 1)]\nSun Coast",
-        "variation": "Add a country with two existing languages and a higher population. Predict how the top language counts and population ranking will change."
+        "variation": "Add a country with two existing languages and a higher population. Predict how the top language counts and population ranking will change.",
+        "interactiveTrace": true
       }
     ],
     "worked": [
@@ -3753,7 +4304,21 @@
           "prompt": "Implement quote(price, quantity=1, delivery=2) so it returns price times quantity plus delivery. Keep the two print calls, which exercise a default quantity and delivery first and then pass keyword arguments. The function should return a number for each call.",
           "starter": "def quote(price, quantity=1, delivery=2):\n    pass\n\nprint(quote(6))\nprint(quote(6, delivery=5, quantity=3))",
           "expected": "8\n23",
-          "hint": "Use return in the function. The two print calls are already handled by the caller."
+          "hint": "Use return in the function. The two print calls are already handled by the caller.",
+          "cases": [
+            {
+              "label": "A different price and the default fee",
+              "call": "print(repr(quote(9)))",
+              "expected": "11",
+              "hint": "Return a number computed from the price and the default arguments."
+            },
+            {
+              "label": "Overrides for quantity and delivery",
+              "call": "print(repr(quote(5, quantity=0, delivery=4)))\nprint(repr(quote(4, quantity=2, delivery=0)))",
+              "expected": "4\n8",
+              "hint": "Use the keyword values given by the caller, including 0 when supplied."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -3762,7 +4327,15 @@
           "prompt": "Implement report(*counts, **details). Return text containing details['label'], one space, and the sum of all the positional counts. If label is absent, use 'Total'. Leave the calls in place so the first uses a dictionary of keyword arguments and the second has no named arguments.",
           "starter": "def report(*counts, **details):\n    pass\n\noptions = {'label': 'Chairs'}\nprint(report(2, 4, 3, **options))\nprint(report(8, 1))",
           "expected": "Chairs 9\nTotal 9",
-          "hint": "counts is a tuple, so sum(counts) adds its numbers. Get the optional label with details.get('label', 'Total')."
+          "hint": "counts is a tuple, so sum(counts) adds its numbers. Get the optional label with details.get('label', 'Total').",
+          "cases": [
+            {
+              "call": "print(report())\nprint(report(0, -2, label='Delta'))",
+              "expected": "Total 0\nDelta -2",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
+          ]
         },
         {
           "id": "project",
@@ -3771,7 +4344,15 @@
           "prompt": "Implement subtotal(items) to return the total of quantity times unit price for each pair. Implement invoice(items, discount=0) to call subtotal, subtract the fixed discount, and return a string in the form '$' followed by the amount with two decimal places. Keep the supplied calls to check both a full invoice and one with a named discount.",
           "starter": "def subtotal(items):\n    pass\n\ndef invoice(items, discount=0):\n    pass\n\norder = [(2, 3.50), (3, 1.25)]\nprint(invoice(order))\nprint(invoice(order, discount=2))",
           "expected": "$10.75\n$8.75",
-          "hint": "Unpack quantity and price during a loop over items. Format the amount using :.2f after applying the discount."
+          "hint": "Unpack quantity and price during a loop over items. Format the amount using :.2f after applying the discount.",
+          "cases": [
+            {
+              "call": "print(subtotal([]))\nprint(invoice([(2, 4)], discount=3))\nprint(invoice([]))",
+              "expected": "0\n$5.00\n$0.00",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -4207,7 +4788,17 @@
           "hint": "Use from lab_distance import meters as to_meters. The import leaves out the .py suffix.",
           "files": {
             "lab_distance.py": "def meters(km):\n    return km * 1000\n"
-          }
+          },
+          "cases": [
+            {
+              "assignments": {
+                "kilometers": "0.5"
+              },
+              "expected": "500.0",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -4216,7 +4807,25 @@
           "prompt": "Import mean and median from the statistics module. Calculate both for the given list. Print the mean on the first line and the median on the second line, each with exactly one digit after the decimal point.",
           "starter": "readings = [1, 2, 2, 11]\n# Import two functions and print their formatted results.",
           "expected": "4.0\n2.0",
-          "hint": "Use from statistics import mean, median. An f-string with :.1f gives the same display for an int or a float."
+          "hint": "Use from statistics import mean, median. An f-string with :.1f gives the same display for an int or a float.",
+          "cases": [
+            {
+              "label": "Even count with different middle readings",
+              "assignments": {
+                "readings": "[8, 1, 3, 20]"
+              },
+              "expected": "8.0\n5.5",
+              "hint": "Use median() to average the two middle values after ordering. Format each result to one decimal place."
+            },
+            {
+              "label": "Odd count with a negative reading",
+              "assignments": {
+                "readings": "[10, -4, 3]"
+              },
+              "expected": "3.0\n3.0",
+              "hint": "Pass the whole list to both functions, even when it contains a negative reading."
+            }
+          ]
         },
         {
           "id": "project",
@@ -4225,7 +4834,18 @@
           "prompt": "Import ascii_uppercase from string and Random from random. Use Random(12).sample() to choose the given number of distinct letters from ascii_uppercase without replacement. Print 'Sample size' followed by the number drawn, 'Unique' followed by the number of distinct letters in the sample, and 'Uppercase' followed by the Boolean result of checking whether all the sampled letters are uppercase. Put each label and value on a separate line, separated by one space.",
           "starter": "sample_size = 5\nseed = 12\n# Sample labels and print three checks.",
           "expected": "Sample size 5\nUnique 5\nUppercase True",
-          "hint": "The sample comes back as a list. Compare len(sample) with len(set(sample)), and use ''.join(sample).isupper() to check case."
+          "hint": "The sample comes back as a list. Compare len(sample) with len(set(sample)), and use ''.join(sample).isupper() to check case.",
+          "cases": [
+            {
+              "assignments": {
+                "sample_size": "1",
+                "seed": "7"
+              },
+              "expected": "Sample size 1\nUnique 1\nUppercase True",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -4336,7 +4956,14 @@
               "180 · the function multiplies 3 by 60"
             ]
           ]
-        ]
+        ],
+        "browserExample": {
+          "code": "from conversion import minutes_to_seconds as to_seconds\n\nprint(to_seconds(3))",
+          "files": {
+            "conversion.py": "def minutes_to_seconds(minutes):\n    return minutes * 60\n"
+          },
+          "output": "180"
+        }
       },
       {
         "title": "Operating system access and interpreter information",
@@ -4474,7 +5101,25 @@
           "prompt": "Use one list comprehension to flatten the nested rows and keep only positive readings. Preserve the given row order and the order within each row. Print the resulting list.",
           "starter": "rows = [[4, -1], [], [0, 7, 5], [-2, 3]]\n# Build and print a flat list of positive readings.",
           "expected": "[4, 7, 5, 3]",
-          "hint": "Write for row in rows before for value in row. Put if value > 0 after the two for clauses."
+          "hint": "Write for row in rows before for value in row. Put if value > 0 after the two for clauses.",
+          "cases": [
+            {
+              "assignments": {
+                "rows": "[[], [-1, 0], [2, 2]]"
+              },
+              "expected": "[2, 2]",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "rows": "[]"
+              },
+              "expected": "[]",
+              "label": "Empty rows",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -4483,7 +5128,17 @@
           "prompt": "Each tuple gives a job label and its wait time in minutes. Use sorted() and a lambda key so the new list is ordered by wait time from shortest to longest. Print the sorted list and then the unchanged original list, one list per line.",
           "starter": "jobs = [('wheel', 30), ('lamp', 12), ('lock', 20)]\n# Sort a separate list by each job's second field.",
           "expected": "[('lamp', 12), ('lock', 20), ('wheel', 30)]\n[('wheel', 30), ('lamp', 12), ('lock', 20)]",
-          "hint": "The wait time is at index 1 of each tuple. Pass a lambda that returns that index's value."
+          "hint": "The wait time is at index 1 of each tuple. Pass a lambda that returns that index's value.",
+          "cases": [
+            {
+              "assignments": {
+                "jobs": "[('A', 2), ('B', 1), ('C', 1)]"
+              },
+              "expected": "[('B', 1), ('C', 1), ('A', 2)]\n[('A', 2), ('B', 1), ('C', 1)]",
+              "label": "Stable ties",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -4492,7 +5147,26 @@
           "prompt": "Each row has a drink name, its original price in cents, and an in-stock flag. Use a list comprehension to keep only in-stock drinks and build a tuple containing the name and discounted price for each. Subtract discount_cents from each eligible price. Use sorted() with a lambda to order the new tuples by discounted price. Print the ordered list on one line.",
           "starter": "menu = [('mint', 300, True), ('berry', 450, False), ('ginger', 250, True)]\ndiscount_cents = 50\n# Filter, transform, and sort the promotion menu.",
           "expected": "[('ginger', 200), ('mint', 250)]",
-          "hint": "Unpack name, price, and in_stock in the comprehension. Build a two-part tuple in the expression before the for clause."
+          "hint": "Unpack name, price, and in_stock in the comprehension. Build a two-part tuple in the expression before the for clause.",
+          "cases": [
+            {
+              "assignments": {
+                "menu": "[('a', 200, False), ('b', 150, True)]",
+                "discount_cents": "25"
+              },
+              "expected": "[('b', 125)]",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "menu": "[]"
+              },
+              "expected": "[]",
+              "label": "Empty menu",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -4750,7 +5424,15 @@
           "prompt": "Implement make_labeler(prefix) to return a function that accepts one name and returns prefix followed immediately by that name. The returned function should capture its own prefix. Keep the two supplied calls so both prefixes are exercised.",
           "starter": "def make_labeler(prefix):\n    pass\n\nstaff = make_labeler('Staff-')\nguest = make_labeler('Guest-')\nprint(staff('Ren'))\nprint(guest('Ren'))",
           "expected": "Staff-Ren\nGuest-Ren",
-          "hint": "Define an inner function that uses both prefix and its name parameter. Return the inner function itself."
+          "hint": "Define an inner function that uses both prefix and its name parameter. Return the inner function itself.",
+          "cases": [
+            {
+              "call": "a = make_labeler('X:')\nb = make_labeler('Y:')\nprint(a('Bo'))\nprint(b('Al'))\nprint(a('Cy'))",
+              "expected": "X:Bo\nY:Al\nX:Cy",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -4759,7 +5441,15 @@
           "prompt": "Finish decorate_with(prefix) so applying it with @decorate_with('OPEN ') returns a callable that forwards all arguments to the original function and prepends the supplied prefix to that function's returned text. Use functools.wraps so the wrapper preserves the original function name. The starter calls it with a keyword argument and prints the function name as a second check.",
           "starter": "from functools import wraps\n\ndef decorate_with(prefix):\n    def decorate(function):\n        # Replace the pass with a wrapper, then return that wrapper.\n        pass\n    return decorate\n\n@decorate_with('OPEN ')\ndef room(number):\n    return f'room {number}'\n\nprint(room(number=4))\nprint(room.__name__)",
           "expected": "OPEN room 4\nroom",
-          "hint": "Place @wraps(function) above the inner wrapper. Give the wrapper *args and **kwargs, then pass both through to function()."
+          "hint": "Place @wraps(function) above the inner wrapper. Give the wrapper *args and **kwargs, then pass both through to function().",
+          "cases": [
+            {
+              "call": "@decorate_with('Hi ')\ndef greet(name, suffix='!'):\n    return name + suffix\nprint(greet('Bo', suffix='?'))\nprint(greet.__name__)",
+              "expected": "Hi Bo?\ngreet",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
+          ]
         },
         {
           "id": "project",
@@ -4768,7 +5458,26 @@
           "prompt": "Build a pipeline for a produce stand. Use filter() to keep gross weights above 4 kg. Use map() to subtract the 1 kg crate weight from each retained weight. Materialize the resulting iterator as a list and print that list. Then use functools.reduce() with an initial value of 0 to add the net weights and print 'Net kg' followed by one space and the total.",
           "starter": "from functools import reduce\n\ngross_kg = [9, 3, 7, 4, 6]\ncrate_kg = 1\n# Filter accepted loads, adjust each weight, and calculate the total.",
           "expected": "[8, 6, 5]\nNet kg 19",
-          "hint": "After collecting the map() result into a list, use the list for both prints. The reducing function receives a total and the next weight."
+          "hint": "After collecting the map() result into a list, use the list for both prints. The reducing function receives a total and the next weight.",
+          "cases": [
+            {
+              "assignments": {
+                "gross_kg": "[4, 5, 8]",
+                "crate_kg": "2"
+              },
+              "expected": "[3, 6]\nNet kg 9",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "gross_kg": "[]"
+              },
+              "expected": "[]\nNet kg 0",
+              "label": "Empty loads",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -5145,7 +5854,25 @@
           "prompt": "The starter has a SyntaxError, a misspelled variable name, and an invalid string index. Fix all three problems. The if statement must still check the length of the existing sign text, and the print call should use the last character of that same string. Leave the original sign text unchanged.",
           "starter": "sign = 'DOCK'\nif len(sign) > 0\n    print(sing[4])",
           "expected": "K",
-          "hint": "An if header ends with a colon. Fix the spelling and use a negative index to read the last character."
+          "hint": "An if header ends with a colon. Fix the spelling and use a negative index to read the last character.",
+          "cases": [
+            {
+              "assignments": {
+                "sign": "'A'"
+              },
+              "expected": "A",
+              "label": "One character",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "sign": "''"
+              },
+              "expected": "",
+              "label": "Empty sign",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -5154,7 +5881,25 @@
           "prompt": "A stock calculation needs math.sqrt(64). Fix the module name and the function attribute in the printed expression so the program prints the square root using the standard library. Keep the math module bound as math; the starter currently names a missing module and a nonexistent attribute.",
           "starter": "import maths as math\n\nparcel_area = 64\nprint(math.square_root(parcel_area))",
           "expected": "8.0",
-          "hint": "Fix the import first. The attribute provided by the math module is sqrt."
+          "hint": "Fix the import first. The attribute provided by the math module is sqrt.",
+          "cases": [
+            {
+              "assignments": {
+                "parcel_area": "0"
+              },
+              "expected": "0.0",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "parcel_area": "25"
+              },
+              "expected": "5.0",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -5163,7 +5908,17 @@
           "prompt": "Use the supplied list of (label, value, count) records. For each record, try converting value to an int and dividing by count. On success print the label followed by the quotient with one digit after the decimal point. On failure print the label followed by the exact exception class name. Handle ValueError, TypeError, and ZeroDivisionError with one except clause. Continue processing after a bad reading, and use a single space between the label and result.",
           "starter": "readings = [('A', '12', 3), ('B', 'offline', 3), ('C', None, 2), ('D', '6', 0), ('E', '8', 2)]\n# Process every record and diagnose the invalid ones.",
           "expected": "A 4.0\nB ValueError\nC TypeError\nD ZeroDivisionError\nE 4.0",
-          "hint": "Put conversion and division inside the same try block. Catch a tuple of exception classes and read the caught object's type name."
+          "hint": "Put conversion and division inside the same try block. Catch a tuple of exception classes and read the caught object's type name.",
+          "cases": [
+            {
+              "assignments": {
+                "readings": "[('Z', '9', 2), ('X', 'bad', 0), ('Y', '4', 2)]"
+              },
+              "expected": "Z 4.5\nX ValueError\nY 2.0",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -5350,7 +6105,17 @@
           "prompt": "Parse the supplied timestamp as year-month-day and 24-hour time. Print it in day/month format followed by the 24-hour time. Keep the day and month zero-padded and omit the year.",
           "starter": "from datetime import datetime\n\nraw_start = \"2027-03-04 08:10\"\n# Parse raw_start, then print the formatted value.",
           "expected": "04/03 08:10",
-          "hint": "Parse with datetime.strptime(), then call strftime() on the result."
+          "hint": "Parse with datetime.strptime(), then call strftime() on the result.",
+          "cases": [
+            {
+              "assignments": {
+                "raw_start": "'2028-12-01 23:05'"
+              },
+              "expected": "01/12 23:05",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -5359,7 +6124,26 @@
           "prompt": "Use the two dates in the starter to calculate elapsed days from checked_on to due_on. Print a single line in the form 'Days remaining: N'. The calculation should use date arithmetic.",
           "starter": "from datetime import date\n\nchecked_on = date(2027, 4, 11)\ndue_on = date(2027, 4, 15)\n# Subtract the dates and print the number of days.",
           "expected": "Days remaining: 4",
-          "hint": "Subtract the earlier date from the later one and read the resulting timedelta's days attribute."
+          "hint": "Subtract the earlier date from the later one and read the resulting timedelta's days attribute.",
+          "cases": [
+            {
+              "assignments": {
+                "checked_on": "date(2028, 2, 28)",
+                "due_on": "date(2028, 3, 1)"
+              },
+              "expected": "Days remaining: 2",
+              "label": "Leap day",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "due_on": "checked_on"
+              },
+              "expected": "Days remaining: 0",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -5368,7 +6152,19 @@
           "prompt": "Parse the studio's opening and closing times as complete datetimes on the supplied date. Add the cleaning duration to closing time to get the next bookable time. Print 'Studio opens: HH:MM', then 'Bookable again: HH:MM', then 'Minutes open: N'. Count only the hours before cleaning begins.",
           "starter": "from datetime import datetime, timedelta\n\nopens_at = \"2027-03-04 09:45\"\ncloses_at = \"2027-03-04 11:15\"\ncleaning_minutes = 25\n# Calculate the timetable and print all three lines in order.",
           "expected": "Studio opens: 09:45\nBookable again: 11:40\nMinutes open: 90",
-          "hint": "Use timedelta(minutes=cleaning_minutes) for the cleanup. Divide the duration's total_seconds() by 60 for total minutes."
+          "hint": "Use timedelta(minutes=cleaning_minutes) for the cleanup. Divide the duration's total_seconds() by 60 for total minutes.",
+          "cases": [
+            {
+              "assignments": {
+                "opens_at": "'2027-03-04 23:00'",
+                "closes_at": "'2027-03-05 00:00'",
+                "cleaning_minutes": "15"
+              },
+              "expected": "Studio opens: 23:00\nBookable again: 00:15\nMinutes open: 60",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -5600,7 +6396,25 @@
           "prompt": "Process the three strings in order. Convert each to an integer inside a try block. Print the number multiplied by two on success and print 'Skipped: TEXT' for the original text if int() raises ValueError. Continue after a skipped value.",
           "starter": "values = [\"8\", \"none\", \"13\"]\n# Use one try/except statement per value inside your loop.",
           "expected": "16\nSkipped: none\n26",
-          "hint": "Catch ValueError within the loop so a bad entry cannot stop the next conversion."
+          "hint": "Catch ValueError within the loop so a bad entry cannot stop the next conversion.",
+          "cases": [
+            {
+              "assignments": {
+                "values": "['0', '-3', 'x']"
+              },
+              "expected": "0\n-6\nSkipped: x",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "values": "[]"
+              },
+              "expected": "",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -5609,7 +6423,18 @@
           "prompt": "Call the provided label() function twice. Unpack the tuple into positional arguments for the first call and the dictionary into keyword arguments for the second call. Print each result on its own line in that order.",
           "starter": "def label(room, slots):\n    return f\"{room}: {slots} slots\"\n\nfirst = (\"Loft\", 8)\nsecond = {\"room\": \"Hall\", \"slots\": 12}\n# Call label() without indexing into first or second.",
           "expected": "Loft: 8 slots\nHall: 12 slots",
-          "hint": "Use *first for positions and **second for keyword arguments."
+          "hint": "Use *first for positions and **second for keyword arguments.",
+          "cases": [
+            {
+              "assignments": {
+                "first": "('East', 0)",
+                "second": "{'slots': 3, 'room': 'West'}"
+              },
+              "expected": "East: 0 slots\nWest: 3 slots",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -5618,7 +6443,18 @@
           "prompt": "Pair the shifts with their recorded counts using zip(), then number the pairs starting at one with enumerate(). Convert the recorded text with int() and handle ValueError per shift by showing 'unknown'. Print each line as 'N. SHIFT: COUNT' in input order. Use the original shift labels.",
           "starter": "shifts = [\"Morning\", \"Afternoon\", \"Evening\"]\nentries = [\"14\", \"closed\", \"7\"]\n# Pair the values, number them, and format a line for each shift.",
           "expected": "1. Morning: 14\n2. Afternoon: unknown\n3. Evening: 7",
-          "hint": "Each enumerate() item has a number plus the tuple created by zip(). Unpack both levels in the loop header."
+          "hint": "Each enumerate() item has a number plus the tuple created by zip(). Unpack both levels in the loop header.",
+          "cases": [
+            {
+              "assignments": {
+                "shifts": "['Night', 'Early']",
+                "entries": "['0', 'x']"
+              },
+              "expected": "1. Night: 0\n2. Early: unknown",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -5794,7 +6630,17 @@
           "prompt": "Use a regular expression to extract each signed or unsigned integer from the note. Convert the matches to integers, then print the list in its original order and the range from smallest to largest as 'Spread: N'.",
           "starter": "import re\n\nnote = \"Temperatures: -7, 3, and -2 degrees\"\n# Find the numbers, convert them, and print both lines.",
           "expected": "[-7, 3, -2]\nSpread: 10",
-          "hint": "A pattern can allow zero or one minus sign followed by one or more digits."
+          "hint": "A pattern can allow zero or one minus sign followed by one or more digits.",
+          "cases": [
+            {
+              "assignments": {
+                "note": "'Readings: +5, -10, 0'"
+              },
+              "expected": "[5, -10, 0]\nSpread: 15",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -5803,7 +6649,25 @@
           "prompt": "A valid code is exactly two uppercase ASCII letters, a literal hyphen, and three digits from 0 to 9. Check each candidate against the whole pattern. Print only valid codes in their original order, one per line.",
           "starter": "import re\n\ncandidates = [\"AB-042\", \"ab-924\", \"ZX-110\", \"extra ZX-999\", \"QR-12\"]\n# Check every candidate against the complete pattern.",
           "expected": "AB-042\nZX-110",
-          "hint": "Use [A-Z] and [0-9] with exact repetition counts. re.fullmatch() requires the pattern to cover the entire candidate."
+          "hint": "Use [A-Z] and [0-9] with exact repetition counts. re.fullmatch() requires the pattern to cover the entire candidate.",
+          "cases": [
+            {
+              "assignments": {
+                "candidates": "['AA-000', 'AB-123x', 'ZZ-999', 'ＡB-123', 'AB-１２３']"
+              },
+              "expected": "AA-000\nZZ-999",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "candidates": "[]"
+              },
+              "expected": "",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -5812,7 +6676,25 @@
           "prompt": "Ignore the capitalization of the note. Extract words immediately following a # as tags, using only the letters a–z for the tag text, and count their occurrences. Print tags in alphabetical order, one per line as '#TAG: COUNT' with lowercase tag text. Ordinary words should have no effect.",
           "starter": "import re\nfrom collections import Counter\n\nnote = \"Marked #Trail, #BIRDS and #trail before the #rain. #Birds again.\"\n# Extract, count, and print the tags.",
           "expected": "#birds: 2\n#rain: 1\n#trail: 2",
-          "hint": "Lowercase the note and capture the letters after #. Counter counts the captured strings, and sorted() orders the tag keys."
+          "hint": "Lowercase the note and capture the letters after #. Counter counts the captured strings, and sorted() orders the tag keys.",
+          "cases": [
+            {
+              "assignments": {
+                "note": "'Plain words #Sun #sun #RAIN'"
+              },
+              "expected": "#rain: 1\n#sun: 2",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "note": "'no tags here'"
+              },
+              "expected": "",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -6036,7 +6918,25 @@
           "prompt": "Write the supplied note to route-notes.txt with UTF-8 encoding. Reopen it for reading and count its nonempty lines and whitespace-separated words. Ignore the blank line. Print 'Lines: N' and then 'Words: N'.",
           "starter": "note = \"north gate\\n\\nwater stop ahead\\n\"\n# Write the text, then use a separate with block to read the file.",
           "expected": "Lines: 2\nWords: 5",
-          "hint": "Iterate over the open file in the reading block. A line split on whitespace gives an empty list for blank lines."
+          "hint": "Iterate over the open file in the reading block. A line split on whitespace gives an empty list for blank lines.",
+          "cases": [
+            {
+              "assignments": {
+                "note": "'one\\n\\n two three\\n'"
+              },
+              "expected": "Lines: 2\nWords: 3",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "note": "''"
+              },
+              "expected": "Lines: 0\nWords: 0",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -6045,7 +6945,17 @@
           "prompt": "Read the in-memory CSV with csv.DictReader. Print each item's name and count in the form 'ITEM: COUNT', with one output line per record. Preserve the comma that is inside the quoted item name.",
           "starter": "import csv\nfrom io import StringIO\n\nsource = StringIO('item,count\\n\"Canvas, small\",6\\nBrush,9\\n')\n# Read each row by its named columns.",
           "expected": "Canvas, small: 6\nBrush: 9",
-          "hint": "DictReader accepts a StringIO instance just as it accepts an open text file."
+          "hint": "DictReader accepts a StringIO instance just as it accepts an open text file.",
+          "cases": [
+            {
+              "assignments": {
+                "source": "StringIO('item,count\\nGlue,0\\n\"Box, large\",2\\n')"
+              },
+              "expected": "Glue: 0\nBox, large: 2",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -6054,7 +6964,25 @@
           "prompt": "Read the supplied CSV and turn each row into a dictionary with the item string and an integer count. Write the resulting list to inventory.json using UTF-8 and json.dump(). Reopen and load that file, then print 'Rows: N' and 'Total units: N' on separate lines, calculating both from the loaded data.",
           "starter": "import csv\nimport json\nfrom io import StringIO\n\nsource = StringIO('item,count\\nPaper,11\\nTape,4\\nFolders,7\\n')\n# Convert the rows, write the file, read it back, and report totals.",
           "expected": "Rows: 3\nTotal units: 22",
-          "hint": "Build your list from DictReader rows and convert count with int() before dumping the JSON."
+          "hint": "Build your list from DictReader rows and convert count with int() before dumping the JSON.",
+          "cases": [
+            {
+              "assignments": {
+                "source": "StringIO('item,count\\nBox,0\\nGlue,3\\n')"
+              },
+              "expected": "Rows: 2\nTotal units: 3",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "source": "StringIO('item,count\\n')"
+              },
+              "expected": "Rows: 0\nTotal units: 0",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -6472,7 +7400,25 @@
           "prompt": "The fixture represents an HTTP response saved by a client library. Check that its status equals 200 before parsing the JSON body. On success, print the names of the books with available set to true, one per line in input order. On a different status, print 'Request failed'.",
           "starter": "import json\n\nresponse = {\n    \"status\": 200,\n    \"body\": '[{\"name\": \"Paper Boats\", \"available\": true}, '\n            '{\"name\": \"Old Maps\", \"available\": false}, '\n            '{\"name\": \"City Birds\", \"available\": true}]',\n}\n# Check the status and parse the fixture without fetching a URL.",
           "expected": "Paper Boats\nCity Birds",
-          "hint": "Call json.loads() on the body string after checking the status, then test each record's available field."
+          "hint": "Call json.loads() on the body string after checking the status, then test each record's available field.",
+          "cases": [
+            {
+              "assignments": {
+                "response": "{'status': 503, 'body': 'not json'}"
+              },
+              "expected": "Request failed",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "response": "{'status': 200, 'body': '[]'}"
+              },
+              "expected": "",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -6481,7 +7427,17 @@
           "prompt": "Create packing_tools.py by writing the supplied module string to a file. Import units_needed() from that new module. For each order, calculate the required units and print 'ITEM: N', preserving the given order. Finally print 'Total units: N' using the sum of those calculated quantities.",
           "starter": "from pathlib import Path\n\nmodule_text = \"def units_needed(boxes, per_box):\\n    return boxes * per_box\\n\"\norders = [(\"Pens\", 2, 5), (\"Cards\", 3, 4)]\n# Write the module before importing from it, then apply its helper.",
           "expected": "Pens: 10\nCards: 12\nTotal units: 22",
-          "hint": "Use Path('packing_tools.py').write_text(module_text, encoding='utf-8'), then import the function by name."
+          "hint": "Use Path('packing_tools.py').write_text(module_text, encoding='utf-8'), then import the function by name.",
+          "cases": [
+            {
+              "assignments": {
+                "orders": "[('Zero', 0, 8), ('Box', 4, 3)]"
+              },
+              "expected": "Zero: 0\nBox: 12\nTotal units: 12",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "lab",
@@ -6608,7 +7564,11 @@
               "Confirm the version and install location"
             ]
           ]
-        ]
+        ],
+        "browserExample": {
+          "code": "import sys\nfrom importlib.util import find_spec\n\nprint(\"Python major version:\", sys.version_info.major)\nprint(\"statistics is available:\", find_spec(\"statistics\") is not None)",
+          "output": "Python major version: 3\nstatistics is available: True"
+        }
       },
       {
         "title": "Inspect, record, and remove packages",
@@ -6747,7 +7707,15 @@
           "prompt": "Complete Sketchbook.__init__ so each object stores its supplied name and starts with its own empty list of pages. Complete add_page() to append one title. Keep the supplied calls and print the number of pages in each object on one line, separated by a space.",
           "starter": "class Sketchbook:\n    def __init__(self, name):\n        pass\n\n    def add_page(self, title):\n        pass\n\ndaily = Sketchbook(\"Daily\")\ntravel = Sketchbook(\"Travel\")\ndaily.add_page(\"Street corner\")\n# Print the two page counts now.",
           "expected": "1 0",
-          "hint": "Create self.pages inside __init__ so one sketchbook cannot share another's list."
+          "hint": "Create self.pages inside __init__ so one sketchbook cannot share another's list.",
+          "cases": [
+            {
+              "call": "a = Sketchbook('A')\nb = Sketchbook('B')\na.add_page('One')\na.add_page('Two')\nassert a.name == 'A'\nassert a.pages == ['One', 'Two']\nassert b.pages == []\nprint('independent pages')",
+              "expected": "independent pages",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -6756,7 +7724,15 @@
           "prompt": "Define a subclass called DeskLabel that inherits Label's initializer. Override display() to use the parent's display value followed by ' desk'. Create a DeskLabel named 'Reference' and print its display text.",
           "starter": "class Label:\n    def __init__(self, name):\n        self.name = name\n\n    def display(self):\n        return self.name\n\n# Define DeskLabel, then create and display the object.",
           "expected": "Reference desk",
-          "hint": "Inside the overriding method, super().display() returns the parent's text for the same object."
+          "hint": "Inside the overriding method, super().display() returns the parent's text for the same object.",
+          "cases": [
+            {
+              "call": "x = DeskLabel('East')\nassert isinstance(x, Label)\nprint(x.display())",
+              "expected": "East desk",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
+          ]
         },
         {
           "id": "project",
@@ -6765,7 +7741,15 @@
           "prompt": "Implement Workshop with an instance name, remaining seats from the supplied capacity, and a reserve(amount) method. A positive amount up to the remaining capacity should subtract those seats and return True. Other requests leave the seats unchanged and return False. Try the supplied reservations in order, printing 'NAME: booked' or 'NAME: declined' for each. Finish by printing 'NAME seats left: N' for both workshops in creation order.",
           "starter": "class Workshop:\n    def __init__(self, name, capacity):\n        pass\n\n    def reserve(self, amount):\n        pass\n\ndrawing = Workshop(\"Drawing\", 3)\nweaving = Workshop(\"Weaving\", 4)\nreservations = [(drawing, 2), (drawing, 2), (weaving, 1)]\n# Apply the reservations and print the remaining capacities.",
           "expected": "Drawing: booked\nDrawing: declined\nWeaving: booked\nDrawing seats left: 1\nWeaving seats left: 3",
-          "hint": "Put the capacity check before any subtraction, and read the name from the object returned by the loop."
+          "hint": "Put the capacity check before any subtraction, and read the name from the object returned by the loop.",
+          "cases": [
+            {
+              "call": "x = Workshop('X', 2)\ny = Workshop('Y', 1)\nassert x.reserve(0) is False\nassert x.reserve(-1) is False\nassert x.reserve(3) is False\nassert x.reserve(2) is True\nassert x.reserve(1) is False\nassert y.reserve(1) is True\nprint('reservation boundaries')",
+              "expected": "reservation boundaries",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
+          ]
         },
         {
           "id": "source-1",
@@ -6987,6 +7971,16 @@
           "hint": "The CSS selector '#schedule li' limits the results to the target list. Use get_text(strip=True) to remove extra spaces.",
           "packages": [
             "beautifulsoup4"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "html": "'<ul><li>Ignore</li></ul><ul id=\"schedule\"><li> A </li></ul>'"
+              },
+              "expected": "A",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -6999,6 +7993,16 @@
           "hint": "Use an element's get('href') for the attribute and get_text(strip=True) for the label.",
           "packages": [
             "beautifulsoup4"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "html": "'<nav id=\"tools\"><a href=\"/a?q=1\"> A </a></nav><a href=\"/b\">B</a>'"
+              },
+              "expected": "A -> /a?q=1",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -7011,6 +8015,16 @@
           "hint": "Have each selected row find its own td elements. Convert the second cell with int() before adding a dictionary.",
           "packages": [
             "beautifulsoup4"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "html": "'<table id=\"catalog\"><tr><th>Header</th></tr><tr><td> A </td><td>0</td></tr><tr><td>Skip</td></tr></table>'"
+              },
+              "expected": "[{\"copies\": 0, \"name\": \"A\"}]",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -7089,7 +8103,11 @@
               "Store the extracted name in a record"
             ]
           ]
-        ]
+        ],
+        "browserExample": {
+          "code": "from xml.etree.ElementTree import fromstring\n\npage = fromstring(\"<main><p>Morning session</p><p>Evening session</p></main>\")\nsessions = [paragraph.text for paragraph in page.findall(\"p\")]\nprint(sessions)",
+          "output": "['Morning session', 'Evening session']"
+        }
       },
       {
         "title": "Parse tags, attributes, and text with Beautiful Soup",
@@ -7283,7 +8301,10 @@
               "With the environment activated, install a project dependency"
             ]
           ]
-        ]
+        ],
+        "browserExample": {
+          "code": "import sys\n\nprint(\"Interpreter:\", sys.executable)\nprint(\"Active prefix:\", sys.prefix)\nprint(\"Base prefix:\", sys.base_prefix)\nprint(\"In a virtual environment:\", sys.prefix != sys.base_prefix)"
+        }
       },
       {
         "title": "Activate or call the environment interpreter directly",
@@ -7389,7 +8410,17 @@
           "prompt": "Use the statistics module to compute the mean and median of the supplied wait times in minutes. Print the values with one decimal place in the form 'Mean: N.N' and 'Median: N.N'.",
           "starter": "import statistics\n\nwaits = [1, 3, 4, 7, 20]\n# Calculate and format both measures.",
           "expected": "Mean: 7.0\nMedian: 4.0",
-          "hint": "Use statistics.mean() and statistics.median(). The :.1f format specifier keeps one decimal place."
+          "hint": "Use statistics.mean() and statistics.median(). The :.1f format specifier keeps one decimal place.",
+          "cases": [
+            {
+              "assignments": {
+                "waits": "[0, 2, 4, 10]"
+              },
+              "expected": "Mean: 4.0\nMedian: 3.0",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -7401,6 +8432,16 @@
           "hint": "With axis=1, the operation combines columns within each row. With axis=0, it combines rows within each column. Use .tolist() to print a Python list.",
           "packages": [
             "numpy"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "readings": "np.array([[0, -1], [4, 2], [1, 1]])"
+              },
+              "expected": "Row totals: [-1, 6, 2]\nColumn maxima: [4, 2]",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -7413,6 +8454,16 @@
           "hint": "np.nanmean(readings, axis=0) ignores missing cells. Invert np.isnan(readings) and add the Boolean values along the same axis to count actual measurements.",
           "packages": [
             "numpy"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "readings": "np.array([[0., 2.], [4., np.nan]])"
+              },
+              "expected": "A: mean 2.0, samples 2\nB: mean 2.0, samples 1",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -7699,6 +8750,17 @@
           "hint": "Pass sections as the index argument and use .loc['Orbit'] for the named value.",
           "packages": [
             "pandas"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "sections": "['Ocean', 'Orbit', 'Forest']",
+                "totals": "[3, 0, 2]"
+              },
+              "expected": "Orbit: 0\nTotal: 5",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -7711,6 +8773,16 @@
           "hint": "Use & between the two Boolean conditions, and pass ascending=False to sort_values().",
           "packages": [
             "pandas"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "records": "[{'room':'A','seats':15,'open':True}, {'room':'B','seats':50,'open':False}, {'room':'C','seats':20,'open':True}]"
+              },
+              "expected": "C\nA",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -7723,6 +8795,16 @@
           "hint": "After filtering with .loc, copy the filtered rows before creating the computed column. groupby('stall')['revenue'].sum() yields the stall totals.",
           "packages": [
             "pandas"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "source": "StringIO('stall,price,quantity,status\\nZ,2,3,paid\\nA,1.5,2,paid\\nZ,50,9,pending\\n')"
+              },
+              "expected": "A: 3.00\nZ: 6.00\nTotal: 9.00",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -8063,7 +9145,15 @@
           "prompt": "Complete room_page(), the function a web route would call with a room number. Return (200, NAME) for a known room and (404, 'Room not found') otherwise. For each provided number, unpack its returned tuple and print 'STATUS BODY'. This exercise calls the view directly without opening a server.",
           "starter": "rooms = {1: \"Lantern Room\", 4: \"Reading Room\"}\n\ndef room_page(room_number):\n    pass\n\nfor room_number in [4, 9]:\n    # Call room_page() and print the two returned values.\n    pass",
           "expected": "200 Reading Room\n404 Room not found",
-          "hint": "Look up the number in rooms and keep status and body in a consistent tuple order."
+          "hint": "Look up the number in rooms and keep status and body in a consistent tuple order.",
+          "cases": [
+            {
+              "call": "print(*room_page(1))\nprint(*room_page(-1))",
+              "expected": "200 Lantern Room\n404 Room not found",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -8072,7 +9162,17 @@
           "prompt": "Render a heading as one HTML string using the supplied title. Escape the title using the standard library so its ampersand and angle brackets appear as text. Print the heading with a real opening and closing h1 tag and the escaped title between them.",
           "starter": "from html import escape\n\ntitle = \"Ink & Paper <2027>\"\n# Escape the value and insert it between the heading tags.",
           "expected": "<h1>Ink &amp; Paper &lt;2027&gt;</h1>",
-          "hint": "Call escape() on the title before you format the heading. Flask's Jinja HTML templates perform the same kind of escaping for inserted values."
+          "hint": "Call escape() on the title before you format the heading. Flask's Jinja HTML templates perform the same kind of escaping for inserted values.",
+          "cases": [
+            {
+              "assignments": {
+                "title": "'A < B & C'"
+              },
+              "expected": "<h1>A &lt; B &amp; C</h1>",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -8129,7 +9229,12 @@
               "Open the route in the browser"
             ]
           ]
-        ]
+        ],
+        "browserExample": {
+          "code": "def home():\n    return \"Welcome to the study room\"\n\nroutes = {\"/\": home}\npath = \"/\"\nprint(routes[path]())",
+          "output": "Welcome to the study room",
+          "intro": "Try a small route simulation in Python. The local commands below start Flask on your computer."
+        }
       },
       {
         "title": "Connect routes to functions",
@@ -8312,7 +9417,17 @@
           "prompt": "Treat the starter list as a temporary collection. Select room documents with at least 20 seats and print only their name, one per line in input order. Use a numeric comparison like MongoDB's $gte filter and leave all document dictionaries unchanged.",
           "starter": "documents = [\n    {\"_id\": \"n1\", \"name\": \"North\", \"seats\": 24},\n    {\"_id\": \"r1\", \"name\": \"River\", \"seats\": 12},\n    {\"_id\": \"p1\", \"name\": \"Pine\", \"seats\": 36},\n]\n# Filter by seats and project the name from each matching document.",
           "expected": "North\nPine",
-          "hint": "Compare each document's seats to 20 and read its name only when the comparison succeeds."
+          "hint": "Compare each document's seats to 20 and read its name only when the comparison succeeds.",
+          "cases": [
+            {
+              "assignments": {
+                "documents": "[{'name':'A','seats':20},{'name':'B','seats':19}]"
+              },
+              "expected": "A",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -8321,7 +9436,17 @@
           "prompt": "Use the starter dictionary as documents indexed by _id. Change only m1's checked_out value to True. Remove m2 using its ID. Finally, print each remaining document in sorted ID order as 'ID: NAME (checked out)' or 'ID: NAME (available)'.",
           "starter": "documents = {\n    \"m1\": {\"name\": \"Tripod\", \"checked_out\": False},\n    \"m2\": {\"name\": \"Stand\", \"checked_out\": False},\n    \"m3\": {\"name\": \"Lamp\", \"checked_out\": False},\n}\n# Update m1, delete m2, and print the rest by ID.",
           "expected": "m1: Tripod (checked out)\nm3: Lamp (available)",
-          "hint": "Update the nested dictionary field directly. Use del or pop() on the outer dictionary to remove a document."
+          "hint": "Update the nested dictionary field directly. Use del or pop() on the outer dictionary to remove a document.",
+          "cases": [
+            {
+              "assignments": {
+                "documents": "{'m1':{'name':'Camera','checked_out':False},'m2':{'name':'Delete','checked_out':False},'m0':{'name':'Cable','checked_out':False}}"
+              },
+              "expected": "m0: Cable (available)\nm1: Camera (checked out)",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -8330,7 +9455,25 @@
           "prompt": "Make an in-memory report like a MongoDB filter, sort, limit, and projection. Keep only active documents with quantity greater than zero. Sort by quantity from largest to smallest, breaking ties by ascending _id. Keep just the first two. Print one line per result in the form 'NAME: QUANTITY', exposing only those two fields.",
           "starter": "inventory = [\n    {\"_id\": \"a2\", \"name\": \"Brushes\", \"quantity\": 6, \"active\": True},\n    {\"_id\": \"a3\", \"name\": \"Tubes\", \"quantity\": 9, \"active\": False},\n    {\"_id\": \"a5\", \"name\": \"Aprons\", \"quantity\": 7, \"active\": True},\n    {\"_id\": \"a1\", \"name\": \"Rollers\", \"quantity\": 7, \"active\": True},\n    {\"_id\": \"a4\", \"name\": \"Easels\", \"quantity\": 0, \"active\": True},\n]\n# Filter, sort, limit, and project the mock documents.",
           "expected": "Rollers: 7\nAprons: 7",
-          "hint": "A sort key of (-quantity, document_id) implements both directions. Slice the sorted list before printing the projected fields."
+          "hint": "A sort key of (-quantity, document_id) implements both directions. Slice the sorted list before printing the projected fields.",
+          "cases": [
+            {
+              "assignments": {
+                "inventory": "[{'_id':'b','name':'B','quantity':2,'active':True},{'_id':'a','name':'A','quantity':2,'active':True},{'_id':'c','name':'C','quantity':0,'active':True}]"
+              },
+              "expected": "A: 2\nB: 2",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "inventory": "[]"
+              },
+              "expected": "",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "lab",
@@ -8384,7 +9527,12 @@
               "Another document in the same collection"
             ]
           ]
-        ]
+        ],
+        "browserExample": {
+          "code": "rooms = [{\"_id\": \"r1\", \"name\": \"Loft\", \"seats\": 18},\n         {\"_id\": \"r2\", \"name\": \"Studio\", \"seats\": 6}]\n\nfor room in rooms:\n    if room[\"seats\"] >= 8:\n        print(room[\"name\"], room[\"seats\"])",
+          "output": "Loft 18",
+          "intro": "Try filtering two sample documents stored as Python dictionaries."
+        }
       },
       {
         "title": "Connect PyMongo to an application",
@@ -8543,7 +9691,17 @@
           "prompt": "Take the first line of the supplied HTTP/1.1 request. Split it into its method, request target, and version. Preserve the query string in the target. Print the values in order as 'Method: VALUE', 'Target: VALUE', and 'Version: VALUE'.",
           "starter": "raw = \"GET /catalog?room=2 HTTP/1.1\\r\\nHost: example.invalid\\r\\nAccept: application/json\\r\\n\\r\\n\"\n# Parse only the start line. There is no need to open a connection.",
           "expected": "Method: GET\nTarget: /catalog?room=2\nVersion: HTTP/1.1",
-          "hint": "Split once at CRLF to take the first line, then split that line on whitespace."
+          "hint": "Split once at CRLF to take the first line, then split that line on whitespace.",
+          "cases": [
+            {
+              "assignments": {
+                "raw": "'POST /items?q=two HTTP/1.1\\r\\nHost: example.invalid\\r\\n\\r\\n'"
+              },
+              "expected": "Method: POST\nTarget: /items?q=two\nVersion: HTTP/1.1",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -8552,7 +9710,17 @@
           "prompt": "Split the response fixture at the blank line into a header block and a body. Extract the numeric status code from the first line and the media type from the Content-Type header. Print 'Status: VALUE' and 'Type: VALUE', then parse the JSON body and print 'Label: VALUE' using its label field.",
           "starter": "import json\n\nraw = 'HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nX-Source: fixture\\r\\n\\r\\n{\"label\":\"South gallery\"}'\n# Separate the status line and headers from the body, then decode the JSON.",
           "expected": "Status: 200\nType: application/json\nLabel: South gallery",
-          "hint": "Use a single split on '\\r\\n\\r\\n'. In the header block, separate each field name from its value at the first colon."
+          "hint": "Use a single split on '\\r\\n\\r\\n'. In the header block, separate each field name from its value at the first colon.",
+          "cases": [
+            {
+              "assignments": {
+                "raw": "'HTTP/1.1 201 Created\\r\\nContent-Type: application/json\\r\\n\\r\\n{\"label\":\"East\"}'"
+              },
+              "expected": "Status: 201\nType: application/json\nLabel: East",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -8561,7 +9729,15 @@
           "prompt": "Complete describe_response() for the supplied response objects. For status 200, parse the JSON and return 'OK: NAME' from its name field. For status 204, return 'No content' without parsing. For other statuses, return 'HTTP error: STATUS' without parsing. Print one result per fixture in the given order.",
           "starter": "import json\n\nresponses = [\n    {\"status\": 200, \"body\": '{\"name\":\"North gallery\"}'},\n    {\"status\": 204, \"body\": \"\"},\n    {\"status\": 404, \"body\": \"Missing\"},\n]\n\ndef describe_response(response):\n    pass\n\nfor response in responses:\n    print(describe_response(response))",
           "expected": "OK: North gallery\nNo content\nHTTP error: 404",
-          "hint": "Branch on status first. The 204 response has no body, and the error fixture's body is ordinary text."
+          "hint": "Branch on status first. The 204 response has no body, and the error fixture's body is ordinary text.",
+          "cases": [
+            {
+              "call": "print(describe_response({'status':200,'body':'{\"name\":\"East\"}'}))\nprint(describe_response({'status':204,'body':'invalid json'}))\nprint(describe_response({'status':500,'body':'invalid json'}))",
+              "expected": "OK: East\nNo content\nHTTP error: 500",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
+          ]
         },
         {
           "id": "lab",
@@ -8613,7 +9789,11 @@
               "The body contains the documented rows field"
             ]
           ]
-        ]
+        ],
+        "browserExample": {
+          "code": "contract = {\"/rooms\": \"200 List of rooms\", \"/rooms/1\": \"200 Single room or 404\"}\n\npath = \"/rooms\"\nprint(contract[path])",
+          "output": "200 List of rooms"
+        }
       },
       {
         "title": "Read HTTP request and response lines",
@@ -8767,7 +9947,15 @@
           "prompt": "Complete get_bookmark() to return (200, RECORD) if the ID is in bookmarks, or (404, {'error': 'Bookmark not found'}) otherwise. In the supplied loop, print 'STATUS MESSAGE' using the record's title or the error field as MESSAGE. Keep the function free of network requests.",
           "starter": "bookmarks = {2: {\"id\": 2, \"title\": \"Sketch ideas\"}}\n\ndef get_bookmark(bookmark_id):\n    pass\n\nfor bookmark_id in [2, 7]:\n    # Print the status and the relevant field from the response body.\n    pass",
           "expected": "200 Sketch ideas\n404 Bookmark not found",
-          "hint": "Use dict.get() to find the record and return consistent tuples from both result branches."
+          "hint": "Use dict.get() to find the record and return consistent tuples from both result branches.",
+          "cases": [
+            {
+              "call": "assert get_bookmark(-1) == (404, {'error':'Bookmark not found'})\nbookmarks[8] = {'id':8,'title':'New'}\nassert get_bookmark(8) == (200, bookmarks[8])\nprint('lookup contract')",
+              "expected": "lookup contract",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -8776,7 +9964,15 @@
           "prompt": "Practice the rules a FastAPI request model will enforce. Complete create_bookmark(payload). Return (422, {'error': 'Title is required'}) if title is missing, is not a string, or is blank after stripping. Otherwise strip the title, build and append a record with id 1, and return (201, RECORD). Print 'STATUS MESSAGE' for each fixture, using title or error for MESSAGE. Finish with 'Stored: N'.",
           "starter": "records = []\npayloads = [{\"title\": \"  Maps  \"}, {\"title\": \" \"}]\n\ndef create_bookmark(payload):\n    pass\n\nfor payload in payloads:\n    # Print the status and title or error from create_bookmark().\n    pass\n# Print the size of records.",
           "expected": "201 Maps\n422 Title is required\nStored: 1",
-          "hint": "Check the title's type before you call strip(). Append only after all checks pass."
+          "hint": "Check the title's type before you call strip(). Append only after all checks pass.",
+          "cases": [
+            {
+              "call": "records.clear()\nfor value in ({}, {'title':None}, {'title':7}, {'title':'  '}):\n    assert create_bookmark(value) == (422, {'error':'Title is required'})\nassert records == []\nassert create_bookmark({'title':'  East  '}) == (201, {'id':1,'title':'East'})\nassert records == [{'id':1,'title':'East'}]\nprint('validation contract')",
+              "expected": "validation contract",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
+          ]
         },
         {
           "id": "project",
@@ -8849,7 +10045,12 @@
               "The client receives {\"ready\": true}"
             ]
           ]
-        ]
+        ],
+        "browserExample": {
+          "code": "def health():\n    return {\"ready\": True}\n\nroutes = {(\"GET\", \"/health\"): health}\nhandler = routes[(\"GET\", \"/health\")]\nprint(handler())",
+          "output": "{'ready': True}",
+          "intro": "Try a small route simulation in Python. The local example uses FastAPI to serve the same route over HTTP."
+        }
       },
       {
         "title": "Retrieve a collection or a record with GET",
@@ -9015,7 +10216,15 @@
           "prompt": "Complete activity_counts(rows). It should return a dictionary mapping each activity to its number of signups. The same function must return an empty dictionary for an empty list. Keep the assertions, then print each activity and its count in alphabetical order as 'ACTIVITY: N'.",
           "starter": "def activity_counts(rows):\n    pass\n\nsignups = [\"Prints\", \"Maps\", \"Prints\"]\nassert activity_counts([]) == {}\nassert activity_counts(signups) == {\"Prints\": 2, \"Maps\": 1}\n# Print the computed counts in alphabetical order.",
           "expected": "Maps: 1\nPrints: 2",
-          "hint": "Build the returned result inside the function so each call gets a fresh count. Use dict.get(activity, 0) before adding one."
+          "hint": "Build the returned result inside the function so each call gets a fresh count. Use dict.get(activity, 0) before adding one.",
+          "cases": [
+            {
+              "call": "print(activity_counts([]))\nprint(activity_counts(['A','A','B','A']))",
+              "expected": "{}\n{'A': 3, 'B': 1}",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -9024,7 +10233,15 @@
           "prompt": "Complete seats_left() so it subtracts the booked count from capacity and never returns a negative number. Keep the four sample cases. For each, print 'LABEL: pass' if the computed result equals the expected value or 'LABEL: fail' otherwise. The labels and their order come from the starter.",
           "starter": "def seats_left(capacity, booked):\n    pass\n\ncases = [\n    (\"open\", 5, 2, 3),\n    (\"full\", 5, 5, 0),\n    (\"overbooked\", 5, 8, 0),\n    (\"empty\", 5, 0, 5),\n]\n# Run the same function against each named case.",
           "expected": "open: pass\nfull: pass\noverbooked: pass\nempty: pass",
-          "hint": "Use max(0, difference) to bound the result. Compare that value with each case's fourth entry."
+          "hint": "Use max(0, difference) to bound the result. Compare that value with each case's fourth entry.",
+          "cases": [
+            {
+              "call": "print(seats_left(0, 0))\nprint(seats_left(3, 7))\nprint(seats_left(12, 1))",
+              "expected": "0\n0\n11",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
+          ]
         },
         {
           "id": "project",
@@ -9033,7 +10250,18 @@
           "prompt": "Read activity capacities from the provided JSON and volunteer signups from the CSV. Count only signups for activities defined in the capacity file, tallying the skipped rows separately. For each activity in alphabetical order, print 'ACTIVITY: N open' with a minimum of zero open places. Print 'Skipped rows: N' last and add a source comment explaining how you handled unrecognized activities.",
           "starter": "import csv\nimport json\nfrom collections import Counter\nfrom io import StringIO\n\ncapacity_json = '{\"Prints\": 2, \"Maps\": 3, \"Drawing\": 1}'\nsignup_csv = StringIO('activity,volunteer\\nPrints,Ada\\nPrints,Noor\\nMaps,Pilar\\nSculpture,Jules\\n')\n# Use a small input fixture to develop and explain the report.",
           "expected": "Drawing: 1 open\nMaps: 2 open\nPrints: 0 open\nSkipped rows: 1",
-          "hint": "Use the parsed capacity mapping to distinguish recognized activities from skipped ones. A Counter gives zero for recognized activities without any signups."
+          "hint": "Use the parsed capacity mapping to distinguish recognized activities from skipped ones. A Counter gives zero for recognized activities without any signups.",
+          "cases": [
+            {
+              "assignments": {
+                "capacity_json": "'{\"A\":1,\"B\":0}'",
+                "signup_csv": "StringIO('activity,volunteer\\nA,One\\nA,Two\\nUnknown,Three\\n')"
+              },
+              "expected": "A: 0 open\nB: 0 open\nSkipped rows: 1",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         }
       ]
     },
@@ -9070,7 +10298,11 @@
               "Check what happens when there are no sales"
             ]
           ]
-        ]
+        ],
+        "browserExample": {
+          "code": "def available(capacity, booked):\n    return max(0, capacity - booked)\n\nassert available(8, 3) == 5\nassert available(8, 10) == 0\nprint(\"Both capacity checks passed.\")",
+          "output": "Both capacity checks passed."
+        }
       },
       {
         "title": "Test a capstone calculation with a small fixture",
@@ -9199,6 +10431,16 @@
           "hint": "The vibration column is at index 1.",
           "packages": [
             "numpy"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "readings": "np.array([[1, 8], [2, 9]])"
+              },
+              "expected": "(2, 2)\n[8, 9]",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -9211,6 +10453,16 @@
           "hint": "Multiply by np.array([0.5, 2]). Broadcasting applies each factor to its column.",
           "packages": [
             "numpy"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "measurements": "np.array([[0, 4], [6, 0]])"
+              },
+              "expected": "[[0.0, 8.0], [3.0, 0.0]]",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -9223,6 +10475,16 @@
           "hint": "Filter the rows before combining them with mean(axis=0).",
           "packages": [
             "numpy"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "readings": "np.array([[2, 6], [4, 8], [9, 5]])"
+              },
+              "expected": "(2, 2)\n[3.0, 7.0]\n[[-1.0, -1.0], [1.0, 1.0]]",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         }
       ],
@@ -9449,7 +10711,25 @@
           "prompt": "Count the valid, blank, and invalid readings. Print the three counts in that order on one line. Nonnegative integers are valid. A blank string is blank, and a negative integer or nonnumeric string is invalid.",
           "expected": "3 1 2",
           "hint": "Check for blank first, then convert in try and reject negatives.",
-          "starter": "readings = [\"4\", \"\", \"bad\", \"-1\", \"0\", \"10\"]\n# Classify the readings and print your counts."
+          "starter": "readings = [\"4\", \"\", \"bad\", \"-1\", \"0\", \"10\"]\n# Classify the readings and print your counts.",
+          "cases": [
+            {
+              "assignments": {
+                "readings": "['0', '', '-2', 'x']"
+              },
+              "expected": "1 1 2",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "readings": "[]"
+              },
+              "expected": "0 0 0",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "exercise-2",
@@ -9458,7 +10738,27 @@
           "prompt": "Find overlapping event IDs, then remove those IDs from the evaluation data only. Print the sorted overlapping IDs and the number of remaining evaluation rows on separate lines.",
           "expected": "['a', 'b']\n2",
           "hint": "Collect IDs from each group. Keep each evaluation row whose ID is absent from training.",
-          "starter": "train = [(\"a\", 7), (\"b\", 4), (\"c\", 8)]\nevaluation = [(\"b\", 4), (\"d\", 3), (\"d\", 6), (\"a\", 7)]\n# Print shared IDs and the remaining evaluation row count."
+          "starter": "train = [(\"a\", 7), (\"b\", 4), (\"c\", 8)]\nevaluation = [(\"b\", 4), (\"d\", 3), (\"d\", 6), (\"a\", 7)]\n# Print shared IDs and the remaining evaluation row count.",
+          "cases": [
+            {
+              "assignments": {
+                "train": "[('x',1)]",
+                "evaluation": "[('x',2),('y',3),('y',4)]"
+              },
+              "expected": "['x']\n2",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "train": "[]",
+                "evaluation": "[]"
+              },
+              "expected": "[]\n0",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         },
         {
           "id": "project",
@@ -9467,7 +10767,25 @@
           "prompt": "Keep the first valid reading for each event. Reject rows without an ID, a whole-number queue size, or a nonnegative queue size. Build features from queue size and units, keeping the existing order. Print the number kept, the feature rows, and the delay targets on separate lines.",
           "expected": "2\n[[3, 10], [0, 5]]\n[7, 2]",
           "hint": "Reject invalid rows before saving their ID. Append queue and units together, then append the delay to a separate list.",
-          "starter": "logs = [(\"J1\", \"3\", 10, 7), (\"J2\", \"bad\", 8, 9), (\"J1\", \"4\", 10, 8), (\"J3\", \"0\", 5, 2), (\"\", \"2\", 4, 5)]\n# Each row is (event, queue, units, delay). Keep the delay apart from the features."
+          "starter": "logs = [(\"J1\", \"3\", 10, 7), (\"J2\", \"bad\", 8, 9), (\"J1\", \"4\", 10, 8), (\"J3\", \"0\", 5, 2), (\"\", \"2\", 4, 5)]\n# Each row is (event, queue, units, delay). Keep the delay apart from the features.",
+          "cases": [
+            {
+              "assignments": {
+                "logs": "[('A','bad',2,4),('A','0',3,8),('A','2',4,9),('B','-1',3,5)]"
+              },
+              "expected": "1\n[[0, 3]]\n[8]",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "assignments": {
+                "logs": "[]"
+              },
+              "expected": "0\n[]\n[]",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
+          ]
         }
       ],
       "documentation": "https://docs.python.org/3/library/csv.html"
@@ -9668,6 +10986,14 @@
           "hint": "Call ax.plot() with paired day and score lists.",
           "packages": [
             "matplotlib"
+          ],
+          "cases": [
+            {
+              "call": "assert ax.get_xlabel() == 'Day'\nassert ax.get_ylabel() == 'Score'\nassert list(ax.lines[0].get_xdata()) == [1,2,3]\nassert list(ax.lines[0].get_ydata()) == [4,6,8]\nprint('line and labels')",
+              "expected": "line and labels",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
           ]
         },
         {
@@ -9680,6 +11006,14 @@
           "hint": "Temperature and vibration values go into separate lists; their indexes stay paired.",
           "packages": [
             "matplotlib"
+          ],
+          "cases": [
+            {
+              "call": "assert ax.get_xlabel().strip() and ax.get_ylabel().strip()\nassert points.get_offsets().tolist() == [[20.,5.],[23.,8.],[26.,4.]]\nassert points in ax.collections\nprint('scatter and labels')",
+              "expected": "scatter and labels",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
           ]
         },
         {
@@ -9692,6 +11026,22 @@
           "hint": "Use range(1, len(waits) + 1) for days, and call axes[1].hist with explicit bin edges.",
           "packages": [
             "matplotlib"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "waits": "[0, 3, 6, 8]"
+              },
+              "expected": "4\n[1, 1, 2]",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            },
+            {
+              "call": "assert all(a.get_title().strip() and a.get_xlabel().strip() and a.get_ylabel().strip() for a in axes)\nassert list(axes[0].lines[0].get_ydata()) == waits\nassert [p.get_x() for p in axes[1].patches] == [0,3,6]\nprint('two labeled panels')",
+              "expected": "two labeled panels",
+              "label": "Function contract",
+              "hint": "Return the result for the arguments given by the caller; preserve independent object state."
+            }
           ]
         }
       ],
@@ -9922,6 +11272,17 @@
           "packages": [
             "numpy",
             "scipy"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "a": "[0, 2, 4]",
+                "b": "[1, 3, 20]"
+              },
+              "expected": "2.0 8.0\n2.0 3.0",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -9934,6 +11295,17 @@
           "hint": "Take absolute values before using max() and mean().",
           "packages": [
             "numpy"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "actual": "np.array([0, 4])",
+                "predicted": "np.array([0, 2])"
+              },
+              "expected": "2\n1.00",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -9946,6 +11318,18 @@
           "hint": "Calculate both means of absolute differences against actual. Never use the test mean to set the baseline.",
           "packages": [
             "numpy"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "training": "np.array([0, 2, 4])",
+                "actual": "np.array([2, 2])",
+                "candidate": "np.array([5, 5])"
+              },
+              "expected": "0.0\n3.0\nbaseline",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         }
       ],
@@ -10180,6 +11564,17 @@
           "hint": "Use stratify=y and sorted(y_test).",
           "packages": [
             "scikit-learn"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "X": "[[1],[2],[3],[4]]",
+                "y": "[0,0,1,1]"
+              },
+              "expected": "2 2\n[0, 1]",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -10192,6 +11587,17 @@
           "hint": "Call predict only with X_test. Compare its output with y_test using accuracy_score.",
           "packages": [
             "scikit-learn"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "X_test": "[[0],[2],[12],[15]]",
+                "y_test": "[0,0,1,1]"
+              },
+              "expected": "[0, 0, 1, 1]\n1.00",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -10204,6 +11610,17 @@
           "hint": "The dummy regressor strategy is \"mean\". Score both using mean_absolute_error(y_test, predictions).",
           "packages": [
             "scikit-learn"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "y_train": "[3, 5, 7, 9]",
+                "y_test": "[4, 8]"
+              },
+              "expected": "2.0\n0.0\n10.0",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         }
       ],
@@ -10445,6 +11862,16 @@
           "hint": "Drop missing waits before taking the first two rows.",
           "packages": [
             "pandas"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "logs": "pd.DataFrame({'job':['X','Y','Z','W'],'pending':[1,2,3,4],'wait':['?','0','2','4']})"
+              },
+              "expected": "['Y', 'Z']\n['W']",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -10457,6 +11884,18 @@
           "hint": "Repeat the training mean for each test row before scoring.",
           "packages": [
             "scikit-learn"
+          ],
+          "cases": [
+            {
+              "assignments": {
+                "train_wait": "[0, 2, 4]",
+                "actual_wait": "[2, 4]",
+                "model_wait": "[2, 4]"
+              },
+              "expected": "1.0\n0.0",
+              "label": "Changed input",
+              "hint": "Calculate from the supplied values, including boundaries and empty inputs."
+            }
           ]
         },
         {
@@ -10471,6 +11910,24 @@
             "numpy",
             "pandas",
             "scikit-learn"
+          ],
+          "cases": [
+            {
+              "label": "Invalid target before the training cutoff",
+              "assignments": {
+                "csv": "\"day,pending,wait\\n1,1,4\\n2,8,invalid\\n3,,8\\n4,5,12\\n5,2,7\\n6,4,11\""
+              },
+              "expected": "3 2\n2.0\n1.0\n14.0\n1.0\nLimitation: only two synthetic test rows.",
+              "hint": "Drop invalid targets before splitting, then fit both the baseline and pipeline using the three usable training rows."
+            },
+            {
+              "label": "Missing test feature and different error sizes",
+              "assignments": {
+                "csv": "\"day,pending,wait\\n1,2,20\\n2,,16\\n3,6,12\\n4,9,unknown\\n5,,16\\n6,8,5\""
+              },
+              "expected": "3 2\n5.5\n1.5\n12.0\n3.0\nLimitation: only two synthetic test rows.",
+              "hint": "Keep usable test targets even when pending is missing. Predict with the fitted pipeline and calculate the largest error separately from the mean."
+            }
           ]
         }
       ],

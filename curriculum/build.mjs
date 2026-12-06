@@ -6,6 +6,9 @@ import { originalTopics2 } from './original-topics-2.js';
 import { topicDrills } from './topic-drills.js';
 import { workedTopics } from './lesson-examples.js';
 import { openingWalkthroughs } from './lesson-walkthroughs.js';
+import { browserOpenings } from './browser-openings.js';
+import { gradingCases } from './grading-cases.js';
+import { behaviorCases } from './behavior-cases.js';
 
 const file = name => new URL(name, import.meta.url);
 const read = async name => JSON.parse(await readFile(file(name), 'utf8'));
@@ -46,6 +49,14 @@ const catalog = course.map(({ topics: aiTopics, ...lesson }) => {
     ...topic,
     practice: topic.practice ?? topicDrills[day]?.[index] ?? undefined,
     trace: walkthrough({ ...lesson, topics: aiTopics }, topic.title, index),
+    browserExample: index === 0 ? browserOpenings[day] : undefined,
+    interactiveTrace: day === 10 ? true : undefined,
+  }));
+  lesson.tasks = lesson.tasks.map(task => ({
+    ...task,
+    ...gradingCases[day]?.[task.id],
+    ...(behaviorCases[day]?.[task.id] ? { cases: behaviorCases[day][task.id] } : {}),
+    interactiveTrace: day === 10 && task.kind === 'debug' ? true : undefined,
   }));
   if (aiTopics) lesson.documentation = lesson.source;
   const worked = workedTopics[day] ?? [];
