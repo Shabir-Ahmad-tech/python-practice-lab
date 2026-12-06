@@ -25,8 +25,10 @@ CURRICULUM = ROOT / 'curriculum'
 SESSION_AGE = 30 * 24 * 3600
 FREE_DAYS = 3
 REVIEW_IDS = {'exercise-1', 'exercise-2', 'project'}
+REVIEWS_PER_DAY = 3
 STATIC = {'/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css',
-          '/learning.css': 'learning.css', '/lesson-reader.js': 'lesson-reader.js', '/quiz.js': 'quiz.js',
+          '/learning.css': 'learning.css', '/lesson-reader.js': 'lesson-reader.js', '/tracer.js': 'tracer.js', '/quiz.js': 'quiz.js',
+          '/project.js': 'project.js', '/review.js': 'review.js',
           '/runner.html': 'runner.html',
           '/runner.js': 'runner.js', '/python-worker.js': 'python-worker.js'}
 
@@ -86,7 +88,8 @@ CREATE TABLE IF NOT EXISTS quiz_results (
     updated_at INTEGER NOT NULL,
     PRIMARY KEY(user_id, day)
 );
-'''
+''' + '\n'.join((ROOT / ('drizzle/' + name)).read_text(encoding='utf-8') for name in
+                 ['0005_review_cards.sql', '0006_coding_review_cards.sql', '0007_learning_evidence.sql'])
 
 
 class RequestError(Exception):
@@ -114,8 +117,12 @@ def owner_email(value):
 
 def credentials(data, allow_email=False):
     username, password = data.get('username'), data.get('password')
+    if isinstance(username, str):
+        username = username.strip()
     if allow_email and isinstance(username, str) and '@' in username:
         username = owner_email(username)
+    elif isinstance(username, str) and '@' in username:
+        raise RequestError(400, 'Use a username (3–30 letters, numbers, dots, hyphens, or underscores) to create an account.')
     elif not isinstance(username, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{3,30}', username):
         raise RequestError(400, 'Use 3–30 letters, numbers, dots, hyphens, or underscores for your username.')
     if not isinstance(password, str) or not 10 <= len(password) <= 128:
@@ -317,6 +324,9 @@ class Handler(BaseHTTPRequestHandler):
     def get_api(self, path, db, user):
         if path == '/api/catalog':
             return self.server.catalog
+        if path == '/api/review':
+            preview = parse_qs(urlsplit(self.path).query).get('preview') == ['1']
+            return self.review_queue(db, user, preview=preview)
         if path == '/api/quiz':
             day, questions = self.quiz_for(user)
             return {'questions': [{'question': item['question'], 'choices': item['choices']} for item in questions],
@@ -335,7 +345,15 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/work':
             self.require(user)
             rows = db.execute('SELECT activity,draft,status FROM work WHERE user_id = ?', (user['id'],))
-            return {row['activity']: dict(row) for row in rows}
+            result = {row['activity']: dict(row, assessment=None) for row in rows}
+            evidence = db.execute('SELECT * FROM activity_evidence WHERE user_id = ?', (user['id'],))
+            for row in evidence:
+                record = result.get(row['activity'])
+                if record and record['status'] and token_digest(record['draft']) == row['draft_hash']:
+                    record['assessment'] = {'kind': row['kind'], 'checks': row['checks'],
+                                            'hintUsed': bool(row['hint_used']), 'source': 'browser' if row['kind'] != 'local' else 'self',
+                                            'draftHash': row['draft_hash'], 'checkedAt': row['updated_at']}
+            return result
         if path == '/api/owner':
             self.require(user, admin=True)
             db.execute('BEGIN')
@@ -372,14 +390,145 @@ class Handler(BaseHTTPRequestHandler):
         results = [{'correct': answer == item['correct'], 'correctIndex': item['correct'],
                     'explanation': item['explanation']} for answer, item in zip(answers, questions)]
         score = sum(result['correct'] for result in results)
+        review_count = 0
         if user:
+            now = int(time.time())
             db.execute("""
                 INSERT INTO quiz_results (user_id,day,attempts,best_score,last_score,updated_at) VALUES (?,?,1,?,?,?)
                 ON CONFLICT(user_id,day) DO UPDATE SET attempts = attempts + 1,
                     best_score = max(quiz_results.best_score, excluded.best_score),
                     last_score = excluded.last_score, updated_at = excluded.updated_at
-            """, (user['id'], day, score, score, int(time.time())))
-        return {'score': score, 'results': results, 'record': self.quiz_record(db, user, day)}
+            """, (user['id'], day, score, score, now))
+            mapping = self.server.review_map.get(str(day), '')
+            topics = {int(topic) for topic, result in zip(mapping, results) if not result['correct']}
+            db.executemany("""
+                INSERT INTO review_cards(user_id,day,topic,misses,due_day) VALUES(?,?,?,1,?)
+                ON CONFLICT(user_id,day,topic) DO UPDATE SET misses = misses + 1, stage = 0,
+                    due_day = min(coalesce(review_cards.due_day, excluded.due_day), excluded.due_day)
+            """, [(user['id'], day, topic, now // 86400 + 1) for topic in topics])
+            review_count = len(topics)
+        return {'score': score, 'results': results, 'record': self.quiz_record(db, user, day),
+                'reviewCount': review_count}
+
+    def review_card(self, row):
+        day, index = row['day'], row['topic']
+        topic = self.server.lessons[str(day)]['topics'][index]
+        key = f'{day}:{index}'
+        custom = self.server.review_map.get('prompts', {}).get(key)
+        if custom:
+            prompt, starter, expected = custom
+        else:
+            practice = topic.get('practice', {})
+            if practice.get('expected') and topic.get('language', 'python') == 'python':
+                prompt = (f"{practice['prompt']} Write your edit and predict the output before running it. "
+                          "Then choose another input and explain how it would change the output.")
+                starter = practice.get('starter', topic['code'])
+                expected = ('Output for the first edit\n' + practice['expected'] + '\n\n'
+                            + practice['hint'] + '\n\nUse the same reasoning to check the input you chose.')
+            else:
+                prompt = ('Describe a new situation where you would use this technique. '
+                          'Write the command, code, or steps you would use and explain why.')
+                starter = ''
+                expected = '\n\n'.join(topic['text'])
+                if topic.get('code'):
+                    expected += '\n\n' + topic['code']
+        return {'id': key, 'day': day, 'title': topic['title'], 'prompt': prompt,
+                'starter': starter, 'expected': expected}
+
+    def queue_coding_review(self, db, user, data):
+        self.require(user)
+        day = data.get('day')
+        task_id = data.get('taskId')
+        passed = bool(data.get('passed'))
+        if type(day) is not int or day < 1 or not isinstance(task_id, str):
+            raise RequestError(400, 'Invalid review trigger.')
+        if passed and task_id != 'debug':
+            return {'queued': False}
+        card_id = '10:bus-fare' if day == 10 else None
+        if not card_id or card_id not in self.server.review_map.get('coding', {}):
+            return {'queued': False}
+        due_day = (int(time.time()) // 86400) + 2
+        db.execute('''
+            INSERT INTO coding_review_cards(user_id,card_id,day,misses,due_day) VALUES(?,?,?,1,?)
+            ON CONFLICT(user_id,card_id) DO UPDATE SET
+                misses = misses + CASE WHEN ? THEN 0 ELSE 1 END,
+                stage = 0,
+                due_day = min(coalesce(coding_review_cards.due_day, excluded.due_day), excluded.due_day)
+        ''', (user['id'], card_id, day, due_day, 1 if passed else 0))
+        return {'queued': True, 'cardId': card_id, 'dueDay': due_day}
+
+    def review_queue(self, db, user, today=None, preview=False):
+        if user is None:
+            return {'signedIn': False, 'due': [], 'completed': 0, 'pending': 0, 'nextDue': None}
+        if today is None:
+            today = (int(time.time()) // 86400) + (2 if preview else 0)
+        rows = db.execute('''
+            SELECT day,topic,due_day,reviewed_day FROM review_cards WHERE user_id = ?
+            ORDER BY misses DESC, due_day, day, topic
+        ''', (user['id'],)).fetchall()
+        coding_rows = db.execute('''
+            SELECT card_id,day,due_day,reviewed_day FROM coding_review_cards WHERE user_id = ?
+            ORDER BY misses DESC, due_day, card_id
+        ''', (user['id'],)).fetchall()
+        completed = sum(row['reviewed_day'] == today for row in rows) + sum(row['reviewed_day'] == today for row in coding_rows)
+        pending = [row for row in rows if row['due_day'] is not None]
+        coding_pending = [row for row in coding_rows if row['due_day'] is not None]
+        budget = max(0, REVIEWS_PER_DAY - completed)
+        due_cards = [
+            {'id': row['card_id'], 'kind': 'coding', **self.server.review_map['coding'][row['card_id']]}
+            for row in coding_pending if row['due_day'] <= today and row['card_id'] in self.server.review_map.get('coding', {})
+        ] + [self.review_card(row) for row in pending if row['due_day'] <= today]
+        due = due_cards[:budget]
+        all_due_days = [row['due_day'] for row in pending] + [row['due_day'] for row in coding_pending]
+        next_day = min(all_due_days, default=None)
+        next_due = date(1970, 1, 1) + timedelta(days=max(today + 1, next_day)) if next_day is not None else None
+        return {'signedIn': True, 'due': due, 'completed': completed,
+                'pending': len(pending) + len(coding_pending), 'nextDue': next_due.isoformat() if next_due else None}
+
+    def assess_review(self, db, user, data, preview=False):
+        self.require(user)
+        key, recalled = data.get('id'), data.get('recalled')
+        today = (int(time.time()) // 86400) + (2 if preview else 0)
+        if isinstance(key, str) and key in self.server.review_map.get('coding', {}):
+            if type(recalled) is not bool:
+                raise RequestError(400, 'Choose how well you recalled this prompt.')
+            hint_used = 1 if data.get('hintUsed') else 0
+            saved = db.execute('''
+                UPDATE coding_review_cards SET reviewed_day = :today,
+                    stage = CASE WHEN :recalled THEN stage + 1 ELSE 0 END,
+                    due_day = CASE WHEN NOT :recalled THEN :today + 1
+                                   WHEN stage = 0 THEN :today + 3
+                                   WHEN stage = 1 THEN :today + 7 ELSE NULL END,
+                    misses = misses + (NOT :recalled),
+                    hint_used = :hint_used
+                WHERE user_id = :user AND card_id = :card_id AND due_day <= :today
+                    AND (reviewed_day IS NULL OR reviewed_day < :today)
+                    AND ((SELECT count(*) FROM review_cards WHERE user_id = :user AND reviewed_day = :today)
+                       + (SELECT count(*) FROM coding_review_cards WHERE user_id = :user AND reviewed_day = :today)) < :limit
+            ''', dict(today=today, recalled=recalled, hint_used=hint_used, user=user['id'], card_id=key,
+                      limit=REVIEWS_PER_DAY))
+            if not saved.rowcount:
+                raise RequestError(409, 'This prompt is no longer due today. Refresh your review to continue.')
+            return self.review_queue(db, user, today)
+        if type(recalled) is not bool or not isinstance(key, str) or not re.fullmatch(r'[1-9][0-9]?:[0-9]', key):
+            raise RequestError(400, 'Choose how well you recalled this prompt.')
+        day, topic = map(int, key.split(':'))
+        saved = db.execute('''
+            UPDATE review_cards SET reviewed_day = :today,
+                stage = CASE WHEN :recalled THEN stage + 1 ELSE 0 END,
+                due_day = CASE WHEN NOT :recalled THEN :today + 1
+                               WHEN stage = 0 THEN :today + 3
+                               WHEN stage = 1 THEN :today + 7 ELSE NULL END,
+                misses = misses + (NOT :recalled)
+            WHERE user_id = :user AND day = :day AND topic = :topic AND due_day <= :today
+                AND (reviewed_day IS NULL OR reviewed_day < :today)
+                AND ((SELECT count(*) FROM review_cards WHERE user_id = :user AND reviewed_day = :today)
+                   + (SELECT count(*) FROM coding_review_cards WHERE user_id = :user AND reviewed_day = :today)) < :limit
+        ''', dict(today=today, recalled=recalled, user=user['id'], day=day, topic=topic,
+                  limit=REVIEWS_PER_DAY))
+        if not saved.rowcount:
+            raise RequestError(409, 'This prompt is no longer due today. Refresh your review to continue.')
+        return self.review_queue(db, user, today)
 
     @staticmethod
     def profile(db, user_id):
@@ -492,6 +641,11 @@ class Handler(BaseHTTPRequestHandler):
         return {'eligible': eligible, 'certificate': dict(row) if row else None}
 
     def post_api(self, path, db, user, session, data):
+        if path == '/api/review':
+            preview = parse_qs(urlsplit(self.path).query).get('preview') == ['1']
+            return self.assess_review(db, user, data, preview=preview), None
+        if path == '/api/review-queue':
+            return self.queue_coding_review(db, user, data), None
         if path == '/api/quiz':
             return self.grade_quiz(db, user, data), None
         if path in ('/api/signup', '/api/login'):
@@ -582,6 +736,14 @@ class Handler(BaseHTTPRequestHandler):
             raise RequestError(400, 'Invalid completion status.')
         if status == 'recorded' and (not isinstance(draft, str) or not draft.strip()):
             raise RequestError(400, 'Record your verification before marking this activity complete.')
+        assessment = data.get('assessment')
+        if assessment is not None:
+            if (not isinstance(assessment, dict) or assessment.get('kind') not in ('sample', 'tests', 'local')
+                    or type(assessment.get('checks')) is not int or not 0 <= assessment['checks'] <= 100
+                    or type(assessment.get('hintUsed')) is not bool or not isinstance(draft, str) or not status
+                    or (assessment['kind'] == 'local') != (status == 'recorded')
+                    or (assessment['kind'] == 'tests' and assessment['checks'] < 2)):
+                raise RequestError(400, 'Invalid assessment evidence.')
         values = (user['id'], activity, draft, status)
         if path == '/api/import':
             db.execute("INSERT OR IGNORE INTO work(user_id,activity,draft,status) VALUES (?,?,COALESCE(?,''),?)", values)
@@ -595,8 +757,15 @@ class Handler(BaseHTTPRequestHandler):
         db.execute("""
             INSERT INTO work(user_id,activity,draft,status) VALUES (?,?,COALESCE(?,''),?)
             ON CONFLICT(user_id,activity) DO UPDATE SET draft = COALESCE(?,work.draft),
-            status = COALESCE(NULLIF(excluded.status,''),work.status)
-        """, (*values, draft))
+            status = CASE WHEN excluded.status <> '' THEN excluded.status
+                          WHEN ? IS NOT NULL AND ? <> work.draft THEN '' ELSE work.status END
+        """, (*values, draft, draft, draft))
+        if status:
+            db.execute('DELETE FROM activity_evidence WHERE user_id = ? AND activity = ?', (user['id'], activity))
+            if assessment:
+                db.execute('INSERT INTO activity_evidence VALUES (?,?,?,?,?,?,?)',
+                           (user['id'], activity, token_digest(draft), assessment['kind'],
+                            assessment['checks'], int(assessment['hintUsed']), int(time.time())))
         if status:
             db.execute('INSERT OR IGNORE INTO learning_days(user_id,day) VALUES (?,?)', (user['id'], utc_today().isoformat()))
 
@@ -615,6 +784,7 @@ def make_server(database, host='127.0.0.1', port=0, secure=False):
     server.database, server.secure = database, secure
     server.catalog, server.lessons = catalog, lessons
     server.quizzes = quizzes
+    server.review_map = json.loads((CURRICULUM / 'review-map.json').read_text(encoding='utf-8'))
     server.activities = {f"{day['day']}:{task['id']}": task['kind'] for day in course for task in day['tasks']}
     server.review_groups = [{f"{day['day']}:{task_id}" for task_id in REVIEW_IDS} for day in course]
     server.required_reviews = set().union(*server.review_groups)

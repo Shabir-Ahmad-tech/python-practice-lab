@@ -27,6 +27,36 @@ main:focus{outline:none}
   gap: 0.65rem;
 }
 
+.project-workbench .task-list a {
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 42px;
+}
+
+.project-workbench .task-list a[aria-current="step"] {
+  background: #e8f1e3;
+  border-color: #86a287;
+}
+
+#review-answer {
+  display: block;
+  width: 100%;
+  min-height: 7rem;
+  margin-top: .5rem;
+  padding: .75rem;
+  border: 1px solid #aab7ab;
+  border-radius: 6px;
+  resize: vertical;
+}
+
+#review-card pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: .75rem;
+  background: #edf2e9;
+  border-radius: 6px;
+}
+
 .guided-layout, .guided-practice {
   display: grid;
   gap: 1rem;

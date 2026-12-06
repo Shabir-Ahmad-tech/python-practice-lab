@@ -132,7 +132,9 @@ export function showQuiz({ main, show, escape, day, data, submit }) {
         return `<span>${level} <strong>${count}/${perLevel}</strong></span>`;
       }).join('');
       report.innerHTML = `<h2 tabindex="-1">${result.score} of ${questions.length} correct</h2><div class="quiz-scores">${scores}</div>
+        ${result.reviewCount ? `<p>Your five-minute review includes ${result.reviewCount} ${result.reviewCount === 1 ? 'concept' : 'concepts'} from this attempt. New prompts are due tomorrow.</p>` : ''}
         <div class="controls"><button class="button" id="quiz-retake" type="button">Retake quiz</button>
+          ${result.reviewCount ? '<a class="button" href="#review">Open review</a>' : ''}
           <a class="button primary" href="${lesson}/practice/exercise-1">Continue to exercises →</a></div>`;
       report.hidden = false;
       report.querySelector('#quiz-retake').addEventListener('click', resetQuiz);

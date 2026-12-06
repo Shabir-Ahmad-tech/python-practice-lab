@@ -14,10 +14,10 @@
       ]
     },
     "topicTitles": [
-      "Why Python and where to run it",
-      "The interactive shell and script files",
-      "Syntax, indentation, and comments",
-      "Common data types",
+      "Say hello in Python",
+      "Store values in variables",
+      "Make a simple decision",
+      "The four everyday data types",
       "Set up a folder and run a Python file",
       "Recognize types and measure a simple distance"
     ],
@@ -1294,6 +1294,11 @@
         "id": "practice",
         "kind": "python",
         "title": "Practice"
+      },
+      {
+        "id": "debug",
+        "kind": "debug",
+        "title": "Fix the campus café total"
       },
       {
         "id": "exercise-1",

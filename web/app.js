@@ -1,5 +1,7 @@
 import { reviewIds, showBook } from './lesson-reader.js';
 import { showQuiz } from './quiz.js';
+import { showReview } from './review.js';
+import { showProject } from './project.js';
 
 const main = document.querySelector('#main');
 const localKey = 'python-practice-lab-guest-v1';
@@ -26,9 +28,10 @@ async function api(path, body) {
   const response = await fetch(`/api/${path}`, body === undefined ? {} : {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
-  const data = await response.json();
+  let data = {};
+  try { data = await response.json(); } catch { data = {}; }
   if (!response.ok) {
-    const error = new Error(data.error || 'The request failed.');
+    const error = new Error(data.error || `Request failed (${response.status}). Please try again.`);
     error.status = response.status;
     throw error;
   }
@@ -61,7 +64,9 @@ async function save(day, task, fields) {
   const account = user;
   const records = work;
   if (account) await api('save', { activity, ...fields });
-  records[activity] = { ...records[activity], ...fields };
+  const previous = records[activity];
+  const changed = fields.draft !== undefined && fields.draft !== previous?.draft;
+  records[activity] = { ...previous, ...(changed ? { status: '', assessment: null } : {}), ...fields };
   if (!account) {
     try { localStorage.setItem(localKey, JSON.stringify(guest)); } catch {}
   }
@@ -69,6 +74,27 @@ async function save(day, task, fields) {
 
 function complete(day) {
   return !locked(day.day) && reviewIds.every(id => work[day.day + ':' + id]?.status);
+}
+
+const lessonRoute = /^#day\/([1-9]\d*)(?:\/(?:learn(?:\/(?:topic-\d+(?:\/exercise)?|worked-\d+))?\/?|quiz|practice(?:\/[a-z\d-]+)?))?$/;
+const resumeKey = () => 'python-practice-lab-resume:' + (user?.username || ':guest');
+
+function rememberLesson(route) {
+  if (!lessonRoute.test(route)) return;
+  try { localStorage.setItem(resumeKey(), route); } catch {}
+}
+
+function learningDestination(next) {
+  let saved;
+  try { saved = localStorage.getItem(resumeKey()); } catch {}
+  const match = lessonRoute.exec(saved || '');
+  if (match && !locked(Number(match[1])) && course.some(day => day.day === Number(match[1]))) return saved;
+
+  const draft = reviewIds.find(id => {
+    const record = work[`${next.day}:${id}`];
+    return record?.draft && !record.status;
+  });
+  return `#day/${next.day}/${draft ? `practice/${draft}` : 'learn'}`;
 }
 
 const freeDays = 3;
@@ -82,6 +108,33 @@ const passedChallenge = day => !locked(day.day) && (work[day.day + ':practice']?
   || reviewIds.slice(0, 2).every(id => work[day.day + ':' + id]?.status));
 const points = () => Object.entries(work).filter(([activity, record]) => !locked(courseActivityDay(activity)) && record?.status).length * 10;
 
+const ranks = ['Script Novice', 'Bug Hunter', 'Loop Architect', 'Data Crafter', 'Web Builder', 'AI Engineer'];
+function levelFor(xp) {
+  const level = Math.floor(xp / 50) + 1;
+  const rank = ranks[Math.min(ranks.length - 1, Math.floor((level - 1) / 2))];
+  const inLevel = xp % 50;
+  return { level, rank, inLevel, nextAt: 50 };
+}
+
+let combo = 0;
+function showXpToast(title, detail = '') {
+  let toast = document.querySelector('#xp-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'xp-toast';
+    toast.className = 'xp-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toast);
+  }
+  toast.innerHTML = `<strong>${escape(title)}</strong>${detail ? `<span>${escape(detail)}</span>` : ''}`;
+  toast.classList.remove('visible');
+  void toast.offsetWidth;
+  toast.classList.add('visible');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('visible'), 3400);
+}
+
 function dayTabs(day, current) {
   return `<nav class="day-tabs" aria-label="Day ${day.day} pages">
     <a href="#day/${day.day}/learn" ${current === 'learn' ? 'aria-current="page"' : ''}>Learn</a>
@@ -92,12 +145,34 @@ function dayTabs(day, current) {
 function gallery() {
   const done = course.filter(day => complete(day)).length;
   const cleared = course.filter(passedChallenge).length;
-  const next = (course.find(day => !complete(day)) ?? course.at(-1)).day;
-  show(`<div class="home-workspace"><section class="hero" data-enter>
-    <div><div class="eyebrow">${course.length} interactive lessons</div><h1>Learn Python<span>by writing it.</span></h1>
-    <p>Start with Python basics, then build web projects and train your first machine learning model.</p>
-    ${user ? '' : '<p class="hero-access">Try the first 3 days before creating an account.</p>'}
-    <div class="hero-actions"><a class="action" href="#day/${next}/learn">${locked(next) ? 'Sign in to continue' : next === 1 ? 'Start day 1' : `Continue to day ${next}`} <span aria-hidden="true">→</span></a></div></div>
+  const next = course.find(day => !complete(day)) ?? course.at(-1);
+  const destination = learningDestination(next);
+  const startLabel = destination === '#day/1/learn' && next.day === 1 ? 'Start day 1'
+    : locked(Number(lessonRoute.exec(destination)?.[1])) ? 'Sign in to continue' : 'Continue learning';
+  const xp = points();
+  const { level, rank, inLevel, nextAt } = levelFor(xp);
+  const streak = user?.currentStreak ?? 0;
+  const activeStage = stageFor(next.day);
+  const questTarget = locked(next.day) ? '#account' : `#day/${next.day}/practice/debug`;
+  show(`<div class="home-workspace">
+    <section class="player-hud panel" aria-label="Player progress">
+      <div class="hud-rank">
+        <span class="hud-level">Lv. ${level}</span>
+        <div><strong>${escape(rank)}</strong><span>${xp} XP total · ${inLevel}/${nextAt} XP to Lv. ${level + 1}</span></div>
+      </div>
+      <div class="hud-bar"><progress value="${inLevel}" max="${nextAt}" aria-label="Level progress"></progress></div>
+      <div class="hud-stats">
+        <span class="hud-pill">🔥 ${streak}d streak</span>
+        <span class="hud-pill">⚡ ${cleared}/${course.length} quests</span>
+      </div>
+    </section>
+    <section class="hero" data-enter>
+    <div><div class="eyebrow">Active Quest · Day ${number(next.day)}</div><h1>Learn Python<span>by doing it.</span></h1>
+    <p>Skip the wall of text: run real code, squash bugs, and level up one bite-sized mission at a time.</p>
+    ${user ? '' : '<p class="hero-access">Days 1–3 are open right away. Sign in anytime to save XP and unlock all 36 days.</p>'}
+    <div class="hero-actions"><a class="action" href="${escape(destination)}">${startLabel} <span aria-hidden="true">→</span></a>
+      <a class="button" href="${escape(questTarget)}">⚡ Jump to Bug Fix</a>
+      <a class="button" href="#review">Quick review</a></div></div>
     <div class="terminal" aria-label="Animated example of a Python loop">
     <div class="terminal-head"><span>running_total.py</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
     <pre>readings = [2, 4, 6]\ntotal = 0\n\n<span>for</span> reading <span>in</span> readings:\n    total += reading\n\n<span>print</span>(total)</pre>
@@ -108,21 +183,22 @@ function gallery() {
     <input type="search" class="finder-search" id="lesson-finder" aria-label="Search lessons" placeholder="Try slicing or loops" maxlength="80">
     <p class="finder-status" id="finder-status" role="status"></p><ul class="finder-results" id="finder-results"></ul>
   </div></aside>
-  <section class="home-curriculum" aria-labelledby="curriculum"><div class="course-head"><h2 id="curriculum">Course map</h2><span class="progress-label">${done} / ${course.length} days complete</span></div>
-  <div class="course-progress"><strong>${points()} XP</strong><span>${cleared} / ${course.length} coding challenges passed</span><progress value="${cleared}" max="${course.length}" aria-label="Coding challenges passed"></progress></div>
+  <section class="home-curriculum" aria-labelledby="curriculum"><div class="course-head"><h2 id="curriculum">Quest Map</h2><span class="progress-label">${done} / ${course.length} days complete</span></div>
+  <div class="course-progress"><strong>${xp} XP</strong><span>${cleared} / ${course.length} coding challenges passed</span><progress value="${cleared}" max="${course.length}" aria-label="Coding challenges passed"></progress></div>
   ${stages.map((name, index) => {
     const days = course.filter(day => stageFor(day.day) === index);
     const wins = days.filter(passedChallenge).length;
-    return `<section class="stage" data-stage="${index}" aria-labelledby="stage-${index}">
-      <div class="stage-head"><h3 id="stage-${index}">${name}</h3><span>${wins} / ${days.length} challenges passed</span></div>
+    const isOpen = index === activeStage;
+    return `<details class="stage stage-accordion" data-stage="${index}"${isOpen ? ' open' : ''}>
+      <summary class="stage-head"><span class="stage-title-wrap"><strong id="stage-${index}">${index + 1}. ${name}</strong><small>${wins} / ${days.length} cleared</small></span><progress value="${wins}" max="${days.length}" aria-label="${name} progress"></progress></summary>
       <div class="path">${days.map(day => {
         const finished = complete(day);
-        const cleared = passedChallenge(day);
+        const dayCleared = passedChallenge(day);
         return `<a class="day${finished ? ' done' : ''}${locked(day.day) ? ' day-locked' : ''}" href="#day/${day.day}/learn">
-          <span class="day-top"><span class="day-node">${number(day.day)}</span><span>${locked(day.day) ? 'Sign in to unlock' : finished ? '✓ Complete' : cleared ? '✓ Challenge passed' : '↗'}</span></span><strong>${escape(day.title)}</strong></a>`;
-      }).join('')}</div></section>`;
+          <span class="day-top"><span class="day-node">${number(day.day)}</span><span>${locked(day.day) ? '🔒 Locked' : finished ? '✓ Complete' : dayCleared ? '✓ Cleared' : '▶ Play'}</span></span><strong>${escape(day.title)}</strong></a>`;
+      }).join('')}</div></details>`;
   }).join('')}</section></div>`);
-  setupLessonFinder(next);
+  setupLessonFinder(Number(lessonRoute.exec(destination)?.[1]) || next.day);
   const states = ['total = 0', 'reading = 2 → total = 2', 'reading = 4 → total = 6', 'reading = 6 → total = 12', 'output → 12'];
   let index = 0;
   bind('#hero-step', 'click', () => {
@@ -378,9 +454,10 @@ document.querySelector('.skip').addEventListener('click', event => {
 
 
 function authForm() {
-  return `<form id="auth">
-    <label class="field">Username or owner email<input name="username" required minlength="3" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-    <label class="field">Password<input name="password" required type="password" minlength="10" maxlength="128" autocomplete="current-password"></label>
+  return `<form id="auth" novalidate>
+    <label class="field">Username (or owner email for sign in)<input name="username" required minlength="3" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. shabir.ahmad"></label>
+    <label class="field">Password<div class="password-row"><input name="password" id="auth-password" required type="password" minlength="10" maxlength="128" autocomplete="current-password" placeholder="At least 10 characters"><button type="button" class="button password-toggle" id="toggle-password" aria-pressed="false">Show</button></div></label>
+    <p class="auth-hint">Username: 3–30 letters, numbers, dots, hyphens, or underscores. Password: 10+ characters.</p>
     <div class="controls"><button class="button primary" value="login">Sign in</button><button class="button" value="signup">Create account</button></div>
     <p class="banner" role="status" id="message"></p>
   </form>`;
@@ -398,16 +475,40 @@ function showSignIn(destination, lesson) {
       ${authForm()}
     </div>
   </section>`);
+  bind('#toggle-password', 'click', event => {
+    const input = main.querySelector('#auth-password');
+    const showPw = input.type === 'password';
+    input.type = showPw ? 'text' : 'password';
+    event.currentTarget.textContent = showPw ? 'Hide' : 'Show';
+    event.currentTarget.setAttribute('aria-pressed', String(showPw));
+  });
   bind('#auth', 'submit', async event => {
     event.preventDefault();
     const form = event.currentTarget;
-    const buttons = [...form.querySelectorAll('button')];
+    const buttons = [...form.querySelectorAll('button[value]')];
     const status = form.querySelector('#message');
     const fields = Object.fromEntries(new FormData(form));
+    fields.username = String(fields.username || '').trim();
+    const mode = event.submitter?.value || 'login';
+    status.dataset.state = '';
+    if (fields.username.length < 3) {
+      status.dataset.state = 'error';
+      status.textContent = 'Enter a username with at least 3 characters.';
+      form.querySelector('[name=username]').focus();
+      return;
+    }
+    if (String(fields.password || '').length < 10) {
+      status.dataset.state = 'error';
+      status.textContent = 'Password must be at least 10 characters long.';
+      form.querySelector('[name=password]').focus();
+      return;
+    }
     buttons.forEach(button => { button.disabled = true; });
+    status.textContent = mode === 'signup' ? 'Creating account…' : 'Signing in…';
     try {
-      await api(event.submitter?.value || 'login', fields);
+      await api(mode, fields);
       await refreshAccount();
+      showXpToast('Signed in!', `Welcome back, ${fields.username}`);
       if (form.isConnected) {
         history.replaceState(null, '', destination || '#account');
         render();
@@ -416,6 +517,7 @@ function showSignIn(destination, lesson) {
         render();
       }
     } catch (error) {
+      status.dataset.state = 'error';
       status.textContent = error.message;
       buttons.forEach(button => { button.disabled = false; });
     }
@@ -478,7 +580,7 @@ function account(message = '') {
     ['Halfway there', finished >= Math.ceil(course.length / 2)],
     ['Course complete', finished === course.length],
   ];
-  const progress = next ? `<a class="button primary" href="#day/${next.day}/learn">Continue learning →</a>` : '<a class="button primary" href="#certificate">View certificate →</a>';
+  const progress = next ? `<a class="button primary" href="${escape(learningDestination(next))}">Continue learning <span aria-hidden="true">→</span></a>` : '<a class="button primary" href="#certificate">View certificate →</a>';
   const records = guestRecords();
   show(`<section class="account-panel dashboard">
     ${dashboardHeading('My account', user.displayName || user.username, `Progress for @${user.username}`, progress, profilePicture(user))}
@@ -489,6 +591,7 @@ function account(message = '') {
     <section class="panel account-panel-section" aria-labelledby="achievements-title"><h2 id="achievements-title">Achievements</h2>
       <ul class="milestone-list">${achievements.map(([title, earned]) => `<li data-earned="${earned}"><strong>${title}</strong><span>${earned ? 'Earned' : 'In progress'}</span></li>`).join('')}</ul>
     </section>
+    <div class="controls"><a class="button" href="#review">Quick review</a><a class="button" href="#build/1">Build a project</a></div>
     <div class="account-settings">
       <section class="panel account-panel-section" aria-labelledby="profile-title"><h2 id="profile-title">Profile</h2>
         <form id="avatar-form" class="avatar-form">
@@ -613,7 +716,7 @@ function certificateMarkup(certificate) {
       <div class="certificate-brand"><span class="certificate-mark" aria-hidden="true">&gt;_</span><p class="eyebrow">Python Practice Lab</p></div>
       <h2>Certificate of Completion</h2>
       <p class="certificate-award">Awarded to</p><p class="certificate-name">${escape(certificate.displayName)}</p>
-      <p class="certificate-description">For completing the Python Practice Lab course, hands-on exercises, and the final machine-learning project.</p>
+      <p class="certificate-description">For completing the recorded learning activities and final project in Python Practice Lab.</p>
       <dl class="certificate-meta"><div><dt>Issued</dt><dd>${escape(formatDate(certificate.issuedAt))}</dd></div><div><dt>Certificate ID</dt><dd>${escape(certificate.code)}</dd></div></dl>
     </article>`;
 }
@@ -630,7 +733,7 @@ async function showCertificate(id) {
     const finalProjectDone = Boolean(work[finalDay + ':project']?.status);
     show(`<section class="account-panel dashboard">
       <a class="back" href="#account">← My account</a>
-      ${dashboardHeading('Course completion', 'Your certificate', 'Complete the course and its final project to earn your certificate.')}
+      ${dashboardHeading('Course completion', 'Your certificate', 'A record of completed course activities. Coding checks run in your browser; local work is self-reported. This is not an independently proctored skills assessment.')}
       ${data.certificate ? `<div class="controls"><button class="button primary" id="print-certificate">Print or save PDF</button></div>${certificateMarkup(data.certificate)}`
         : `<div class="panel account-panel-section"><h2>Certificate progress</h2><p>${checked} of ${total} required activities complete.</p>
           <progress value="${checked}" max="${total}" aria-label="Required activities complete"></progress>
@@ -907,22 +1010,38 @@ async function loadLesson(id, entry, section, task, detail, destination) {
     if (section === 'quiz') {
       const path = 'quiz?day=' + entry.day;
       const data = await api(path);
-      if (id === renderId) showQuiz({ main, show, escape, day: entry, data,
-        submit: answers => api(path, { answers }) });
+      if (id === renderId) {
+        showQuiz({ main, show, escape, day: entry, data, submit: answers => api(path, { answers }) });
+        rememberLesson(destination);
+      }
       return;
     }
     const { lesson, topics, worked, trace } = await api(`lesson?day=${entry.day}`);
     if (id !== renderId) return;
     const learning = !section || section === 'learn';
     const activity = section === 'practice' ? task || reviewIds[0] : section;
-    if (learning || reviewIds.includes(activity)) {
+    if (learning || reviewIds.includes(activity) || activity === 'debug') {
       const root = '#day/' + lesson.day;
       const bookPage = learning ? root + '/learn/' + (task || '') + (detail ? '/' + detail : '') : root + '/practice/' + activity;
       stopBookTrace = showBook({
-        main, show, escape, execute, cancel, save, work, username: user?.username, day: lesson,
+        main, show, escape, execute, cancel, save,
+        queueReview: payload => (user ? api('review-queue', payload).catch(() => {}) : Promise.resolve()),
+        onCelebrate: ({ passed, hintUsed }) => {
+          if (passed) {
+            combo += 1;
+            const bonus = hintUsed ? '' : ' · No-Hint Bonus!';
+            const streakNote = combo > 1 ? ` · 🔥 ${combo}x Combo` : '';
+            showXpToast(`✓ Challenge Passed! +10 XP${streakNote}`, bonus.replace(/^ · /, ''));
+          } else {
+            combo = 0;
+          }
+        },
+        xp: points(),
+        work, username: user?.username, day: lesson,
         topics, worked, trace, nextDay: course[entry.day]?.day, finalDay: course.at(-1).day,
       }, bookPage);
     } else showPractice(lesson, activity);
+    rememberLesson(destination);
   } catch (error) {
     if (id !== renderId) return;
     if (error.status === 401 && entry.day > freeDays) {
@@ -931,6 +1050,20 @@ async function loadLesson(id, entry, section, task, detail, destination) {
       return;
     }
     show(`<a class="back" href="#course">← Course map</a><p role="alert">${escape(error.message)}</p>`);
+  }
+}
+
+async function openReview(id) {
+  show('<p class="loading" role="status">Loading your review…</p>');
+  try {
+    const preview = location.hash.includes('preview=1') ? '?preview=1' : '';
+    const data = await api('review' + preview);
+    if (id === renderId) showReview({
+      main, show, escape, data, execute, cancel,
+      submit: assessment => api('review' + preview, assessment),
+    });
+  } catch (error) {
+    if (id === renderId) show(`<a class="back" href="#course">← Course map</a><p role="alert">${escape(error.message)}</p>`);
   }
 }
 
@@ -946,6 +1079,8 @@ function render() {
   const entry = page === 'day' && /^[0-9]+$/.test(day) ? course.find(item => item.day === Number(day)) : null;
   if (entry) void loadLesson(id, entry, section, task, detail, destination);
   else if (page === 'account') void showAccount(id);
+  else if (page === 'review') void openReview(id);
+  else if (page === 'build') showProject({ main, show, escape, username: user?.username, execute, cancel }, day);
   else if (page === 'certificate') void showCertificate(id);
   else if (page === 'owner' && day === 'setup') ownerSetup();
   else if (page === 'owner') void showOwner(id);
