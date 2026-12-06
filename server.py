@@ -27,6 +27,7 @@ FREE_DAYS = 3
 REVIEW_IDS = {'exercise-1', 'exercise-2', 'project'}
 REVIEWS_PER_DAY = 3
 STATIC = {'/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css',
+          '/icons.js': 'icons.js',
           '/learning.css': 'learning.css', '/lesson-reader.js': 'lesson-reader.js', '/tracer.js': 'tracer.js', '/quiz.js': 'quiz.js',
           '/project.js': 'project.js', '/review.js': 'review.js',
           '/runner.html': 'runner.html',

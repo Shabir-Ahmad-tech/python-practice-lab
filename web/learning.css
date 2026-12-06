@@ -361,6 +361,28 @@
   flex-wrap: wrap;
   gap: .5rem;
 }
+.ui-icon {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+  vertical-align: -.18em;
+}
+.button > .ui-icon { margin-right: .35em; }
+.day-state { display: inline-flex; align-items: center; gap: .3rem; }
+.day-state .ui-icon { width: 14px; height: 14px; }
+.xp-toast strong { display: flex; align-items: center; gap: .5rem; }
+.icon-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .hud-pill {
   display: inline-flex;
   align-items: center;

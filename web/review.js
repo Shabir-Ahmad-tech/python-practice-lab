@@ -125,7 +125,7 @@ export function showReview({ main, show, escape, data, execute, submit }) {
             }
           }
           output.dataset.result = 'pass';
-          output.textContent = actual + '\n\n✓ Passed' + (hintUsed ? ' (with hint).' : ' independently!');
+          output.textContent = actual + '\n\nPassed' + (hintUsed ? ' (with hint).' : ' independently!');
           const remaining = await submit({ id: card.id, recalled: true, hintUsed });
           if (!panel.isConnected) return;
           render(remaining);

@@ -75,6 +75,13 @@ test('Assessment belongs to the saved draft and changes clear completion', async
   assert.equal((await api('save', record, learner.cookie)).status, 400);
 });
 
+test('Hosted site serves the icon module required by the interface', async () => {
+  const response = await worker.fetch(new Request('https://practice.example/icons.js'), {});
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('Content-Type'), /javascript/);
+  assert.match(await response.text(), /export function icon/);
+});
+
 test('Hosted site gates lessons and keeps personal details out of the owner dashboard', async () => {
   const env = { DB: database(), ADMIN_SETUP_CODE: 'one-time-test-code' };
   const api = apiClient(worker, env);

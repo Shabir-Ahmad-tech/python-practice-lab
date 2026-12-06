@@ -4,6 +4,7 @@ const assets = {};
 const files = {
   '/': ['index.html', 'text/html'], '/style.css': ['style.css', 'text/css'],
   '/app.js': ['app.js', 'application/javascript'],
+  '/icons.js': ['icons.js', 'application/javascript'],
   '/learning.css': ['learning.css', 'text/css'], '/lesson-reader.js': ['lesson-reader.js', 'application/javascript'],
   '/tracer.js': ['tracer.js', 'application/javascript'],
   '/quiz.js': ['quiz.js', 'application/javascript'],

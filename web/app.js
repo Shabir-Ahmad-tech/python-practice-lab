@@ -2,6 +2,7 @@ import { reviewIds, showBook } from './lesson-reader.js';
 import { showQuiz } from './quiz.js';
 import { showReview } from './review.js';
 import { showProject } from './project.js';
+import { icon } from './icons.js';
 
 const main = document.querySelector('#main');
 const localKey = 'python-practice-lab-guest-v1';
@@ -127,7 +128,7 @@ function showXpToast(title, detail = '') {
     toast.setAttribute('aria-live', 'polite');
     document.body.appendChild(toast);
   }
-  toast.innerHTML = `<strong>${escape(title)}</strong>${detail ? `<span>${escape(detail)}</span>` : ''}`;
+  toast.innerHTML = `<strong>${icon('check')}${escape(title)}</strong>${detail ? `<span>${escape(detail)}</span>` : ''}`;
   toast.classList.remove('visible');
   void toast.offsetWidth;
   toast.classList.add('visible');
@@ -162,8 +163,8 @@ function gallery() {
       </div>
       <div class="hud-bar"><progress value="${inLevel}" max="${nextAt}" aria-label="Level progress"></progress></div>
       <div class="hud-stats">
-        <span class="hud-pill">🔥 ${streak}d streak</span>
-        <span class="hud-pill">⚡ ${cleared}/${course.length} quests</span>
+        <span class="hud-pill">${icon('streak')} ${streak}d streak</span>
+        <span class="hud-pill">${icon('code')} ${cleared}/${course.length} quests</span>
       </div>
     </section>
     <section class="hero" data-enter>
@@ -171,7 +172,7 @@ function gallery() {
     <p>Skip the wall of text: run real code, squash bugs, and level up one bite-sized mission at a time.</p>
     ${user ? '' : '<p class="hero-access">Days 1–3 are open right away. Sign in anytime to save XP and unlock all 36 days.</p>'}
     <div class="hero-actions"><a class="action" href="${escape(destination)}">${startLabel} <span aria-hidden="true">→</span></a>
-      <a class="button" href="${escape(questTarget)}">⚡ Jump to Bug Fix</a>
+      <a class="button" href="${escape(questTarget)}">${icon('bug')} Jump to Bug Fix</a>
       <a class="button" href="#review">Quick review</a></div></div>
     <div class="terminal" aria-label="Animated example of a Python loop">
     <div class="terminal-head"><span>running_total.py</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
@@ -195,7 +196,7 @@ function gallery() {
         const finished = complete(day);
         const dayCleared = passedChallenge(day);
         return `<a class="day${finished ? ' done' : ''}${locked(day.day) ? ' day-locked' : ''}" href="#day/${day.day}/learn">
-          <span class="day-top"><span class="day-node">${number(day.day)}</span><span>${locked(day.day) ? '🔒 Locked' : finished ? '✓ Complete' : dayCleared ? '✓ Cleared' : '▶ Play'}</span></span><strong>${escape(day.title)}</strong></a>`;
+          <span class="day-top"><span class="day-node">${number(day.day)}</span><span class="day-state">${locked(day.day) ? icon('lock') + ' Locked' : finished ? icon('check') + ' Complete' : dayCleared ? icon('check') + ' Cleared' : icon('play') + ' Play'}</span></span><strong>${escape(day.title)}</strong></a>`;
       }).join('')}</div></details>`;
   }).join('')}</section></div>`);
   setupLessonFinder(Number(lessonRoute.exec(destination)?.[1]) || next.day);
@@ -279,7 +280,7 @@ function showPractice(day, taskId) {
   const current = work[key(day, task)] || {};
   const hasEditor = task.kind !== 'local';
   const sourceWork = task.kind === 'source';
-  const status = item => work[key(day, item)]?.status ? '✓' : '';
+  const status = item => work[key(day, item)]?.status ? icon('check') + '<span class="icon-label">Completed</span>' : '';
   const completed = () => day.tasks.filter(item => work[key(day, item)]?.status).length;
   show(`<a class="back" href="#course">← Course map</a>
     <header class="lesson-header" data-enter><div class="eyebrow">Day ${number(day.day)} / ${course.length}</div>
@@ -334,7 +335,7 @@ function showPractice(day, taskId) {
       else message.textContent = fields.status ? 'Completion recorded.' : 'Draft saved.';
       const indicator = main.querySelector(`[data-status="${task.id}"]`);
       if (fields.status && message.isConnected && indicator) {
-        indicator.textContent = '✓';
+        indicator.innerHTML = icon('check') + '<span class="icon-label">Completed</span>';
         main.querySelector('#activity-progress').textContent = `${completed()} / ${day.tasks.length} done · ${points()} XP`;
       }
     } catch (error) { message.textContent = error.message; }
@@ -368,7 +369,7 @@ function showPractice(day, taskId) {
       if (result.success && check) {
         const passed = actual === task.expected.trim();
         output.dataset.result = passed ? 'pass' : 'fail';
-        output.textContent = passed ? `${actual}\n\n✓ Passed` : `${actual || '(no output)'}\n\nCheck the expected output in the hint and try again.`;
+        output.textContent = passed ? `${actual}\n\nPassed` : `${actual || '(no output)'}\n\nCheck the expected output in the hint and try again.`;
         if (passed) await showSaved({ draft: codeAtRun, status: 'passed' });
       }
     } catch (error) {
@@ -1030,8 +1031,8 @@ async function loadLesson(id, entry, section, task, detail, destination) {
           if (passed) {
             combo += 1;
             const bonus = hintUsed ? '' : ' · No-Hint Bonus!';
-            const streakNote = combo > 1 ? ` · 🔥 ${combo}x Combo` : '';
-            showXpToast(`✓ Challenge Passed! +10 XP${streakNote}`, bonus.replace(/^ · /, ''));
+            const streakNote = combo > 1 ? ` · ${combo}x Combo` : '';
+            showXpToast(`Challenge Passed! +10 XP${streakNote}`, bonus.replace(/^ · /, ''));
           } else {
             combo = 0;
           }

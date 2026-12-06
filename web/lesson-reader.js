@@ -1,4 +1,5 @@
 import { createTracer } from './tracer.js';
+import { icon } from './icons.js';
 
 export const reviewIds = ['exercise-1', 'exercise-2', 'project'];
 const labels = ['Exercise 1', 'Exercise 2', 'Project'];
@@ -249,8 +250,8 @@ export function showBook({ main, show, escape, execute, cancel, save, queueRevie
   show('<div class="book"><a class="back" href="#course">← Course map</a>'
     + '<header class="book-header"><div><p class="eyebrow">Day ' + String(day.day).padStart(2, '0') + ' · ' + escape(day.title)
     + '</p><h1>' + escape(page.title) + '</h1><p class="book-position">' + escape(page.label) + '</p></div>'
-    + '<div class="book-header-actions"><span class="hud-pill book-xp-pill">⚡ ' + xp + ' XP</span>'
-    + (page.reading ? '<a class="button" href="' + practiceUrl(day.day, day.tasks.some(t => t.id === 'debug') ? 'debug' : 'exercise-1') + '">⚡ Jump to challenge</a>' : '')
+    + '<div class="book-header-actions"><span class="hud-pill book-xp-pill">' + icon('progress') + ' ' + xp + ' XP</span>'
+    + (page.reading ? '<a class="button" href="' + practiceUrl(day.day, day.tasks.some(t => t.id === 'debug') ? 'debug' : 'exercise-1') + '">' + icon('code') + ' Jump to challenge</a>' : '')
     + '<details class="book-contents"><summary>Lesson contents</summary><nav aria-label="Lesson contents"><ol>'
     + pages.filter(item => item.reading || item.task).map(item => (item.task?.id === 'exercise-1'
       ? '<li><a href="' + quizUrl + '">Lesson quiz</a></li>' : '') + '<li><a href="' + escape(item.url) + '"'
@@ -538,7 +539,7 @@ function bindWorkspace({ workspace, activity, starter, draftKey, snapshot, base,
       onReviewTrigger?.({ passed: true, hintUsed });
       onCelebrate?.({ passed: true, hintUsed, saved: Boolean(save) });
       output.dataset.result = 'pass';
-      output.textContent = (actual || '(no output)') + '\n\n✓ ' + assessmentLabel({ status: 'passed', assessment });
+      output.textContent = (actual || '(no output)') + '\n\n' + assessmentLabel({ status: 'passed', assessment });
     } catch (error) {
       output.dataset.result = 'fail';
       output.textContent = error.message;
