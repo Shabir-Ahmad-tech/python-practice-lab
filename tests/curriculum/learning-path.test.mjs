@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-const lessons = JSON.parse(readFileSync(new URL('lessons.json', import.meta.url)));
+const lessons = JSON.parse(readFileSync(new URL('../../curriculum/lessons.json', import.meta.url)));
 test('The first ten modules have recall, prediction, modification, and transfer tasks', () => {
   for (let day = 1; day <= 10; day++) {
     const lesson = lessons[day].lesson;

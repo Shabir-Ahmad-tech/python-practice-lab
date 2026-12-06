@@ -2,15 +2,18 @@
 
 import json
 import re
+import sys
 from pathlib import Path
 
-from lesson_guidance import DAYS, KEY_IDEAS, SOURCE_GOALS
-from lesson_tasks_1 import TASKS_1
-from lesson_tasks_2 import TASKS_2
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from curriculum.source.lesson_guidance import DAYS, KEY_IDEAS, SOURCE_GOALS
+from curriculum.source.lesson_tasks_1 import TASKS_1
+from curriculum.source.lesson_tasks_2 import TASKS_2
 
 BOOK_TASKS = {**TASKS_1, **TASKS_2}
 
-ROOT = Path(__file__).resolve().parent
 UPSTREAM = ROOT.parent / '30-Days-Of-Python'
 BASE = 'https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/'
 
@@ -32,7 +35,8 @@ Higher-order functions|Functions can be passed to other functions. A key functio
 Python errors|An exception name narrows down what failed. Read the failing line and inspect the values on that line.|Fix the TypeError so the code prints the sum of the two numbers.|print('7' + 3)|10|Convert the numeric string to an integer before adding.
 Date and time|Date objects support arithmetic with timedeltas, including across month boundaries.|Add three days to the given date and print the resulting date.|from datetime import date, timedelta\nstart = date(2026, 11, 29)|2026-12-02|Add timedelta(days=3) to start.
 Exception handling|Catch the exception you can recover from. Keep the normal path visible.|Catch the error from int('offline') and print invalid inside the handler.|value = 'offline'\n# Add try and except.|invalid|int raises ValueError for this string.
-Regular expressions|Regular expressions match text patterns. findall() returns all non-overlapping matches.|Use re.findall to print the digit sequences in this line.|import re\nline = 'port 8000, retry 3'|['8000', '3']|One or more digits is represented by r'\d+'.
+Regular expressions|Regular expressions match text patterns. findall() returns all non-overlapping matches.|Use re.findall to print the digit sequences in this line.|import re
+import sys\nline = 'port 8000, retry 3'|['8000', '3']|One or more digits is represented by r'\d+'.
 File handling|A with block closes a file when you leave the block. Encoding determines how text is decoded.|Read readings.txt and print the number of lines it contains. The file is preloaded.|# Open readings.txt in text mode.|3|Use a with block and count the lines returned by the file.
 Package management|pip installs packages for the selected Python interpreter. A requirements file records the dependencies a project needs.|Print the package name and pinned version on separate lines.|requirement = 'requests==2.32.5'|requests\n2.32.5|Split the string at == and unpack the two parts.
 Classes and objects|A class describes behavior and instance data. self refers to the particular object receiving a method call.|Complete Counter.add() and print the count after calling it twice.|class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def add(self):\n        pass\n\ncounter = Counter()\ncounter.add()\ncounter.add()\nprint(counter.count)|2|Increment self.count rather than a temporary local variable.
@@ -87,7 +91,8 @@ print(sorted(['zebra', 'cat'], key=len)) → ['cat', 'zebra']
 print(int('4') + 6) → 10
 from datetime import date\nprint(date(2026, 1, 5).month) → 1
 try:\n    print(int('n/a'))\nexcept ValueError:\n    print('skip') → skip
-import re\nprint(re.findall(r'[A-Z]+', 'CAM-1 axis')) → ['CAM']
+import re
+import sys\nprint(re.findall(r'[A-Z]+', 'CAM-1 axis')) → ['CAM']
 with open('notes.txt', 'w', encoding='utf-8') as file:\n    file.write('ready')\n# notes.txt now contains ready.
 python -m pip show requests\n# Inspect the Name and Version fields.
 class Light:\n    def __init__(self):\n        self.on = False\n\nprint(Light().on) → False

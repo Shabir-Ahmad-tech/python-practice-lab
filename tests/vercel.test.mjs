@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { createVercelApi } from '../api/index.mjs';
-import { openDatabase } from './database.mjs';
+import { openDatabase } from '../vercel/database.mjs';
 
 test('Vercel route works as a guest and scopes the database to signed-in learners', async () => {
   const env = {};

@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
-import { codeForCase } from '../web/lesson-reader.js';
-import { references, referenceCode } from './reference-solutions.js';
+import { codeForCase } from '../../web/lesson-reader.js';
+import { references, referenceCode } from '../../curriculum/reference-solutions.js';
 
-const lessons = JSON.parse(readFileSync(new URL('lessons.json', import.meta.url)));
+const lessons = JSON.parse(readFileSync(new URL('../../curriculum/lessons.json', import.meta.url)));
 test('Every required Python activity checks behavior beyond its sample', () => {
   for (const { lesson } of Object.values(lessons)) {
     for (const task of lesson.tasks.filter(t => t.kind === 'python' && ['exercise-1', 'exercise-2', 'project'].includes(t.id))) {
