@@ -1,6 +1,7 @@
 ﻿"""Browser smoke check. Requires Playwright and Chrome."""
 
 import argparse
+import sys
 import sqlite3
 import threading
 from contextlib import closing
@@ -9,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 from playwright.sync_api import expect, sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from server import make_server, provision_admin
 
 PASSWORD = 'browser-test-password'

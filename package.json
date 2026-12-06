@@ -7,9 +7,18 @@
     "node": "24.x"
   },
   "scripts": {
+    "start": "python -B server.py",
+    "build": "npm run build:curriculum && npm run build:site",
+    "build:site": "node scripts/build_site.mjs",
     "build:curriculum": "node curriculum/build.mjs",
+    "build:course": "python -B scripts/build_course.py",
     "db:setup": "node --env-file-if-exists=.env.local vercel/init_db.mjs",
-    "test:vercel": "node --test vercel/api.test.mjs"
+    "test": "npm run test:python && npm run test:site && npm run test:vercel && npm run test:curriculum",
+    "test:python": "python -B -m unittest discover -s tests",
+    "test:site": "npm run build:site && node --test tests/site.test.mjs",
+    "test:vercel": "node --test tests/vercel.test.mjs",
+    "test:curriculum": "node --test tests/curriculum/*.test.mjs",
+    "test:browser": "python -B scripts/browser_check.py"
   },
   "dependencies": {
     "@libsql/client": "0.18.0"
