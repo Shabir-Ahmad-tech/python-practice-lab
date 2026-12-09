@@ -13,6 +13,9 @@
         "Numbers, text, booleans, and collections support different operations."
       ]
     },
+    "level": "Beginner",
+    "minutes": 95,
+    "challenges": 2,
     "topicTitles": [
       "Why Python and where to run it",
       "The interactive shell and script files",
@@ -43,39 +46,16 @@
         "title": "Print a gallery station card"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: a receipt from expressions",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 3 · Exercise 2"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: predict the types",
+        "optional": true
       }
     ]
   },
@@ -93,6 +73,9 @@
         "Use len() for sizes and type() to inspect unfamiliar values."
       ]
     },
+    "level": "Beginner",
+    "minutes": 95,
+    "challenges": 2,
     "topicTitles": [
       "Built-in functions",
       "Naming, assigning, and unpacking variables",
@@ -123,154 +106,16 @@
         "title": "Summarize a fundraiser ledger"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: swap without a temporary",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 1 · Exercise 6"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 1 · Exercise 7"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 1 · Exercise 8"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 1 · Exercise 9"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 1 · Exercise 10"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 1 · Exercise 11"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 1 · Exercise 12"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 1 · Exercise 13"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Level 2 · Exercise 3"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Level 2 · Exercise 4"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Level 2 · Exercise 5"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Level 2 · Exercise 6"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Level 2 · Exercise 7"
-      },
-      {
-        "id": "source-21",
-        "kind": "source",
-        "title": "Level 2 · Exercise 8"
-      },
-      {
-        "id": "source-22",
-        "kind": "source",
-        "title": "Level 2 · Exercise 9"
-      },
-      {
-        "id": "source-23",
-        "kind": "source",
-        "title": "Level 2 · Exercise 10"
-      },
-      {
-        "id": "source-24",
-        "kind": "source",
-        "title": "Level 2 · Exercise 11"
-      },
-      {
-        "id": "source-25",
-        "kind": "source",
-        "title": "Level 2 · Exercise 12"
-      },
-      {
-        "id": "source-26",
-        "kind": "source",
-        "title": "Level 2 · Exercise 12.1"
-      },
-      {
-        "id": "source-27",
-        "kind": "source",
-        "title": "Level 2 · Exercise 12.2"
-      },
-      {
-        "id": "source-28",
-        "kind": "source",
-        "title": "Level 2 · Exercise 12.3"
-      },
-      {
-        "id": "source-29",
-        "kind": "source",
-        "title": "Level 2 · Exercise 13"
-      },
-      {
-        "id": "source-30",
-        "kind": "source",
-        "title": "Level 2 · Exercise 14"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: convert a duration",
+        "optional": true
       }
     ]
   },
@@ -288,6 +133,9 @@
         "Use in to check membership and parentheses to make operation order clear."
       ]
     },
+    "level": "Beginner",
+    "minutes": 95,
+    "challenges": 2,
     "topicTitles": [
       "Booleans and assignment operators",
       "Arithmetic and order of operations",
@@ -318,119 +166,16 @@
         "title": "Check a crate loading plan"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: leap-year rule",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 4"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 5"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Exercise 6"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Exercise 7"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Exercise 8"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Exercise 9"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Exercise 10"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Exercise 11"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Exercise 12"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Exercise 13"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Exercise 14"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Exercise 15"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Exercise 16"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Exercise 17"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Exercise 18"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Exercise 19"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Exercise 20"
-      },
-      {
-        "id": "source-21",
-        "kind": "source",
-        "title": "Exercise 21"
-      },
-      {
-        "id": "source-22",
-        "kind": "source",
-        "title": "Exercise 22"
-      },
-      {
-        "id": "source-23",
-        "kind": "source",
-        "title": "Exercise 23"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: operator precedence detective",
+        "optional": true
       }
     ]
   },
@@ -448,6 +193,9 @@
         "split() makes a list, join() assembles text, and f-strings insert values into text."
       ]
     },
+    "level": "Beginner",
+    "minutes": 100,
+    "challenges": 2,
     "topicTitles": [
       "Creating, combining, and measuring strings",
       "Text formatting",
@@ -479,184 +227,16 @@
         "title": "Format a pop-up shop price card"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: title-case initials",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 4"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 5"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Exercise 6"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Exercise 7"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Exercise 8"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Exercise 9"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Exercise 10"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Exercise 11"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Exercise 12"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Exercise 13"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Exercise 14"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Exercise 15"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Exercise 16"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Exercise 17"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Exercise 18"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Exercise 19"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Exercise 20"
-      },
-      {
-        "id": "source-21",
-        "kind": "source",
-        "title": "Exercise 21"
-      },
-      {
-        "id": "source-22",
-        "kind": "source",
-        "title": "Exercise 22"
-      },
-      {
-        "id": "source-23",
-        "kind": "source",
-        "title": "Exercise 23"
-      },
-      {
-        "id": "source-24",
-        "kind": "source",
-        "title": "Exercise 24"
-      },
-      {
-        "id": "source-25",
-        "kind": "source",
-        "title": "Exercise 25"
-      },
-      {
-        "id": "source-26",
-        "kind": "source",
-        "title": "Exercise 26"
-      },
-      {
-        "id": "source-27",
-        "kind": "source",
-        "title": "Exercise 27"
-      },
-      {
-        "id": "source-28",
-        "kind": "source",
-        "title": "Exercise 28"
-      },
-      {
-        "id": "source-29",
-        "kind": "source",
-        "title": "Exercise 29"
-      },
-      {
-        "id": "source-30",
-        "kind": "source",
-        "title": "Exercise 30"
-      },
-      {
-        "id": "source-31",
-        "kind": "source",
-        "title": "Exercise 31"
-      },
-      {
-        "id": "source-32",
-        "kind": "source",
-        "title": "Exercise 32"
-      },
-      {
-        "id": "source-33",
-        "kind": "source",
-        "title": "Exercise 33"
-      },
-      {
-        "id": "source-34",
-        "kind": "source",
-        "title": "Exercise 34"
-      },
-      {
-        "id": "source-35",
-        "kind": "source",
-        "title": "Exercise 35"
-      },
-      {
-        "id": "source-36",
-        "kind": "source",
-        "title": "Exercise 36"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: palindrome checker",
+        "optional": true
       }
     ]
   },
@@ -674,6 +254,9 @@
         "sort() changes the list in place. sorted() builds a new list."
       ]
     },
+    "level": "Beginner",
+    "minutes": 100,
+    "challenges": 2,
     "topicTitles": [
       "Creating lists and checking membership",
       "Indexing, unpacking, slicing, and editing",
@@ -705,159 +288,16 @@
         "title": "Prepare a shipment pick list"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: rotate a playlist",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 1 · Exercise 6"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 1 · Exercise 7"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 1 · Exercise 8"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 1 · Exercise 9"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 1 · Exercise 10"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 1 · Exercise 11"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 1 · Exercise 12"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 1 · Exercise 13"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 1 · Exercise 14"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 1 · Exercise 15"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Level 1 · Exercise 16"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Level 1 · Exercise 17"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Level 1 · Exercise 18"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Level 1 · Exercise 19"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Level 1 · Exercise 20"
-      },
-      {
-        "id": "source-21",
-        "kind": "source",
-        "title": "Level 1 · Exercise 21"
-      },
-      {
-        "id": "source-22",
-        "kind": "source",
-        "title": "Level 1 · Exercise 22"
-      },
-      {
-        "id": "source-23",
-        "kind": "source",
-        "title": "Level 1 · Exercise 23"
-      },
-      {
-        "id": "source-24",
-        "kind": "source",
-        "title": "Level 1 · Exercise 24"
-      },
-      {
-        "id": "source-25",
-        "kind": "source",
-        "title": "Level 1 · Exercise 25"
-      },
-      {
-        "id": "source-26",
-        "kind": "source",
-        "title": "Level 1 · Exercise 26"
-      },
-      {
-        "id": "source-27",
-        "kind": "source",
-        "title": "Level 1 · Exercise 27"
-      },
-      {
-        "id": "source-28",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-29",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-30",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-31",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: merge two sorted lists",
+        "optional": true
       }
     ]
   },
@@ -875,6 +315,9 @@
         "Unpacking assigns items to names. A starred target collects any extra items."
       ]
     },
+    "level": "Beginner",
+    "minutes": 80,
+    "challenges": 2,
     "topicTitles": [
       "Building tuples and recognizing a one-item tuple",
       "Indexing, slicing, and checking membership",
@@ -903,64 +346,16 @@
         "title": "Revise a transit handout"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: unpack a record with a star",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: sort by several fields",
+        "optional": true
       }
     ]
   },
@@ -978,6 +373,9 @@
         "remove() raises an error for a missing item. discard() leaves the set as it is."
       ]
     },
+    "level": "Beginner",
+    "minutes": 85,
+    "challenges": 2,
     "topicTitles": [
       "Representing unique values",
       "Adding, removing, and clearing members",
@@ -1007,79 +405,16 @@
         "title": "Compare two makerspace sessions"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: shared and unique skills",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 2 · Exercise 3"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 2 · Exercise 4"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 2 · Exercise 5"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 2 · Exercise 6"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 2 · Exercise 7"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 3 · Exercise 2"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 3 · Exercise 3"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: first repeated item",
+        "optional": true
       }
     ]
   },
@@ -1097,6 +432,9 @@
         "Lists and other dictionaries can be nested inside a record."
       ]
     },
+    "level": "Beginner",
+    "minutes": 85,
+    "challenges": 2,
     "topicTitles": [
       "Matching keys to values",
       "Reading, adding, and changing values",
@@ -1126,64 +464,15 @@
         "title": "Combine a museum shop tally"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: invert a dictionary",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 4"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 5"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Exercise 6"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Exercise 7"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Exercise 8"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Exercise 9"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Exercise 10"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Exercise 11"
-      },
-      {
-        "id": "bonus",
-        "kind": "source",
-        "title": "Sensor histogram",
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: read a nested record safely",
         "optional": true
       }
     ]
@@ -1202,6 +491,9 @@
         "Use membership and compound conditions when a decision depends on several values."
       ]
     },
+    "level": "Beginner",
+    "minutes": 85,
+    "challenges": 2,
     "topicTitles": [
       "Running code only when a condition holds",
       "Choosing between branches",
@@ -1231,39 +523,16 @@
         "title": "Quote a courier delivery"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: FizzBuzz with a twist",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 2 · Exercise 3"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: income tax brackets",
+        "optional": true
       }
     ]
   },
@@ -1273,7 +542,7 @@
     "summary": "A for loop visits each item. An accumulator keeps a running value across iterations.",
     "guide": {
       "concept": "A loop repeats a block. A running total or count lets the work from one iteration carry into the next.",
-      "build": "Number patterns, running totals, and summaries of the country dataset.",
+      "build": "Number patterns, running totals, and batch summaries that stop or skip on special values.",
       "check": "Follow one loop by hand for a very short list before checking a larger one.",
       "ideas": [
         "Use for to visit items and while to repeat while a condition holds.",
@@ -1281,6 +550,9 @@
         "break exits a loop and continue skips an iteration. Update a while-loop condition so it can finish."
       ]
     },
+    "level": "Beginner",
+    "minutes": 95,
+    "challenges": 2,
     "topicTitles": [
       "Repeating while a condition remains true",
       "Using for with common collections",
@@ -1311,84 +583,16 @@
         "title": "Read a greenhouse sensor batch"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: multiplication table",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 1 · Exercise 6"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 1 · Exercise 7"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 1 · Exercise 8"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 3 · Exercise 2"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Level 3 · Exercise 3"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: Collatz sequence",
+        "optional": true
       }
     ]
   },
@@ -1406,6 +610,9 @@
         "Test a function with multiple inputs before using it in a larger program."
       ]
     },
+    "level": "Beginner",
+    "minutes": 100,
+    "challenges": 2,
     "topicTitles": [
       "Defining and calling a function",
       "Arguments, return values, and early exits",
@@ -1437,139 +644,15 @@
         "title": "Calculate two print-shop invoices"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: flexible average",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 1 · Exercise 6"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 1 · Exercise 7"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 1 · Exercise 8"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 1 · Exercise 9"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 1 · Exercise 10"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 1 · Exercise 11"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 1 · Exercise 12"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 1 · Exercise 13"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 1 · Exercise 14"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 1 · Exercise 15"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-21",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-22",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
-      },
-      {
-        "id": "source-23",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
-      },
-      {
-        "id": "source-24",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
-      },
-      {
-        "id": "source-25",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
-      },
-      {
-        "id": "source-26",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
-      },
-      {
-        "id": "bonus",
-        "kind": "source",
-        "title": "Normalize telemetry",
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: recursive sum of nested lists",
         "optional": true
       }
     ]
@@ -1588,6 +671,9 @@
         "Choosing, sampling without replacement, and shuffling give different guarantees."
       ]
     },
+    "level": "Beginner",
+    "minutes": 95,
+    "challenges": 2,
     "topicTitles": [
       "Creating and importing your own modules",
       "Operating system access and interpreter information",
@@ -1618,44 +704,16 @@
         "title": "Sample exhibit labels for quality checks"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: reproducible randomness",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: geometry with math",
+        "optional": true
       }
     ]
   },
@@ -1673,6 +731,9 @@
         "Use an ordinary loop when a transformation becomes difficult to read."
       ]
     },
+    "level": "Intermediate",
+    "minutes": 85,
+    "challenges": 2,
     "topicTitles": [
       "Building lists from an iterable",
       "Filtering values and flattening nested lists",
@@ -1702,39 +763,16 @@
         "title": "Build a tea-stand promotion menu"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: dictionary and set comprehensions",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 4"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 5"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Exercise 6"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Exercise 7"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: transpose a matrix",
+        "optional": true
       }
     ]
   },
@@ -1744,7 +782,7 @@
     "summary": "Functions can be passed to other functions. A key function tells sorted() what to compare.",
     "guide": {
       "concept": "In Python, functions can be passed around as values. A higher-order function uses another function to decide what to transform, keep, or combine.",
-      "build": "A country-data pipeline using map(), filter(), and reduce(), plus comparisons to ordinary loops.",
+      "build": "A data pipeline that transforms, keeps, and combines records with map(), filter(), and reduce().",
       "check": "Try three small entries and inspect the result after each stage.",
       "ideas": [
         "map() transforms items, filter() selects items, and reduce() combines them into one result.",
@@ -1752,6 +790,9 @@
         "A closure keeps access to values from its enclosing scope. A decorator wraps a callable to add behavior."
       ]
     },
+    "level": "Intermediate",
+    "minutes": 100,
+    "challenges": 2,
     "topicTitles": [
       "Functions that receive or return functions",
       "Closures and captured variables",
@@ -1783,114 +824,16 @@
         "title": "Audit accepted produce weights"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: a small data pipeline",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 1 · Exercise 6"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2"
-      },
-      {
-        "id": "source-21",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-22",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: compose functions",
+        "optional": true
       }
     ]
   },
@@ -1908,6 +851,9 @@
         "Read the traceback’s last line, find the relevant statement, and test a small fix."
       ]
     },
+    "level": "Intermediate",
+    "minutes": 85,
+    "challenges": 2,
     "topicTitles": [
       "Reading a traceback and fixing syntax errors",
       "Names, positions, keys, and attributes",
@@ -1937,9 +883,16 @@
         "title": "Review damaged meter readings"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: name the error",
+        "optional": true
+      },
+      {
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: fix three hidden bugs",
+        "optional": true
       }
     ]
   },
@@ -1957,6 +910,9 @@
         "Subtract comparable dates to get a duration. Handle time zones explicitly for real timestamps."
       ]
     },
+    "level": "Intermediate",
+    "minutes": 85,
+    "challenges": 2,
     "topicTitles": [
       "Read a date and time",
       "Format and parse dates",
@@ -1986,34 +942,16 @@
         "title": "Print a studio closing report"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: age in days",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 3"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 4"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 5"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Exercise 6"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: schedule recurring meetings",
+        "optional": true
       }
     ]
   },
@@ -2031,6 +969,9 @@
         "A starred assignment can collect a flexible number of values while naming fixed positions."
       ]
     },
+    "level": "Intermediate",
+    "minutes": 85,
+    "challenges": 2,
     "topicTitles": [
       "Handle exceptions at the operation that can fail",
       "Unpack lists, tuples, and dictionaries",
@@ -2060,9 +1001,16 @@
         "title": "Pair shifts and flag missing counts"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: safe division table",
+        "optional": true
+      },
+      {
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: retry with a limit",
+        "optional": true
       }
     ]
   },
@@ -2080,6 +1028,9 @@
         "Use raw strings for patterns with backslashes and test boundaries such as minus signs and punctuation."
       ]
     },
+    "level": "Intermediate",
+    "minutes": 95,
+    "challenges": 2,
     "topicTitles": [
       "Choose the right search in re",
       "Find every match, substitute text, and split text",
@@ -2110,24 +1061,16 @@
         "title": "Tally tags in a field notebook"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: validate product codes",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: parse a log with named groups",
+        "optional": true
       }
     ]
   },
@@ -2138,13 +1081,16 @@
     "guide": {
       "concept": "Files retain data after a program exits. Reading plain text, JSON, and CSV gives your code three different shapes of input.",
       "build": "Programs that read saved data and report counts, frequent words, or filtered rows.",
-      "check": "Start with a tiny file whose answers you can count by hand, then try the original dataset.",
+      "check": "Start with a tiny file whose answers you can count by hand, then scale up to a larger file.",
       "ideas": [
         "Use with open(...) to close a file automatically. Choose read, write, or append mode.",
         "json.load() parses JSON, while csv.reader() and csv.DictReader() read rows from CSV.",
         "Test on a small file before processing the full dataset. Use an explicit text encoding."
       ]
     },
+    "level": "Intermediate",
+    "minutes": 110,
+    "challenges": 2,
     "topicTitles": [
       "Open and read text files",
       "Write, append, and remove deliberately",
@@ -2177,104 +1123,16 @@
         "title": "Export a supply inventory as JSON"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: write and read CSV",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 2 · Exercise 3"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 2 · Exercise 3"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 2 · Exercise 4"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 2 · Exercise 4"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Level 2 · Exercise 5"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Level 2 · Exercise 6"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Level 2 · Exercise 3"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: append-only journal",
+        "optional": true
       }
     ]
   },
@@ -2292,6 +1150,9 @@
         "When using requests, set a timeout, check the response status, and then parse the body."
       ]
     },
+    "level": "Intermediate",
+    "minutes": 90,
+    "challenges": 2,
     "topicTitles": [
       "Install packages for the intended interpreter",
       "Inspect, record, and remove packages",
@@ -2328,54 +1189,16 @@
         "title": "Install and list a dependency"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: parse a requirements file",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 2"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 1"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 2"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 3"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Exercise 3"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Exercise 1"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Exercise 2"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Exercise 3"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Exercise 4"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: compare version numbers",
+        "optional": true
       }
     ]
   },
@@ -2393,6 +1216,9 @@
         "Methods read or update state, and subclasses can reuse or extend parent behavior."
       ]
     },
+    "level": "Intermediate",
+    "minutes": 95,
+    "challenges": 2,
     "topicTitles": [
       "Define a class and create objects",
       "Use methods to read and change state",
@@ -2423,14 +1249,16 @@
         "title": "Track available seats for two workshops"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: a bank account class",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: a shapes hierarchy",
+        "optional": true
       }
     ]
   },
@@ -2448,6 +1276,9 @@
         "Test with a saved HTML fixture and use json.dump() for structured output."
       ]
     },
+    "level": "Intermediate",
+    "minutes": 80,
+    "challenges": 2,
     "topicTitles": [
       "Turn a web page into records",
       "Parse tags, attributes, and text with Beautiful Soup",
@@ -2481,19 +1312,16 @@
         "title": "Extract page data"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: collect every link",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 1"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 2"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: scrape a table into records",
+        "optional": true
       }
     ]
   },
@@ -2511,6 +1339,9 @@
         "Share the source and requirements file. Recreate the environment on each machine."
       ]
     },
+    "level": "Intermediate",
+    "minutes": 50,
+    "challenges": 2,
     "topicTitles": [
       "Isolate a project’s installed packages",
       "Activate or call the environment interpreter directly",
@@ -2544,9 +1375,16 @@
         "title": "Check interpreter isolation"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: inspect the interpreter",
+        "optional": true
+      },
+      {
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: find unpinned dependencies",
+        "optional": true
       }
     ]
   },
@@ -2564,6 +1402,9 @@
         "Check the number of inputs and whether outliers change the result before picking a statistic."
       ]
     },
+    "level": "Intermediate",
+    "minutes": 110,
+    "challenges": 2,
     "topicTitles": [
       "Summarize data with statistics",
       "Build NumPy arrays and inspect their structure",
@@ -2596,9 +1437,16 @@
         "title": "Summarize readings from two rain gauges"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: spot the outlier",
+        "optional": true
+      },
+      {
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: correlation by hand",
+        "optional": true
       }
     ]
   },
@@ -2616,6 +1464,9 @@
         "A Boolean condition on one column produces a mask for selecting rows."
       ]
     },
+    "level": "Applied",
+    "minutes": 110,
+    "challenges": 2,
     "topicTitles": [
       "Build a Series with labels",
       "Build a DataFrame from rows or columns",
@@ -2653,29 +1504,16 @@
         "title": "Analyze a CSV with pandas"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: group and rank with pandas",
+        "optional": true
       },
       {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 1"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 1"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 1"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: clean messy data",
+        "optional": true
       }
     ]
   },
@@ -2693,6 +1531,9 @@
         "Separate templates, route logic, and configuration as the app grows."
       ]
     },
+    "level": "Applied",
+    "minutes": 100,
+    "challenges": 2,
     "topicTitles": [
       "Set up a Flask project",
       "Connect routes to functions",
@@ -2730,9 +1571,16 @@
         "title": "Run a Flask site"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: route matching by hand",
+        "optional": true
+      },
+      {
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: render a safe HTML template",
+        "optional": true
       }
     ]
   },
@@ -2750,6 +1598,9 @@
         "Keep the connection string in configuration and use test documents for practice."
       ]
     },
+    "level": "Applied",
+    "minutes": 100,
+    "challenges": 2,
     "topicTitles": [
       "Understand MongoDB documents and collections",
       "Connect PyMongo to an application",
@@ -2784,6 +1635,18 @@
         "id": "lab",
         "kind": "local",
         "title": "Query documents with PyMongo"
+      },
+      {
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: query documents with filters",
+        "optional": true
+      },
+      {
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: support query operators",
+        "optional": true
       }
     ]
   },
@@ -2801,6 +1664,9 @@
         "Plan what to do when the server sends missing or unexpected data."
       ]
     },
+    "level": "Applied",
+    "minutes": 85,
+    "challenges": 2,
     "topicTitles": [
       "Describe the API contract",
       "Read HTTP request and response lines",
@@ -2835,9 +1701,16 @@
         "title": "Read a JSON API"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: build a query string",
+        "optional": true
+      },
+      {
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: follow pagination",
+        "optional": true
       }
     ]
   },
@@ -2855,6 +1728,9 @@
         "Check both the response and the effect on stored data when testing a route."
       ]
     },
+    "level": "Applied",
+    "minutes": 85,
+    "challenges": 2,
     "topicTitles": [
       "Start a FastAPI app and open its interactive docs",
       "Retrieve a collection or a record with GET",
@@ -2890,14 +1766,15 @@
         "title": "Build a FastAPI telemetry API"
       },
       {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1"
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: validate a request body",
+        "optional": true
       },
       {
-        "id": "bonus",
-        "kind": "source",
-        "title": "Validate robot readings",
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: an in-memory REST resource",
         "optional": true
       }
     ]
@@ -2916,6 +1793,9 @@
         "Explain the result aloud and choose one small follow-up improvement."
       ]
     },
+    "level": "Applied",
+    "minutes": 80,
+    "challenges": 2,
     "topicTitles": [
       "Review what you can build now",
       "Test a capstone calculation with a small fixture",
@@ -2942,6 +1822,18 @@
         "id": "project",
         "kind": "python",
         "title": "Build and explain a volunteer planner"
+      },
+      {
+        "id": "challenge-1",
+        "kind": "python",
+        "title": "Challenge · Stretch: word frequency report",
+        "optional": true
+      },
+      {
+        "id": "challenge-2",
+        "kind": "python",
+        "title": "Challenge · Expert: a budget tracker",
+        "optional": true
       }
     ]
   },
@@ -2959,6 +1851,9 @@
         "Vectorized feature transformations"
       ]
     },
+    "level": "Applied",
+    "minutes": 70,
+    "challenges": 0,
     "topicTitles": [
       "Read shape, rows, columns, and data type",
       "Select columns and filter rows with a mask",
@@ -2997,6 +1892,9 @@
         "Prediction-time inputs"
       ]
     },
+    "level": "Applied",
+    "minutes": 70,
+    "challenges": 0,
     "topicTitles": [
       "Check that a record matches its schema",
       "Use event IDs to detect repeated records",
@@ -3035,6 +1933,9 @@
         "Distributions and clear labels"
       ]
     },
+    "level": "Applied",
+    "minutes": 70,
+    "challenges": 0,
     "topicTitles": [
       "Make a figure and label a trend",
       "Compare categories with bars",
@@ -3073,6 +1974,9 @@
         "Prediction errors and baselines"
       ]
     },
+    "level": "Applied",
+    "minutes": 70,
+    "challenges": 0,
     "topicTitles": [
       "Compare center and variation",
       "Measure a linear relationship",
@@ -3111,6 +2015,9 @@
         "Model pipelines and baselines"
       ]
     },
+    "level": "Applied",
+    "minutes": 70,
+    "challenges": 0,
     "topicTitles": [
       "Separate features from the target",
       "Hold out data before learning from it",
@@ -3149,6 +2056,9 @@
         "Report performance and limitations"
       ]
     },
+    "level": "Applied",
+    "minutes": 70,
+    "challenges": 0,
     "topicTitles": [
       "Define the prediction before reading the table",
       "Divide the data the same way each time",
@@ -3170,6 +2080,570 @@
         "id": "project",
         "kind": "python",
         "title": "Ship a checked wait-time prediction report"
+      }
+    ]
+  },
+  {
+    "day": 37,
+    "title": "Iterators and generators",
+    "summary": "Produce values one at a time with yield and build lazy pipelines that never hold a whole dataset in memory.",
+    "guide": {
+      "concept": "An iterator hands out values one at a time and remembers where it stopped. A generator function is the simplest way to write one.",
+      "build": "Lazy pipelines that batch, filter, and summarize streams of data without building large lists.",
+      "check": "Ask whether an iterator is used twice. A generator is exhausted after one full pass.",
+      "ideas": [
+        "iter() and next() drive every for loop.",
+        "yield pauses a function and resumes it on the next request.",
+        "Generator expressions and yield from build memory-friendly pipelines."
+      ]
+    },
+    "level": "Advanced",
+    "minutes": 70,
+    "challenges": 1,
+    "topicTitles": [
+      "The iterator protocol",
+      "Generator functions with yield",
+      "Lazy pipelines with generator expressions",
+      "Iterable classes and yield from"
+    ],
+    "tasks": [
+      {
+        "id": "exercise-1",
+        "kind": "python",
+        "title": "Batch a stream of records"
+      },
+      {
+        "id": "exercise-2",
+        "kind": "python",
+        "title": "Stream a running average"
+      },
+      {
+        "id": "project",
+        "kind": "python",
+        "title": "Build a log-processing pipeline"
+      },
+      {
+        "id": "challenge",
+        "kind": "python",
+        "title": "Challenge · An endless ID generator",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "day": 38,
+    "title": "Closures and decorators",
+    "summary": "Treat functions as values, capture state in closures, and wrap behaviour around any function with decorators.",
+    "guide": {
+      "concept": "Functions are objects. An inner function can remember variables from the function that created it, and a decorator uses that to wrap extra behaviour around another function.",
+      "build": "Counters, caches, retry logic, and audit logs that attach to functions without changing their code.",
+      "check": "Confirm the decorated function still returns the same value and keeps its __name__.",
+      "ideas": [
+        "Closures remember the variables they were created with.",
+        "nonlocal lets an inner function update captured state.",
+        "Decorators wrap functions; functools.wraps keeps their identity."
+      ]
+    },
+    "level": "Advanced",
+    "minutes": 70,
+    "challenges": 1,
+    "topicTitles": [
+      "Functions that build functions",
+      "Keeping state with nonlocal",
+      "Writing a decorator",
+      "Decorators that take arguments"
+    ],
+    "tasks": [
+      {
+        "id": "exercise-1",
+        "kind": "python",
+        "title": "Count calls with a decorator"
+      },
+      {
+        "id": "exercise-2",
+        "kind": "python",
+        "title": "Memoize an expensive function"
+      },
+      {
+        "id": "project",
+        "kind": "python",
+        "title": "Add an audit log to a bank account"
+      },
+      {
+        "id": "challenge",
+        "kind": "python",
+        "title": "Challenge · Enforce type hints at runtime",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "day": 39,
+    "title": "Context managers",
+    "summary": "Guarantee cleanup with with-statements and write your own context managers for files, settings, and transactions.",
+    "guide": {
+      "concept": "A context manager sets something up when a with-block starts and always cleans it up when the block ends, even if an exception is raised.",
+      "build": "Safe file writers, temporary settings, transactions that commit or roll back, and nested resources.",
+      "check": "Raise an exception inside the with-block and confirm the cleanup still runs.",
+      "ideas": [
+        "__enter__ and __exit__ define the setup and cleanup.",
+        "@contextmanager turns a generator into a context manager.",
+        "suppress and ExitStack handle common patterns for you."
+      ]
+    },
+    "level": "Advanced",
+    "minutes": 70,
+    "challenges": 1,
+    "topicTitles": [
+      "Why with matters",
+      "Writing __enter__ and __exit__",
+      "Context managers from generators",
+      "suppress and ExitStack"
+    ],
+    "tasks": [
+      {
+        "id": "exercise-1",
+        "kind": "python",
+        "title": "Commit or roll back a transaction"
+      },
+      {
+        "id": "exercise-2",
+        "kind": "python",
+        "title": "Capture printed output"
+      },
+      {
+        "id": "project",
+        "kind": "python",
+        "title": "Write files atomically"
+      },
+      {
+        "id": "challenge",
+        "kind": "python",
+        "title": "Challenge · An indenting context manager",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "day": 40,
+    "title": "Object-oriented design in depth",
+    "summary": "Use inheritance, special methods, and properties to build classes that feel like built-in Python types.",
+    "guide": {
+      "concept": "Special methods such as __repr__, __add__, and __len__ let your objects work with print(), +, len(), sorting, and for loops. Inheritance shares behaviour; properties protect state.",
+      "build": "Money, vectors, accounts, and an inventory that behave like native Python objects.",
+      "check": "Print repr() of every object you create. A good repr shows how to rebuild it.",
+      "ideas": [
+        "super() extends a parent method instead of copying it.",
+        "Special methods connect your class to operators and built-ins.",
+        "Properties validate data while keeping attribute syntax."
+      ]
+    },
+    "level": "Advanced",
+    "minutes": 70,
+    "challenges": 1,
+    "topicTitles": [
+      "Inheritance and super()",
+      "Special methods for operators and printing",
+      "Properties that protect state",
+      "Container protocols and alternative constructors"
+    ],
+    "tasks": [
+      {
+        "id": "exercise-1",
+        "kind": "python",
+        "title": "Run a polymorphic payroll"
+      },
+      {
+        "id": "exercise-2",
+        "kind": "python",
+        "title": "Build an exact fraction type"
+      },
+      {
+        "id": "project",
+        "kind": "python",
+        "title": "Model an inventory"
+      },
+      {
+        "id": "challenge",
+        "kind": "python",
+        "title": "Challenge · Hashable, ordered points",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "day": 41,
+    "title": "Dataclasses, enums, and type hints",
+    "summary": "Describe data precisely with type hints, remove boilerplate with dataclasses, and replace magic strings with enums.",
+    "guide": {
+      "concept": "Type hints document what a function expects. Dataclasses generate __init__, __repr__, and __eq__ from annotated fields, and enums give a fixed set of named values.",
+      "build": "Typed records for orders, versions, and a task board with statuses that cannot be misspelled.",
+      "check": "Print each dataclass. The generated repr shows every field, which makes mistakes easy to spot.",
+      "ideas": [
+        "Type hints describe intent; tools check them, Python does not.",
+        "@dataclass writes the boring methods for you.",
+        "Enums replace fragile strings with named constants."
+      ]
+    },
+    "level": "Advanced",
+    "minutes": 70,
+    "challenges": 1,
+    "topicTitles": [
+      "Type hints",
+      "Dataclasses",
+      "Frozen, ordered, and validated dataclasses",
+      "Enums"
+    ],
+    "tasks": [
+      {
+        "id": "exercise-1",
+        "kind": "python",
+        "title": "Total an order of line items"
+      },
+      {
+        "id": "exercise-2",
+        "kind": "python",
+        "title": "Sort tasks by an enum priority"
+      },
+      {
+        "id": "project",
+        "kind": "python",
+        "title": "Build a typed task board"
+      },
+      {
+        "id": "challenge",
+        "kind": "python",
+        "title": "Challenge · Round-trip dataclasses through JSON",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "day": 42,
+    "title": "The standard library toolbox",
+    "summary": "Solve everyday problems in a few lines with collections, itertools, and functools instead of writing loops from scratch.",
+    "guide": {
+      "concept": "Python's standard library already contains fast, tested building blocks for counting, grouping, windowing, and caching. Knowing them is a large part of writing professional Python.",
+      "build": "Word counters, sliding windows, grouped reports, an LRU cache, and a sales analytics summary.",
+      "check": "Compare the toolbox version with a hand-written loop on a tiny input to confirm they agree.",
+      "ideas": [
+        "Counter, defaultdict, namedtuple, and deque cover common data shapes.",
+        "itertools combines, slices, and groups iterables lazily.",
+        "functools caches, pre-fills, and folds functions."
+      ]
+    },
+    "level": "Advanced",
+    "minutes": 70,
+    "challenges": 1,
+    "topicTitles": [
+      "Counter and defaultdict",
+      "namedtuple and deque",
+      "itertools",
+      "functools"
+    ],
+    "tasks": [
+      {
+        "id": "exercise-1",
+        "kind": "python",
+        "title": "Find the top words"
+      },
+      {
+        "id": "exercise-2",
+        "kind": "python",
+        "title": "Total transactions per day"
+      },
+      {
+        "id": "project",
+        "kind": "python",
+        "title": "Analyze sales with the standard library"
+      },
+      {
+        "id": "challenge",
+        "kind": "python",
+        "title": "Challenge · Build an LRU cache",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "day": 43,
+    "title": "Testing your code",
+    "summary": "Prove your code works with assertions, unittest test cases, edge-case tests, and doctests.",
+    "guide": {
+      "concept": "A test runs your code with known inputs and checks the result automatically. Good tests catch bugs the moment they appear and let you change code without fear.",
+      "build": "Test suites for prices, averages, passwords, and a reminder service, written before and after the code.",
+      "check": "Break the code on purpose and confirm at least one test fails. A test that never fails proves nothing.",
+      "ideas": [
+        "Arrange, act, assert: set up, run, then check.",
+        "Test normal cases, edge cases, and error cases.",
+        "Fakes replace slow or external parts so tests stay fast."
+      ]
+    },
+    "level": "Advanced",
+    "minutes": 70,
+    "challenges": 1,
+    "topicTitles": [
+      "Assertions as the smallest test",
+      "unittest test cases",
+      "Edge cases and subTest",
+      "Doctests: examples that check themselves"
+    ],
+    "tasks": [
+      {
+        "id": "exercise-1",
+        "kind": "python",
+        "title": "Test a price parser"
+      },
+      {
+        "id": "exercise-2",
+        "kind": "python",
+        "title": "Let the tests find the bug"
+      },
+      {
+        "id": "project",
+        "kind": "python",
+        "title": "Test-drive a password checker"
+      },
+      {
+        "id": "challenge",
+        "kind": "python",
+        "title": "Challenge · Test with a fake",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "day": 44,
+    "title": "Errors, logging, and debugging",
+    "summary": "Design clear exception hierarchies, chain errors with context, and log what your program does instead of guessing.",
+    "guide": {
+      "concept": "Professional code fails loudly and helpfully. Custom exceptions name what went wrong, chaining keeps the original cause, and logging leaves a trail you can read later.",
+      "build": "A validated user loader, a config reader that explains failures, and an importer that logs bad rows.",
+      "check": "Trigger every error path on purpose and read the message as if you were a stranger to the code.",
+      "ideas": [
+        "Custom exception classes make errors specific and catchable.",
+        "raise ... from ... keeps the original cause attached.",
+        "Logging levels separate routine events from real problems."
+      ]
+    },
+    "level": "Advanced",
+    "minutes": 70,
+    "challenges": 1,
+    "topicTitles": [
+      "Exception hierarchies",
+      "Chaining errors with raise from",
+      "Logging instead of print",
+      "Debugging techniques"
+    ],
+    "tasks": [
+      {
+        "id": "exercise-1",
+        "kind": "python",
+        "title": "Report every invalid field"
+      },
+      {
+        "id": "exercise-2",
+        "kind": "python",
+        "title": "Explain a failed lookup"
+      },
+      {
+        "id": "project",
+        "kind": "python",
+        "title": "Build a resilient importer"
+      },
+      {
+        "id": "challenge",
+        "kind": "python",
+        "title": "Challenge · Handle many errors at once",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "day": 45,
+    "title": "Asynchronous Python",
+    "summary": "Run many waiting tasks at the same time with async, await, and asyncio, the model behind modern web servers and API clients.",
+    "guide": {
+      "concept": "While one task waits for a network or a timer, asyncio runs other tasks. Code marked async can pause at each await and let the event loop do something useful.",
+      "build": "Concurrent API calls, timeouts with fallbacks, a rate-limited crawler, and a producer–consumer queue.",
+      "check": "Change the delays and confirm the order of completion follows them while gather's results keep their original order.",
+      "ideas": [
+        "async def creates coroutines; await pauses until a result is ready.",
+        "gather runs coroutines concurrently and keeps result order.",
+        "Timeouts, semaphores, and queues keep concurrency under control."
+      ]
+    },
+    "level": "Advanced",
+    "minutes": 70,
+    "challenges": 1,
+    "topicTitles": [
+      "Coroutines and await",
+      "Running coroutines concurrently with gather",
+      "Tasks and timeouts",
+      "Limiting concurrency and async iteration"
+    ],
+    "tasks": [
+      {
+        "id": "exercise-1",
+        "kind": "python",
+        "title": "Call three services at once"
+      },
+      {
+        "id": "exercise-2",
+        "kind": "python",
+        "title": "Fall back on slow responses"
+      },
+      {
+        "id": "project",
+        "kind": "python",
+        "title": "Crawl a site politely"
+      },
+      {
+        "id": "challenge",
+        "kind": "python",
+        "title": "Challenge · Producer and consumers with a queue",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "day": 46,
+    "title": "Performance and algorithms",
+    "summary": "Reason about how code scales with Big-O, pick the right data structure, and make slow code fast without guessing.",
+    "guide": {
+      "concept": "How long code takes depends mostly on how the work grows with the input. Choosing a set instead of a list, or caching repeated work, can turn hours into milliseconds.",
+      "build": "Search comparisons, de-duplication, top-k selection, a two-sum solver, and an optimized report.",
+      "check": "Count operations on a small input and a larger one. If doubling the input quadruples the count, the algorithm is quadratic.",
+      "ideas": [
+        "Big-O describes growth: O(1), O(log n), O(n), O(n²).",
+        "Sets and dicts make membership checks constant time.",
+        "Measure first, then optimize the slowest part."
+      ]
+    },
+    "level": "Advanced",
+    "minutes": 70,
+    "challenges": 1,
+    "topicTitles": [
+      "Big-O by counting steps",
+      "Choose the right data structure",
+      "Stop repeating work",
+      "Heaps and sorting for top-k"
+    ],
+    "tasks": [
+      {
+        "id": "exercise-1",
+        "kind": "python",
+        "title": "Solve two-sum in one pass"
+      },
+      {
+        "id": "exercise-2",
+        "kind": "python",
+        "title": "Find duplicates in linear time"
+      },
+      {
+        "id": "project",
+        "kind": "python",
+        "title": "Optimize a slow report"
+      },
+      {
+        "id": "challenge",
+        "kind": "python",
+        "title": "Challenge · Sliding-window maximum sum",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "day": 47,
+    "title": "Design patterns and clean architecture",
+    "summary": "Structure larger programs with composition, abstract interfaces, strategies, and events so they stay easy to change and test.",
+    "guide": {
+      "concept": "Well-designed code depends on small interfaces rather than concrete classes. Swapping an email sender, a pricing rule, or a storage backend should not require rewriting the code that uses it.",
+      "build": "A notifier with pluggable senders, a pricing strategy registry, an event bus, and a repository-backed service.",
+      "check": "Replace one dependency with a fake and confirm the rest of the code still runs unchanged.",
+      "ideas": [
+        "Composition and dependency injection beat deep inheritance.",
+        "ABCs and Protocols describe what an object must do.",
+        "Strategies, registries, and events keep features pluggable."
+      ]
+    },
+    "level": "Advanced",
+    "minutes": 70,
+    "challenges": 1,
+    "topicTitles": [
+      "Composition and dependency injection",
+      "Abstract base classes and protocols",
+      "Strategies and registries",
+      "Events and observers"
+    ],
+    "tasks": [
+      {
+        "id": "exercise-1",
+        "kind": "python",
+        "title": "Replace if/elif with strategies"
+      },
+      {
+        "id": "exercise-2",
+        "kind": "python",
+        "title": "Separate storage from business rules"
+      },
+      {
+        "id": "project",
+        "kind": "python",
+        "title": "Build a pluggable notification service"
+      },
+      {
+        "id": "challenge",
+        "kind": "python",
+        "title": "Challenge · Undo with the command pattern",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "day": 48,
+    "title": "Capstone: a tested event-ticketing engine",
+    "summary": "Bring the advanced course together in one realistic project: typed models, business rules, a service layer, events, and tests.",
+    "guide": {
+      "concept": "Real software combines many techniques. A clear domain model, explicit errors, a service that enforces the rules, and tests that prove them make code you can trust and extend.",
+      "build": "A ticketing engine that sells seats, enforces limits, keeps a waitlist, publishes events, and ships with tests.",
+      "check": "For every rule, write one test that passes and one input that should be rejected.",
+      "ideas": [
+        "Model the domain with dataclasses and enums.",
+        "Keep business rules in one service with specific exceptions.",
+        "Prove behaviour with tests before calling it done."
+      ]
+    },
+    "level": "Advanced",
+    "minutes": 70,
+    "challenges": 1,
+    "topicTitles": [
+      "Model the domain",
+      "Business rules and errors",
+      "A service layer with a waitlist and events",
+      "Prove it with tests"
+    ],
+    "tasks": [
+      {
+        "id": "exercise-1",
+        "kind": "python",
+        "title": "Model events and tickets"
+      },
+      {
+        "id": "exercise-2",
+        "kind": "python",
+        "title": "Enforce the booking rules"
+      },
+      {
+        "id": "project",
+        "kind": "python",
+        "title": "Ship the ticketing engine"
+      },
+      {
+        "id": "challenge",
+        "kind": "python",
+        "title": "Challenge · Export a sales report",
+        "optional": true
       }
     ]
   }

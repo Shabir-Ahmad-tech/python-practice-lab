@@ -4,8 +4,12 @@ const baseHeaders = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'no
 const runnerPolicy = "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob:; connect-src https://cdn.jsdelivr.net; base-uri 'none'";
 
 class RequestError extends Error {
-  constructor(status, message) { super(message); this.status = status; }
+  constructor(status, message, code) { super(message); this.status = status; this.code = code; }
 }
+
+const maxPassword = 128;
+const accountFailureLimit = 8;
+const signInRequired = () => new RequestError(401, 'Sign in first.', 'signin_required');
 
 const hex = value => Array.from(new Uint8Array(value), byte => byte.toString(16).padStart(2, '0')).join('');
 const token = size => hex(crypto.getRandomValues(new Uint8Array(size)));
@@ -36,17 +40,31 @@ function ownerEmail(value) {
   return value.toLowerCase();
 }
 
-function credentials(data, allowEmail = false) {
-  let { username, password } = data;
-  if (allowEmail && typeof username === 'string' && username.includes('@')) {
-    username = ownerEmail(username);
-  } else if (typeof username !== 'string' || !/^[a-zA-Z0-9_.-]{3,30}$/.test(username)) {
+function newPassword(password) {
+  if (typeof password !== 'string' || password.length < 10 || password.length > maxPassword) {
+    throw new RequestError(400, `Use a password with 10–${maxPassword} characters.`);
+  }
+  if (!password.trim()) throw new RequestError(400, 'Use a password that is not only spaces.');
+  return password;
+}
+
+// Validates a new account. Sign-in uses loginFields(), which never applies the sign-up policy.
+function credentials(data) {
+  const username = typeof data.username === 'string' ? data.username.trim() : data.username;
+  if (typeof username !== 'string' || !/^[a-zA-Z0-9_.-]{3,30}$/.test(username)) {
     throw new RequestError(400, 'Use 3–30 letters, numbers, dots, hyphens, or underscores for your username.');
   }
-  if (typeof data.password !== 'string' || data.password.length < 10 || data.password.length > 128) {
-    throw new RequestError(400, 'Use a password with 10–128 characters.');
+  return { username, password: newPassword(data.password) };
+}
+
+function loginFields(data) {
+  const { username, password } = data;
+  if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password || password.length > maxPassword) {
+    throw new RequestError(400, 'Enter your username and password.');
   }
-  return { username, password };
+  const name = username.trim();
+  if (name.length > 254) throw new RequestError(401, 'Sign-in details did not match.');
+  return { username: name.includes('@') ? name.toLowerCase() : name, password };
 }
 
 function avatarField(value) {
@@ -75,6 +93,23 @@ async function authBudget(db, request, addressHeader) {
   const result = await query(db, `INSERT INTO attempt_windows VALUES (?,?,1) ON CONFLICT(client) DO UPDATE SET
     attempts = CASE WHEN period = excluded.period THEN attempts + 1 ELSE 1 END, period = excluded.period RETURNING attempts`, client, period).first();
   if (result.attempts > 35) throw new RequestError(429, 'Too many sign-in attempts. Try again in ten minutes.');
+}
+
+// Failed passwords are also counted per account, so one account cannot be guessed at
+// from many addresses. Rows share attempt_windows with the per-address budget.
+const failureKey = async name => 'account:' + await digest(name.toLowerCase());
+
+async function accountBudget(db, key) {
+  const row = await query(db, 'SELECT period, attempts FROM attempt_windows WHERE client = ?', key).first();
+  if (row && Number(row.period) === Math.floor(epoch() / 900) && Number(row.attempts) >= accountFailureLimit) {
+    throw new RequestError(429, 'Too many failed sign-in attempts for this account. Try again in 15 minutes.');
+  }
+}
+
+function recordFailure(db, key) {
+  return query(db, `INSERT INTO attempt_windows VALUES (?,?,1) ON CONFLICT(client) DO UPDATE SET
+    attempts = CASE WHEN period = excluded.period THEN attempts + 1 ELSE 1 END, period = excluded.period`,
+  key, Math.floor(epoch() / 900)).run();
 }
 
 async function readObject(request) {
@@ -106,14 +141,17 @@ async function lookupSession(db, request) {
 }
 
 function requireUser(user, admin = false) {
-  if (!user) throw new RequestError(401, 'Sign in first.');
+  if (!user) throw signInRequired();
   if (admin && !user.admin) throw new RequestError(403, 'This page is for the site owner.');
 }
 
 async function authentication(path, data, request, env, session, addressHeader) {
   const db = env.DB;
-  const { username, password } = credentials(data, path === '/api/login');
+  const login = path === '/api/login';
+  const { username, password } = login ? loginFields(data) : credentials(data);
   await authBudget(db, request, addressHeader);
+  const accountKey = login ? await failureKey(username) : null;
+  if (login) await accountBudget(db, accountKey);
   if (path === '/api/owner-setup') {
     if (!env.ADMIN_SETUP_CODE || typeof data.code !== 'string' || !matches(env.ADMIN_SETUP_CODE, data.code.trim())) {
       throw new RequestError(403, 'That owner setup code is invalid.');
@@ -138,10 +176,14 @@ async function authentication(path, data, request, env, session, addressHeader) 
     ? await query(db, 'SELECT users.id,password,admin FROM users JOIN account_details ON users.id = account_details.user_id WHERE email = ? AND users.admin = 1', username).first()
     : await query(db, 'SELECT id,password,admin FROM users WHERE username = ?', username).first();
   const candidate = await passwordHash(password, account?.password.split(':')[0] || '0'.repeat(32));
-  if (!account || !matches(account.password, candidate)) throw new RequestError(401, 'Sign-in details did not match.');
+  if (!account || !matches(account.password, candidate)) {
+    if (login) await recordFailure(db, accountKey);
+    throw new RequestError(401, 'Sign-in details did not match.');
+  }
   const value = token(32);
   const now = epoch();
   const statements = [
+    ...(login ? [query(db, 'DELETE FROM attempt_windows WHERE client = ?', accountKey)] : []),
     query(db, 'DELETE FROM sessions WHERE expires <= ? OR token = ?', now, session || ''),
     query(db, 'INSERT INTO sessions VALUES (?,?,?)', await digest(value), account.id, now + sessionAge),
     query(db, `INSERT INTO learner_profiles(user_id,last_login,sign_ins) VALUES (?,?,1)
@@ -332,11 +374,12 @@ async function postApi(path, request, env, user, session, activities, requiredBy
   const db = env.DB;
   const data = await readObject(request);
   if (['/api/login', '/api/signup', '/api/owner-setup'].includes(path)) return authentication(path, data, request, env, session, addressHeader);
-  requireUser(user);
   if (path === '/api/logout') {
-    await query(db, 'DELETE FROM sessions WHERE token = ?', session).run();
+    // Always succeeds and clears the cookie, even when the session already expired.
+    if (session) await query(db, 'DELETE FROM sessions WHERE token = ?', session).run();
     return json({ ok: true }, 200, sessionCookie(''));
   }
+  requireUser(user);
   if (path === '/api/profile') {
     const { displayName, birthDate } = profileFields(data);
     const updates = [query(db, `INSERT INTO learner_profiles(user_id,display_name,birth_date) VALUES (?,?,?)
@@ -355,15 +398,22 @@ async function postApi(path, request, env, user, session, activities, requiredBy
     return json({ ok: true });
   }
   if (path === '/api/password') {
-    credentials({ username: user.username, password: data.newPassword });
-    if (typeof data.currentPassword !== 'string' || data.currentPassword.length > 128) {
+    newPassword(data.newPassword);
+    if (typeof data.currentPassword !== 'string' || !data.currentPassword || data.currentPassword.length > maxPassword) {
       throw new RequestError(400, 'Enter your current password.');
     }
+    if (data.newPassword === data.currentPassword) {
+      throw new RequestError(400, 'Choose a new password that differs from your current one.');
+    }
     await authBudget(db, request, addressHeader);
+    const passwordKey = 'password:' + user.id;
+    await accountBudget(db, passwordKey);
     const existing = await query(db, 'SELECT password FROM users WHERE id = ?', user.id).first('password');
     if (!existing || !matches(existing, await passwordHash(data.currentPassword, existing.split(':')[0]))) {
+      await recordFailure(db, passwordKey);
       throw new RequestError(401, 'Your current password did not match.');
     }
+    await query(db, 'DELETE FROM attempt_windows WHERE client = ?', passwordKey).run();
     const replacement = await passwordHash(data.newPassword);
     await db.batch([
       query(db, 'UPDATE users SET password = ? WHERE id = ? AND password = ?', replacement, user.id, existing),
@@ -469,11 +519,19 @@ export function createSiteWorker(course, assets = {}, addressHeader = 'CF-Connec
         throw new RequestError(503, 'Account storage is not configured. You can still try the first three lessons.');
       }
       const { user, session } = await lookupSession(env.DB, request);
+      if (request.method === 'GET' && path === '/api/me' && session && !user) {
+        return json({ user: null }, 200, sessionCookie(''));
+      }
       if (request.method === 'GET') return await getApi(path, env.DB, user, requiredByDay, activities, url.searchParams);
       if (request.method === 'POST') return await postApi(path, request, env, user, session, activities, requiredByDay, addressHeader);
       return json({ error: 'Method not allowed.' }, 405);
     } catch (error) {
-      if (error instanceof RequestError) return json({ error: error.message }, error.status);
+      if (error instanceof RequestError) {
+        const body = error.code ? { error: error.message, code: error.code } : { error: error.message };
+        // An expired session clears its cookie so the browser stops sending it.
+        const clear = error.code === 'signin_required' && /(?:^|;\s*)pythonlab=/.test(request.headers.get('Cookie') || '');
+        return json(body, error.status, clear ? sessionCookie('') : {});
+      }
       console.error('Account request failed', path, error.name);
       return json({ error: 'The account service is temporarily unavailable.' }, 503);
     }

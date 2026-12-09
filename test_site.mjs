@@ -63,7 +63,7 @@ test('Hosted site gates lessons and keeps personal details out of the owner dash
   const password = 'test-password-123';
   const catalog = await guest('catalog');
   assert.equal(catalog.status, 200);
-  assert.equal(catalog.data.length, 36);
+  assert.equal(catalog.data.length, 48);
   assert.equal(catalog.data[3].tasks.some(task => 'starter' in task), false);
   assert.equal((await guest('lesson?day=3')).data.lesson.day, 3);
   assert.equal((await guest('lesson?day=4')).status, 401);
@@ -204,4 +204,31 @@ test('Certificates require all review activities and remain stable after issuing
   assert.equal(report.completedActivities, 6);
   assert.equal(report.finalProjectComplete, true);
   assert.equal(report.certificateIssuedAt, issued.data.certificate.issuedAt);
+});
+
+test('Hosted sign-in: one answer for mismatches, per-account throttle, and sign-out that always works', async () => {
+  const env = { DB: database(), ADMIN_SETUP_CODE: 'one-time-test-code' };
+  const api = apiClient(createSiteWorker(JSON.parse(readFileSync(new URL('./curriculum/catalog.json', import.meta.url), 'utf8'))), env);
+  const password = 'test-password-123';
+  const learner = await api('signup', { username: '  learner ', password });
+  assert.equal(learner.status, 200);
+  assert.equal((await api('login', { username: 'LEARNER', password })).status, 200);
+  assert.deepEqual((await api('login', { username: 'learner', password: 'short' })).data, { error: 'Sign-in details did not match.' });
+  assert.equal((await api('login', { username: 'learner', password: '' })).status, 400);
+  assert.equal((await api('signup', { username: 'spaces', password: ' '.repeat(12) })).status, 400);
+
+  for (let attempt = 1; attempt < 8; attempt++) {
+    assert.equal((await api('login', { username: 'learner', password: 'wrong-password' }, '', { 'CF-Connecting-IP': `198.51.100.${attempt}` })).status, 401);
+  }
+  const locked = await api('login', { username: 'learner', password }, '', { 'CF-Connecting-IP': '203.0.113.9' });
+  assert.equal(locked.status, 429);
+
+  const expired = await api('work', undefined, 'pythonlab=' + 'a'.repeat(64));
+  assert.equal(expired.status, 401);
+  assert.equal(expired.data.code, 'signin_required');
+  assert.match(expired.cookie, /^pythonlab=$/);
+  const signedOut = await api('logout', {}, 'pythonlab=' + 'a'.repeat(64));
+  assert.equal(signedOut.status, 200);
+  assert.match(signedOut.cookie, /^pythonlab=$/);
+  assert.equal((await api('logout', {})).status, 200);
 });

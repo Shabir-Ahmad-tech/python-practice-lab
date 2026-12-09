@@ -1,0 +1,668 @@
+{
+  "1": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: a receipt from expressions",
+      "kind": "python",
+      "prompt": "Print a three-line receipt. Line 1: the cost of 3 notebooks at 4 each. Line 2: the cost of 2 pens at 1.5 each. Line 3: the total of both. Use expressions, not typed results.",
+      "starter": "# Print three computed values, one per line.",
+      "expected": "12\n3.0\n15.0",
+      "hint": "print() can display the result of any arithmetic expression. Multiplication happens before addition.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: predict the types",
+      "kind": "python",
+      "prompt": "For each value in the starter comment, print its type on its own line, in order. Before you run it, predict each answer.",
+      "starter": "# Values: 7, 7.0, '7', 7 > 3, [7], 7 / 7",
+      "expected": "<class 'int'>\n<class 'float'>\n<class 'str'>\n<class 'bool'>\n<class 'list'>\n<class 'float'>",
+      "hint": "Division with / always produces a float, even when the result is a whole number.",
+      "optional": true
+    }
+  ],
+  "2": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: swap without a temporary",
+      "kind": "python",
+      "prompt": "Swap the values of left and right with one line of tuple unpacking, then print both on one line separated by a space.",
+      "starter": "left = 'tea'\nright = 'coffee'\n# Swap in one line, then print.",
+      "expected": "coffee tea",
+      "hint": "a, b = b, a evaluates the right side first, then assigns both names.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: convert a duration",
+      "kind": "python",
+      "prompt": "Convert total_seconds into hours, minutes, and seconds with // and %, then print them as 'H h M m S s'. Also print how many characters the result text has.",
+      "starter": "total_seconds = 7384\n# Compute hours, minutes, seconds.",
+      "expected": "2 h 3 m 4 s\n11",
+      "hint": "3600 seconds make an hour. The remainder after removing hours is split into minutes and seconds.",
+      "optional": true
+    }
+  ],
+  "3": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: leap-year rule",
+      "kind": "python",
+      "prompt": "A year is a leap year when it is divisible by 4, except century years, which must also be divisible by 400. Print the result of the rule as True or False for each year in the starter, one per line.",
+      "starter": "# Check 2024, 1900, 2000, and 2023 using one boolean expression each.",
+      "expected": "True\nFalse\nTrue\nFalse",
+      "hint": "Combine the tests with and, or, and parentheses. The % operator gives the remainder.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: operator precedence detective",
+      "kind": "python",
+      "prompt": "Print the value of each expression on its own line. Then add parentheses to the last expression so that it prints 36 instead, and print that too.",
+      "starter": "# Expressions: 2 + 3 * 4, -2 ** 2, 7 // 2 * 2 + 7 % 2, 2 + 4 ** 2",
+      "expected": "14\n-4\n7\n18\n36",
+      "hint": "** binds more tightly than the minus sign in front of it, so -2 ** 2 is -(2 ** 2).",
+      "optional": true
+    }
+  ],
+  "4": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: title-case initials",
+      "kind": "python",
+      "prompt": "Clean the messy name (strip spaces, title case), print it, then print the initials with a dot after each letter, like 'A.L.'.",
+      "starter": "name = '   ada   lovelace '",
+      "expected": "Ada Lovelace\nA.L.",
+      "hint": "split() with no argument also removes repeated spaces. Join the pieces back with ' '.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: palindrome checker",
+      "kind": "python",
+      "prompt": "For each phrase, ignore case, spaces, and punctuation, then print the phrase followed by True or False for whether it reads the same backwards.",
+      "starter": "phrases = ['Never odd or even', 'Python', 'Was it a car or a cat I saw?']",
+      "expected": "Never odd or even True\nPython False\nWas it a car or a cat I saw? True",
+      "hint": "Keep only characters where char.isalnum() is True. A slice with step -1 reverses a string.",
+      "optional": true
+    }
+  ],
+  "5": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: rotate a playlist",
+      "kind": "python",
+      "prompt": "Rotate the playlist left by k positions using slicing, so the song at index k becomes first. Print the rotated list, then confirm the original list is unchanged.",
+      "starter": "playlist = ['intro', 'verse', 'chorus', 'bridge', 'outro']\nk = 2",
+      "expected": "['chorus', 'bridge', 'outro', 'intro', 'verse']\n['intro', 'verse', 'chorus', 'bridge', 'outro']",
+      "hint": "playlist[k:] is the part from k onward and playlist[:k] is everything before it.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: merge two sorted lists",
+      "kind": "python",
+      "prompt": "Merge the two already-sorted lists into one sorted list without calling sort() or sorted(). Walk through both lists with two index variables and print the result.",
+      "starter": "a = [1, 4, 9, 12]\nb = [2, 3, 10]\nmerged = []",
+      "expected": "[1, 2, 3, 4, 9, 10, 12]",
+      "hint": "Always take the smaller of the two current items. When one list runs out, add the rest of the other.",
+      "optional": true
+    }
+  ],
+  "6": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: unpack a record with a star",
+      "kind": "python",
+      "prompt": "Unpack the record into name, the list of scores in the middle, and the final grade using one starred assignment. Print the name, the average of the middle scores, and the grade on one line.",
+      "starter": "record = ('Mina', 82, 90, 77, 'B+')",
+      "expected": "Mina 83.0 B+",
+      "hint": "A starred name collects all middle items into a list.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: sort by several fields",
+      "kind": "python",
+      "prompt": "Sort the runners by finishing time ascending, breaking ties by name alphabetically. Print each tuple on its own line. Tuples already compare item by item, so build a sort key tuple.",
+      "starter": "runners = [('Zoe', 31.5), ('Ana', 29.9), ('Max', 31.5), ('Lee', 30.2)]",
+      "expected": "('Ana', 29.9)\n('Lee', 30.2)\n('Max', 31.5)\n('Zoe', 31.5)",
+      "hint": "key=lambda r: (r[1], r[0]) compares times first, then names.",
+      "optional": true
+    }
+  ],
+  "7": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: shared and unique skills",
+      "kind": "python",
+      "prompt": "Print the sorted list of skills both people have, then the sorted skills only Ana has, then the sorted skills exactly one of them has.",
+      "starter": "ana = {'python', 'sql', 'design', 'git'}\nben = {'git', 'python', 'testing'}",
+      "expected": "['git', 'python']\n['design', 'sql']\n['design', 'sql', 'testing']",
+      "hint": "& is intersection, - is difference, and ^ is symmetric difference. Sort sets before printing so the order is predictable.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: first repeated item",
+      "kind": "python",
+      "prompt": "Scan the orders in sequence and print the first order ID that appears a second time, using a set of IDs seen so far. Print None if nothing repeats. Check both lists.",
+      "starter": "first = ['A7', 'B2', 'C9', 'B2', 'A7']\nsecond = ['X1', 'X2', 'X3']",
+      "expected": "B2\nNone",
+      "hint": "Checking membership in a set is fast. Stop with break as soon as you find a repeat.",
+      "optional": true
+    }
+  ],
+  "8": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: invert a dictionary",
+      "kind": "python",
+      "prompt": "Build a dictionary that maps each country code to the list of people from that country, keeping input order. Print the result.",
+      "starter": "home = {'ada': 'UK', 'lin': 'CN', 'sam': 'UK', 'eva': 'BR', 'kai': 'CN'}",
+      "expected": "{'UK': ['ada', 'sam'], 'CN': ['lin', 'kai'], 'BR': ['eva']}",
+      "hint": "setdefault(key, []) returns the existing list, or stores and returns a new empty one.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: read a nested record safely",
+      "kind": "python",
+      "prompt": "Print the city of each user, or 'unknown' when any level of the nested data is missing. Use get() with sensible defaults rather than try/except.",
+      "starter": "users = [\n    {'name': 'Ada', 'address': {'city': 'London'}},\n    {'name': 'Lin', 'address': {}},\n    {'name': 'Sam'},\n]",
+      "expected": "Ada London\nLin unknown\nSam unknown",
+      "hint": "user.get('address', {}) returns an empty dictionary when the key is missing, so the second get() still works.",
+      "optional": true
+    }
+  ],
+  "9": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: FizzBuzz with a twist",
+      "kind": "python",
+      "prompt": "For numbers 1 to 15, print 'Fizz' for multiples of 3, 'Buzz' for multiples of 5, 'FizzBuzz' for both, and the number otherwise. Print them on one line separated by spaces.",
+      "starter": "words = []\n# Fill words, then print them on one line.",
+      "expected": "1 2 Fizz 4 Buzz Fizz 7 8 Fizz Buzz 11 Fizz 13 14 FizzBuzz",
+      "hint": "Test the most specific case, divisible by 15, first.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: income tax brackets",
+      "kind": "python",
+      "prompt": "Tax is 0% on the first 10,000, 20% on income from 10,000 to 40,000, and 40% above 40,000. Print the tax for each income, rounded to 2 decimals.",
+      "starter": "incomes = [8000, 25000, 40000, 65000]",
+      "expected": "8000 0\n25000 3000.0\n40000 6000.0\n65000 16000.0",
+      "hint": "Each rate applies only to the part of the income inside its bracket. The full middle bracket is 30,000 wide.",
+      "optional": true
+    }
+  ],
+  "10": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: multiplication table",
+      "kind": "python",
+      "prompt": "Print a 4 by 4 multiplication table with nested loops. Start each line with the row number and ' |', then add each product right-aligned in a width of 3.",
+      "starter": "# Use two loops and an f-string with :>3.",
+      "expected": "1 |  1  2  3  4\n2 |  2  4  6  8\n3 |  3  6  9 12\n4 |  4  8 12 16",
+      "hint": "f'{value:>3}' pads a number to three characters, aligned to the right.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: Collatz sequence",
+      "kind": "python",
+      "prompt": "Starting from n, repeatedly halve even numbers and replace odd numbers with 3n + 1 until reaching 1. Print the sequence for 6 as a list, then print which start from 1 to 20 takes the most steps and how many.",
+      "starter": "n = 6",
+      "expected": "[6, 3, 10, 5, 16, 8, 4, 2, 1]\n18 20",
+      "hint": "Steps are transitions, so they are one fewer than the number of values in the sequence.",
+      "optional": true
+    }
+  ],
+  "11": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: flexible average",
+      "kind": "python",
+      "prompt": "Write average(*numbers, digits=2) that returns the rounded mean of any number of values, or None when no values are given. Print the result for (4, 5, 6), (1, 2), with digits=0 for (1, 2), and for no values.",
+      "starter": "def average(*numbers, digits=2):\n    pass",
+      "expected": "5.0\n1.5\n2.0\nNone",
+      "hint": "*numbers collects positional arguments into a tuple. A parameter after it must be passed by keyword.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: recursive sum of nested lists",
+      "kind": "python",
+      "prompt": "Write deep_sum(items) that adds every number in a list that may contain lists inside lists, using recursion. Print the total for the starter data.",
+      "starter": "data = [1, [2, 3], [[4], 5], [], [[[6]]]]",
+      "expected": "21",
+      "hint": "When an item is a list, call deep_sum on it and add the result.",
+      "optional": true
+    }
+  ],
+  "12": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: reproducible randomness",
+      "kind": "python",
+      "prompt": "Seed the random generator with 42 and take a sample of 3 different numbers from 1 to 10. Print the sample size and how many distinct values it has. Re-seed with 42, sample again, and print whether both samples are equal.",
+      "starter": "import random",
+      "expected": "3 3\nTrue",
+      "hint": "Using the same seed reproduces the same sequence of random results. Print the sample size and the number of distinct values to show there are no repeats.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: geometry with math",
+      "kind": "python",
+      "prompt": "Use the math module to print the distance between two points with math.dist rounded to 3 decimals, the angle of the second point from the origin in degrees rounded to 1 decimal, and the area of a circle with that distance as the radius rounded to 2 decimals.",
+      "starter": "import math\n\na = (1, 2)\nb = (4, 6)",
+      "expected": "5.0\n56.3\n78.54",
+      "hint": "math.atan2(y, x) returns radians; math.degrees converts them.",
+      "optional": true
+    }
+  ],
+  "13": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: dictionary and set comprehensions",
+      "kind": "python",
+      "prompt": "Build a dictionary mapping each word to its length with a dictionary comprehension, then a sorted list of the distinct first letters using a set comprehension. Print both.",
+      "starter": "words = ['apple', 'avocado', 'banana', 'cherry', 'blueberry']",
+      "expected": "{'apple': 5, 'avocado': 7, 'banana': 6, 'cherry': 6, 'blueberry': 9}\n['a', 'b', 'c']",
+      "hint": "{key: value for ...} builds a dictionary and {value for ...} builds a set.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: transpose a matrix",
+      "kind": "python",
+      "prompt": "Transpose the matrix with a nested list comprehension so rows become columns, then print it. Print the diagonal of the original matrix with a second comprehension.",
+      "starter": "matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]",
+      "expected": "[[1, 4, 7], [2, 5, 8], [3, 6, 9]]\n[1, 5, 9]",
+      "hint": "The outer comprehension chooses a column index; the inner one collects that column from every row.",
+      "optional": true
+    }
+  ],
+  "14": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: a small data pipeline",
+      "kind": "python",
+      "prompt": "Using map(), filter(), and functools.reduce, convert the prices to floats, keep those under 20, and multiply them all together. Print the kept prices and the product rounded to 2 decimals.",
+      "starter": "from functools import reduce\n\nprices = ['12.5', '30', '4', '19.99', '25']",
+      "expected": "[12.5, 4.0, 19.99]\n999.5",
+      "hint": "map(float, prices) converts each string. reduce combines the list into one value.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: compose functions",
+      "kind": "python",
+      "prompt": "Write compose(*functions) that returns a function applying the functions from right to left, so compose(f, g)(x) == f(g(x)). Build slug = compose(add_dashes, str.lower, str.strip) and print slug('  Hello World  ').",
+      "starter": "def add_dashes(text):\n    return text.replace(' ', '-')\n\ndef compose(*functions):\n    pass",
+      "expected": "hello-world",
+      "hint": "Apply the last function first: loop over reversed(functions) and feed each result to the next.",
+      "optional": true
+    }
+  ],
+  "15": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: name the error",
+      "kind": "python",
+      "prompt": "Each snippet in the list raises a different error. Run each with exec() inside try/except Exception and print the exception's class name.",
+      "starter": "snippets = ['1 / 0', \"int('ten')\", \"[1, 2][5]\", \"{'a': 1}['b']\", \"'2' + 2\", 'undefined_name']",
+      "expected": "ZeroDivisionError\nValueError\nIndexError\nKeyError\nTypeError\nNameError",
+      "hint": "type(error).__name__ gives the class name, such as ZeroDivisionError.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: fix three hidden bugs",
+      "kind": "python",
+      "prompt": "The function should return the average of the valid scores (0 to 100) and ignore the rest, but it has three bugs. Fix them so the starter prints 81.0 and then 0.",
+      "starter": "def valid_average(scores):\n    valid = []\n    for score in scores:\n        if 0 < score < 100:\n            valid.append(scores)\n    return sum(valid) / len(scores)\n\nprint(valid_average([70, 100, -5, 73, 120]))\nprint(valid_average([]))",
+      "expected": "81.0\n0",
+      "hint": "Check the boundary operators, what gets appended, and what you divide by. Also handle an empty list.",
+      "optional": true
+    }
+  ],
+  "16": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: age in days",
+      "kind": "python",
+      "prompt": "Using the fixed today date, print how many days old someone born on 2000-02-29 is, and the weekday name of their birthday with strftime.",
+      "starter": "from datetime import date\n\ntoday = date(2026, 3, 1)\nborn = date(2000, 2, 29)",
+      "expected": "9497\nTuesday",
+      "hint": "Subtracting two dates gives a timedelta; its .days attribute is an integer.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: schedule recurring meetings",
+      "kind": "python",
+      "prompt": "Starting at 2026-01-30 09:30, schedule 4 meetings every 10 days, skipping forward one day whenever a meeting would fall on a Saturday or Sunday. Print each as 'Mon 02 Feb 09:30'.",
+      "starter": "from datetime import datetime, timedelta\n\nstart = datetime(2026, 1, 30, 9, 30)",
+      "expected": "Fri 30 Jan 09:30\nMon 09 Feb 09:30\nThu 19 Feb 09:30\nMon 02 Mar 09:30",
+      "hint": "weekday() returns 5 for Saturday and 6 for Sunday.",
+      "optional": true
+    }
+  ],
+  "17": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: safe division table",
+      "kind": "python",
+      "prompt": "Divide each numerator by each divisor. Print the result rounded to 2 decimals, or 'undefined' for ZeroDivisionError and 'bad input' for TypeError. Use else and finally: finally counts attempts, which you print at the end.",
+      "starter": "pairs = [(10, 4), (3, 0), ('9', 3), (7, 7)]\nattempts = 0",
+      "expected": "2.5\nundefined\nbad input\n1.0\nattempts: 4",
+      "hint": "else runs only when no exception occurred; finally runs every time.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: retry with a limit",
+      "kind": "python",
+      "prompt": "Read numbers from the responses iterator until one converts to int, trying at most 3 times. Print each failed attempt as 'attempt N: bad value', then the number, or 'gave up' if all three attempts fail. Run it for both response lists.",
+      "starter": "first = iter(['x', '', '42', '7'])\nsecond = iter(['a', 'b', 'c'])",
+      "expected": "attempt 1: bad value\nattempt 2: bad value\n42\nattempt 1: bad value\nattempt 2: bad value\nattempt 3: bad value\ngave up",
+      "hint": "A for loop's else block runs only when the loop finished without break.",
+      "optional": true
+    }
+  ],
+  "18": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: validate product codes",
+      "kind": "python",
+      "prompt": "A valid code is two capital letters, a dash, and exactly four digits. Print each code followed by True or False using re.fullmatch.",
+      "starter": "import re\n\ncodes = ['AB-1234', 'ab-1234', 'ABC-123', 'XY-98765', 'QZ-0001']",
+      "expected": "AB-1234 True\nab-1234 False\nABC-123 False\nXY-98765 False\nQZ-0001 True",
+      "hint": "fullmatch requires the whole string to match, so no anchors are needed.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: parse a log with named groups",
+      "kind": "python",
+      "prompt": "Use one regular expression with named groups to extract the time, level, and message from every line. Print the messages of ERROR lines as 'HH:MM message', then a count of lines per level as a dictionary.",
+      "starter": "import re\n\nlog = '''09:15 INFO server started\n09:17 ERROR disk full on /var\n09:20 WARN slow response 2.3s\n09:21 ERROR timeout talking to db'''",
+      "expected": "09:17 disk full on /var\n09:21 timeout talking to db\n{'INFO': 1, 'ERROR': 2, 'WARN': 1}",
+      "hint": "(?P<name>...) names a group; read it with match['name'].",
+      "optional": true
+    }
+  ],
+  "19": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: write and read CSV",
+      "kind": "python",
+      "prompt": "Write the rows to scores.csv with csv.writer, then read them back with csv.DictReader and print each name with their score as an int plus 5.",
+      "starter": "import csv\n\nrows = [['name', 'score'], ['Ada', '91'], ['Lin', '78']]",
+      "expected": "Ada 96\nLin 83",
+      "hint": "Open CSV files with newline='' so the csv module controls line endings.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: append-only journal",
+      "kind": "python",
+      "prompt": "Append three entries to journal.txt in three separate append-mode writes, each as 'N: text'. Then read the file and print the number of lines, the last line, and the longest entry text.",
+      "starter": "entries = ['started the course', 'finished loops and functions', 'built a CSV report']",
+      "expected": "3\n3: built a CSV report\nfinished loops and functions",
+      "hint": "Mode 'a' adds to the end of the file instead of replacing it.",
+      "optional": true
+    }
+  ],
+  "20": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: parse a requirements file",
+      "kind": "python",
+      "prompt": "Parse the requirements text: skip blank lines and comments, and split each requirement at '=='. Print 'name -> version' for each, using 'any' when no version is pinned.",
+      "starter": "requirements = '''# web\nrequests==2.32.3\n\nflask==3.0.3\nrich\n# testing\npytest==8.2.0'''",
+      "expected": "requests -> 2.32.3\nflask -> 3.0.3\nrich -> any\npytest -> 8.2.0",
+      "hint": "partition('==') always returns three parts; the last one is empty when there is no version.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: compare version numbers",
+      "kind": "python",
+      "prompt": "Write a function that turns a version string like \"1.10.2\" into a tuple of ints, then print the starter versions sorted correctly and the newest one. Notice that sorting the strings directly would be wrong.",
+      "starter": "versions = ['1.10.2', '1.2.10', '1.9', '2.0.0', '1.10']",
+      "expected": "['1.2.10', '1.9', '1.10', '1.10.2', '2.0.0']\n2.0.0\n['1.10', '1.10.2', '1.2.10', '1.9', '2.0.0']",
+      "hint": "Tuples of integers compare number by number, so (1, 10) is larger than (1, 9). Print the plain string sort last to see the difference.",
+      "optional": true
+    }
+  ],
+  "21": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: a bank account class",
+      "kind": "python",
+      "prompt": "Write BankAccount with deposit() and withdraw() methods. withdraw() refuses to overdraw and returns False. Keep a history list of strings like '+50' and '-20'. Run the starter calls and print the balance and history.",
+      "starter": "class BankAccount:\n    pass\n\naccount = BankAccount(100)\naccount.deposit(50)\naccount.withdraw(30)\nprint(account.withdraw(500))",
+      "expected": "False\n120\n['+50', '-30']",
+      "hint": "Create the history list inside __init__ so every account has its own.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: a shapes hierarchy",
+      "kind": "python",
+      "prompt": "Write Shape with name and area() methods, plus Rectangle, Square (a Rectangle with equal sides), and Circle. Print each shape as 'Name: area' rounded to 2 decimals, then the name of the largest shape.",
+      "starter": "import math\n\n# Write Shape, Rectangle, Square, Circle.\n\nshapes = [Rectangle(3, 4), Square(3), Circle(2)]",
+      "expected": "Rectangle: 12.00\nSquare: 9.00\nCircle: 12.57\nCircle",
+      "hint": "Square only needs __init__; it inherits area() from Rectangle.",
+      "optional": true
+    }
+  ],
+  "22": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: collect every link",
+      "kind": "python",
+      "prompt": "Subclass html.parser.HTMLParser to collect the href of every <a> tag. Print the links that start with 'https://' and then the count of relative links.",
+      "starter": "from html.parser import HTMLParser\n\nhtml = '<p><a href=\"https://python.org\">Python</a> <a href=\"/docs\">Docs</a> <a href=\"https://pypi.org\">PyPI</a> <a href=\"about.html\">About</a></p>'",
+      "expected": "https://python.org\nhttps://pypi.org\n2",
+      "hint": "attrs is a list of (name, value) pairs; dict(attrs) makes it easy to look up href.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: scrape a table into records",
+      "kind": "python",
+      "prompt": "Parse the HTML table into a list of dictionaries keyed by the header cells, convert price to float, and print the records followed by the name of the cheapest product.",
+      "starter": "from html.parser import HTMLParser\n\nhtml = '''<table>\n<tr><th>name</th><th>price</th></tr>\n<tr><td>Lamp</td><td>39.90</td></tr>\n<tr><td>Mug</td><td>8.50</td></tr>\n<tr><td>Desk</td><td>149.00</td></tr>\n</table>'''",
+      "expected": "{'name': 'Lamp', 'price': 39.9}\n{'name': 'Mug', 'price': 8.5}\n{'name': 'Desk', 'price': 149.0}\nMug",
+      "hint": "Start a new row on <tr>, collect text between <td> tags, and zip each row with the header row.",
+      "optional": true
+    }
+  ],
+  "23": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: inspect the interpreter",
+      "kind": "python",
+      "prompt": "Use the sys module to print the major version number, whether the version is at least 3.10 as True or False, and whether sys.prefix differs from sys.base_prefix (which is True inside a virtual environment). In this lab, predict the last answer before running.",
+      "starter": "import sys",
+      "expected": "3\nTrue\nFalse",
+      "hint": "sys.version_info compares like a tuple. The browser lab does not run inside a virtual environment.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: find unpinned dependencies",
+      "kind": "python",
+      "prompt": "Two environments were frozen into text. Print the packages whose versions differ as 'name: old -> new', then packages only in the new environment as 'added: name'.",
+      "starter": "old = '''flask==3.0.0\nrequests==2.31.0\nrich==13.7.0'''\nnew = '''flask==3.0.3\nrequests==2.31.0\nrich==13.7.0\nhttpx==0.27.0'''",
+      "expected": "flask: 3.0.0 -> 3.0.3\nadded: httpx",
+      "hint": "dict(line.split('==') for line in ...) builds a name-to-version mapping. Dictionary key views support & and -.",
+      "optional": true
+    }
+  ],
+  "24": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: spot the outlier",
+      "kind": "python",
+      "prompt": "Print the mean and median of the response times rounded to 1 decimal, then the values more than 2 standard deviations from the mean.",
+      "starter": "import statistics\n\ntimes = [120, 118, 125, 122, 119, 121, 480, 123]",
+      "expected": "166 121.5\n[480]",
+      "hint": "One extreme value pulls the mean far more than the median.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: correlation by hand",
+      "kind": "python",
+      "prompt": "Compute the Pearson correlation of hours studied and scores yourself using the formula, round it to 3 decimals, and print it next to statistics.correlation rounded the same way.",
+      "starter": "import statistics\n\nhours = [1, 2, 3, 4, 5, 6]\nscores = [52, 55, 61, 64, 70, 74]",
+      "expected": "0.996 0.996",
+      "hint": "r = sum((x - mean_x)(y - mean_y)) divided by the square root of the product of the two sums of squares.",
+      "optional": true
+    }
+  ],
+  "25": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: group and rank with pandas",
+      "kind": "python",
+      "prompt": "Build a DataFrame from the rows. Print total revenue per region as a dictionary sorted by region, then the name of the best-selling product by quantity.",
+      "starter": "import pandas as pd\n\nrows = [\n    {'region': 'north', 'product': 'tea', 'qty': 12, 'price': 3.0},\n    {'region': 'south', 'product': 'coffee', 'qty': 7, 'price': 4.5},\n    {'region': 'north', 'product': 'coffee', 'qty': 5, 'price': 4.5},\n    {'region': 'south', 'product': 'tea', 'qty': 9, 'price': 3.0},\n]",
+      "expected": "{'north': 58.5, 'south': 58.5}\ntea",
+      "hint": "Add a revenue column first, then group by region and sum it.",
+      "optional": true,
+      "packages": [
+        "pandas"
+      ]
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: clean messy data",
+      "kind": "python",
+      "prompt": "Clean the DataFrame: strip and title-case names, convert age to numbers (invalid becomes missing), drop rows without an age, and remove duplicate names keeping the first. Print the cleaned names as a list and the mean age rounded to 1 decimal.",
+      "starter": "import pandas as pd\n\nframe = pd.DataFrame({\n    'name': [' ada ', 'LIN', 'sam', 'Ada', 'kai '],\n    'age': ['36', 'unknown', '29', '36', '41'],\n})",
+      "expected": "['Ada', 'Sam', 'Kai']\n35.3",
+      "hint": "pd.to_numeric(..., errors='coerce') turns invalid text into NaN, which dropna can then remove.",
+      "optional": true,
+      "packages": [
+        "pandas"
+      ]
+    }
+  ],
+  "26": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: route matching by hand",
+      "kind": "python",
+      "prompt": "Write a tiny router: a dictionary maps (method, path) to handler functions. dispatch(method, path) returns the handler's text with status 200, '405 Method Not Allowed' when the path exists for another method, or '404 Not Found'. Print the result of each request.",
+      "starter": "requests = [('GET', '/'), ('POST', '/'), ('GET', '/about'), ('GET', '/missing')]",
+      "expected": "GET / -> 200 Home page\nPOST / -> 405 Method Not Allowed\nGET /about -> 200 About us\nGET /missing -> 404 Not Found",
+      "hint": "Frameworks like Flask keep a table of routes just like this dictionary.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: render a safe HTML template",
+      "kind": "python",
+      "prompt": "Render the comments into an HTML list with string.Template, escaping user text with html.escape so the script tag cannot run. Print the final HTML.",
+      "starter": "import html\nfrom string import Template\n\npage = Template('<h1>$title</h1>\\n<ul>\\n$items\\n</ul>')\ncomments = ['Great course!', '<script>alert(1)</script>', 'Tom & Jerry']",
+      "expected": "<h1>Comments</h1>\n<ul>\n  <li>Great course!</li>\n  <li>&lt;script&gt;alert(1)&lt;/script&gt;</li>\n  <li>Tom &amp; Jerry</li>\n</ul>",
+      "hint": "Escape every piece of user text before inserting it into HTML.",
+      "optional": true
+    }
+  ],
+  "27": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: query documents with filters",
+      "kind": "python",
+      "prompt": "Write find(collection, query) that returns documents where every query field matches exactly. Print the names of available rooms on floor 2, then the count of rooms with a projector (a value in the 'features' list).",
+      "starter": "rooms = [\n    {'name': 'Atlas', 'floor': 2, 'available': True, 'features': ['projector']},\n    {'name': 'Birch', 'floor': 2, 'available': False, 'features': []},\n    {'name': 'Cedar', 'floor': 3, 'available': True, 'features': ['projector', 'phone']},\n    {'name': 'Delta', 'floor': 2, 'available': True, 'features': ['phone']},\n]",
+      "expected": "['Atlas', 'Delta']\n2",
+      "hint": "all(...) checks every key-value pair of the query against the document.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: support query operators",
+      "kind": "python",
+      "prompt": "Extend find() so a query value can be a dictionary with operators '$gt', '$lt', and '$in', like MongoDB. Print the names of products priced above 10 and below 50, then of products in the 'tools' or 'garden' categories.",
+      "starter": "products = [\n    {'name': 'hammer', 'price': 24, 'category': 'tools'},\n    {'name': 'rake', 'price': 35, 'category': 'garden'},\n    {'name': 'gloves', 'price': 8, 'category': 'garden'},\n    {'name': 'drill', 'price': 89, 'category': 'tools'},\n    {'name': 'lamp', 'price': 19, 'category': 'home'},\n]",
+      "expected": "['hammer', 'rake', 'lamp']\n['hammer', 'rake', 'gloves', 'drill']",
+      "hint": "Map each operator name to a small function, then check every operator in the condition.",
+      "optional": true
+    }
+  ],
+  "28": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: build a query string",
+      "kind": "python",
+      "prompt": "Use urllib.parse to build a search URL from the base and parameters, then parse it back and print the URL, the value of 'q', and the page as an int.",
+      "starter": "from urllib.parse import parse_qs, urlencode, urlparse\n\nbase = 'https://api.example.com/search'\nparams = {'q': 'python tips', 'page': 2, 'sort': 'new'}",
+      "expected": "https://api.example.com/search?q=python+tips&page=2&sort=new\npython tips\n2",
+      "hint": "urlencode escapes spaces and special characters; parse_qs returns lists of values.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: follow pagination",
+      "kind": "python",
+      "prompt": "The fake API returns pages of JSON with a 'next' page number or null. Keep requesting pages until next is null, collecting every item. Print how many requests you made, the total item count, and the items.",
+      "starter": "import json\n\nPAGES = {\n    1: '{\"items\": [\"a\", \"b\"], \"next\": 2}',\n    2: '{\"items\": [\"c\"], \"next\": 3}',\n    3: '{\"items\": [\"d\", \"e\"], \"next\": null}',\n}\n\ndef get(page):\n    return PAGES[page]",
+      "expected": "3 5\n['a', 'b', 'c', 'd', 'e']",
+      "hint": "JSON null becomes Python None, which ends the while loop.",
+      "optional": true
+    }
+  ],
+  "29": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: validate a request body",
+      "kind": "python",
+      "prompt": "Write validate(body) for a new bookmark: 'url' must start with http:// or https://, 'title' must be 1–80 characters, and 'tags' (optional) must be a list of strings. Return a list of error messages. Print 'valid' or the errors for each body, joined by '; '.",
+      "starter": "bodies = [\n    {'url': 'https://python.org', 'title': 'Python'},\n    {'url': 'python.org', 'title': ''},\n    {'url': 'http://x.io', 'title': 'X', 'tags': ['a', 3]},\n]",
+      "expected": "valid\nurl must start with http:// or https://; title must be 1-80 characters\ntags must be a list of strings",
+      "hint": "startswith accepts a tuple of prefixes.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: an in-memory REST resource",
+      "kind": "python",
+      "prompt": "Implement handle(method, path, body=None) for /bookmarks and /bookmarks/<id> with GET, POST, and DELETE, returning (status, data). POST assigns increasing ids and returns 201. Unknown ids return 404. Run the starter requests and print each status and data.",
+      "starter": "store = {}\nnext_id = 1\n\nrequests = [\n    ('POST', '/bookmarks', {'title': 'Docs'}),\n    ('POST', '/bookmarks', {'title': 'PyPI'}),\n    ('GET', '/bookmarks', None),\n    ('DELETE', '/bookmarks/1', None),\n    ('GET', '/bookmarks/1', None),\n    ('GET', '/bookmarks/2', None),\n]",
+      "expected": "POST /bookmarks 201 {'id': 1, 'title': 'Docs'}\nPOST /bookmarks 201 {'id': 2, 'title': 'PyPI'}\nGET /bookmarks 200 [{'id': 1, 'title': 'Docs'}, {'id': 2, 'title': 'PyPI'}]\nDELETE /bookmarks/1 204 None\nGET /bookmarks/1 404 {'error': 'not found'}\nGET /bookmarks/2 200 {'id': 2, 'title': 'PyPI'}",
+      "hint": "Split the path into parts to tell the collection (/bookmarks) from a single item (/bookmarks/1).",
+      "optional": true
+    }
+  ],
+  "30": [
+    {
+      "id": "challenge-1",
+      "title": "Challenge · Stretch: word frequency report",
+      "kind": "python",
+      "prompt": "Write top_words(text, n) that lower-cases the text, removes punctuation, ignores the stop words, and returns the n most common words with counts, ties broken alphabetically. Print each as 'word: count'.",
+      "starter": "text = 'The cat sat. The cat ran! A dog sat, and the dog ran to the cat.'\nstop_words = {'the', 'a', 'and', 'to'}",
+      "expected": "cat: 3\ndog: 2\nran: 2",
+      "hint": "Sort by (-count, word) so higher counts come first and ties are alphabetical.",
+      "optional": true
+    },
+    {
+      "id": "challenge-2",
+      "title": "Challenge · Expert: a budget tracker",
+      "kind": "python",
+      "prompt": "Combine the whole course: parse the CSV text, skip invalid rows while counting them, total spending per category, and flag categories over budget. Print each category as 'category: spent / budget' (OVER when exceeded) in alphabetical order, then 'skipped: N'.",
+      "starter": "import csv\nimport io\n\ndata = '''date,category,amount\n2026-03-01,food,42.50\n2026-03-02,transport,15\n2026-03-02,food,abc\n2026-03-03,fun,60\n2026-03-04,food,30.25\n2026-03-05,transport\n2026-03-06,fun,25'''\nbudgets = {'food': 70, 'transport': 40, 'fun': 80}",
+      "expected": "food: 72.75 / 70 OVER\nfun: 85.00 / 80 OVER\ntransport: 15.00 / 40\nskipped: 2",
+      "hint": "A row with a missing amount gives None, and float(None) raises TypeError.",
+      "optional": true
+    }
+  ]
+}

@@ -19,7 +19,7 @@ test('Vercel route works as a guest and scopes the database to signed-in learner
     return { status: response.status, body: await response.json(), cookie: response.headers.get('Set-Cookie')?.split(';')[0] };
   };
   assert.deepEqual((await request('me')).body, { user: null });
-  assert.equal((await request('catalog')).body.length, 36);
+  assert.equal((await request('catalog')).body.length, 48);
   assert.equal((await request('lesson', undefined, '', { day: 3 })).body.lesson.day, 3);
   assert.equal((await request('lesson', undefined, '', { day: 4 })).status, 401);
   assert.equal((await request('signup', {})).status, 503);
@@ -55,7 +55,7 @@ test('Vercel route works as a guest and scopes the database to signed-in learner
     assert.equal(dashboard.learners.find(learner => learner.username === 'student').displayName, 'A Learner');
     assert.equal(dashboard.trend.length, 14);
     assert.equal(dashboard.trend.reduce((sum, entry) => sum + entry.completions, 0), 1);
-    assert.equal(dashboard.lessons.length, 36);
+    assert.equal(dashboard.lessons.length, 48);
     assert.doesNotMatch(JSON.stringify(dashboard), /2000-05-11|private|password/);
   } finally { database.close(); }
 });
