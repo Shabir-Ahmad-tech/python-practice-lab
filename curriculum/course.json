@@ -3,7 +3,7 @@
     "day": 1,
     "title": "Introduction",
     "summary": "Python evaluates expressions and prints values with print(). Predict the result before running the code.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/readme.md",
+    "source": "https://docs.python.org/3/tutorial/interpreter.html",
     "guide": {
       "concept": "A Python expression produces a value. For example, 3 + 5 produces 8 even before you decide how to display it.",
       "build": "A small script that evaluates expressions, displays results, and inspects a few data types.",
@@ -54,62 +54,6 @@
         "starter": "station = 'Workshop'\nshelves = 4\nslots_per_shelf = 6\nopen_now = True\n# Calculate the total and print three lines.",
         "expected": "Station Workshop\nSlots 24\nOpen True",
         "hint": "A print call can take a label and a value as separate arguments. Python inserts a space between them."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Checking the interpreter",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/readme.md#L450"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2",
-        "focus": "Arithmetic in the shell",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/readme.md#L451"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3",
-        "focus": "Writing string literals",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/readme.md#L459"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4",
-        "focus": "Identifying value types",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/readme.md#L464"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Creating a script on disk",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/readme.md#L476"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Making examples of built-in types",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/readme.md#L480"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 3 · Exercise 2",
-        "focus": "Calculating a distance",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/readme.md#L481"
       }
     ]
   },
@@ -117,7 +61,7 @@
     "day": 2,
     "title": "Variables and built-ins",
     "summary": "A variable names a value. Built-ins such as len() and type() let you inspect the values you have.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md",
+    "source": "https://docs.python.org/3/library/functions.html",
     "guide": {
       "concept": "A name lets you reuse a value. A built-in such as len() works directly on certain types and raises an error on others.",
       "build": "A profile with named fields and a second script that calculates circle measurements from a radius.",
@@ -168,246 +112,6 @@
         "starter": "first, second, third = '12', '3', '15'\n# Convert the three values and summarize them.",
         "expected": "Donations 3\nTotal 30\nLargest 15",
         "hint": "Build a list by calling int() on each string. len(), sum(), and max() give the three figures."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Preparing the exercise folder",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L268"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2",
-        "focus": "Writing a code comment",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L269"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3",
-        "focus": "Storing a given name",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L270"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4",
-        "focus": "Storing a family name",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L271"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5",
-        "focus": "Combining a full name",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L272"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 1 · Exercise 6",
-        "focus": "Storing a country",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L273"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 1 · Exercise 7",
-        "focus": "Storing a city",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L274"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 1 · Exercise 8",
-        "focus": "Storing an age",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L275"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 1 · Exercise 9",
-        "focus": "Storing a year",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L276"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 1 · Exercise 10",
-        "focus": "Representing marital status",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L277"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 1 · Exercise 11",
-        "focus": "Storing a truth value",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L278"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 1 · Exercise 12",
-        "focus": "Representing an on/off state",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L279"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 1 · Exercise 13",
-        "focus": "Assigning several names together",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L280"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Inspecting types",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L284"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2",
-        "focus": "Measuring a name",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L285"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Level 2 · Exercise 3",
-        "focus": "Comparing name lengths",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L286"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Level 2 · Exercise 4",
-        "focus": "Setting calculator inputs",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L287"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Level 2 · Exercise 5",
-        "focus": "Adding values",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L288"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Level 2 · Exercise 6",
-        "focus": "Subtracting values",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L289"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Level 2 · Exercise 7",
-        "focus": "Multiplying values",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L290"
-      },
-      {
-        "id": "source-21",
-        "kind": "source",
-        "title": "Level 2 · Exercise 8",
-        "focus": "Dividing values",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L291"
-      },
-      {
-        "id": "source-22",
-        "kind": "source",
-        "title": "Level 2 · Exercise 9",
-        "focus": "Finding a remainder",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L292"
-      },
-      {
-        "id": "source-23",
-        "kind": "source",
-        "title": "Level 2 · Exercise 10",
-        "focus": "Raising a number to a power",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L293"
-      },
-      {
-        "id": "source-24",
-        "kind": "source",
-        "title": "Level 2 · Exercise 11",
-        "focus": "Finding a whole quotient",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L294"
-      },
-      {
-        "id": "source-25",
-        "kind": "source",
-        "title": "Level 2 · Exercise 12",
-        "focus": "Setting the circle radius",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L295"
-      },
-      {
-        "id": "source-26",
-        "kind": "source",
-        "title": "Level 2 · Exercise 12.1",
-        "focus": "Calculating area",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L296"
-      },
-      {
-        "id": "source-27",
-        "kind": "source",
-        "title": "Level 2 · Exercise 12.2",
-        "focus": "Calculating circumference",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L297"
-      },
-      {
-        "id": "source-28",
-        "kind": "source",
-        "title": "Level 2 · Exercise 12.3",
-        "focus": "Accepting a radius from the user",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L298"
-      },
-      {
-        "id": "source-29",
-        "kind": "source",
-        "title": "Level 2 · Exercise 13",
-        "focus": "Reading a profile from input",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L299"
-      },
-      {
-        "id": "source-30",
-        "kind": "source",
-        "title": "Level 2 · Exercise 14",
-        "focus": "Inspecting reserved words",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/02_Day_Variables_builtin_functions/02_variables_builtin_functions.md#L300"
       }
     ]
   },
@@ -415,7 +119,7 @@
     "day": 3,
     "title": "Operators",
     "summary": "Use // for whole groups and % for a remainder. They are useful for batching items.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md",
+    "source": "https://docs.python.org/3/reference/expressions.html#operator-precedence",
     "guide": {
       "concept": "The same numbers can describe different things depending on the operator. Division returns a quotient, while modulus tells you what remains.",
       "build": "Small calculators for shapes and pay, plus expressions that return True or False.",
@@ -466,190 +170,6 @@
         "starter": "crates = 3\nkg_per_crate = 7\npadding_kg = 2\nlimit_kg = 25\nreserved = True\n# Calculate the weight, test the plan, and report capacity.",
         "expected": "Weight 23\nFits True\nRoom left 2",
         "hint": "Use multiplication before adding the padding. Combine the weight comparison and reserved with and."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Representing whole numbers",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L256"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 2",
-        "focus": "Representing fractional measurements",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L257"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 3",
-        "focus": "Writing a complex number",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L258"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 4",
-        "focus": "Calculating triangle area",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L259"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 5",
-        "focus": "Adding triangle sides",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L267"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Exercise 6",
-        "focus": "Calculating rectangle measurements",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L276"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Exercise 7",
-        "focus": "Calculating circle measurements",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L277"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Exercise 8",
-        "focus": "Finding slope and intercepts",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L278"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Exercise 9",
-        "focus": "Working with two coordinate points",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L279"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Exercise 10",
-        "focus": "Comparing slopes",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L280"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Exercise 11",
-        "focus": "Finding a zero of a quadratic",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L281"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Exercise 12",
-        "focus": "Comparing string lengths",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L282"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Exercise 13",
-        "focus": "Combining membership tests",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L283"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Exercise 14",
-        "focus": "Searching inside a sentence",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L284"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Exercise 15",
-        "focus": "Negating membership tests",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L285"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Exercise 16",
-        "focus": "Converting a length between types",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L286"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Exercise 17",
-        "focus": "Checking number parity",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L287"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Exercise 18",
-        "focus": "Comparing floor division with truncation",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L288"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Exercise 19",
-        "focus": "Comparing integer and string types",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L289"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Exercise 20",
-        "focus": "Investigating an invalid conversion",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L290"
-      },
-      {
-        "id": "source-21",
-        "kind": "source",
-        "title": "Exercise 21",
-        "focus": "Calculating hourly pay",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L291"
-      },
-      {
-        "id": "source-22",
-        "kind": "source",
-        "title": "Exercise 22",
-        "focus": "Converting years into seconds",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L299"
-      },
-      {
-        "id": "source-23",
-        "kind": "source",
-        "title": "Exercise 23",
-        "focus": "Printing a results table",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/03_Day_Operators/03_operators.md#L306"
       }
     ]
   },
@@ -657,7 +177,7 @@
     "day": 4,
     "title": "Strings",
     "summary": "Strings are immutable. Slicing uses start-inclusive and stop-exclusive indexes.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md",
+    "source": "https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str",
     "guide": {
       "concept": "A string is a sequence of characters. Indexes find individual characters and string methods produce new strings.",
       "build": "A text transformer that can find, split, clean, and format names and sentences.",
@@ -708,294 +228,6 @@
         "starter": "record = '  cedar tray | small | 7,5 '\n# Clean the three fields and print a single price card.",
         "expected": "Cedar Tray (small) - $7.50",
         "hint": "Assign name, size, and price from record.split('|'). Use strip(), title(), replace(), and the :.2f format specifier."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Joining four words",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L537"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 2",
-        "focus": "Joining three words",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L538"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 3",
-        "focus": "Naming a string value",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L539"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 4",
-        "focus": "Displaying a stored value",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L540"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 5",
-        "focus": "Counting characters",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L541"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Exercise 6",
-        "focus": "Converting to uppercase",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L542"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Exercise 7",
-        "focus": "Converting to lowercase",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L543"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Exercise 8",
-        "focus": "Comparing three case transformations",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L544"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Exercise 9",
-        "focus": "Slicing the leading word",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L545"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Exercise 10",
-        "focus": "Locating a substring",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L546"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Exercise 11",
-        "focus": "Replacing a word",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L547"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Exercise 12",
-        "focus": "Replacing the end of a phrase",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L548"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Exercise 13",
-        "focus": "Splitting on spaces",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L549"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Exercise 14",
-        "focus": "Splitting a comma-separated list",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L550"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Exercise 15",
-        "focus": "Reading the first character",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L551"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Exercise 16",
-        "focus": "Finding the last valid index",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L552"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Exercise 17",
-        "focus": "Reading a specific character",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L553"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Exercise 18",
-        "focus": "Building a three-letter acronym",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L554"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Exercise 19",
-        "focus": "Abbreviating a second name",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L555"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Exercise 20",
-        "focus": "Finding a first character occurrence",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L556"
-      },
-      {
-        "id": "source-21",
-        "kind": "source",
-        "title": "Exercise 21",
-        "focus": "Locating a different character",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L557"
-      },
-      {
-        "id": "source-22",
-        "kind": "source",
-        "title": "Exercise 22",
-        "focus": "Searching from the right",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L558"
-      },
-      {
-        "id": "source-23",
-        "kind": "source",
-        "title": "Exercise 23",
-        "focus": "Finding the first repeated word",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L559"
-      },
-      {
-        "id": "source-24",
-        "kind": "source",
-        "title": "Exercise 24",
-        "focus": "Finding its last occurrence",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L560"
-      },
-      {
-        "id": "source-25",
-        "kind": "source",
-        "title": "Exercise 25",
-        "focus": "Slicing the repeated phrase",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L561"
-      },
-      {
-        "id": "source-26",
-        "kind": "source",
-        "title": "Exercise 26",
-        "focus": "Locating the substring again",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L562"
-      },
-      {
-        "id": "source-27",
-        "kind": "source",
-        "title": "Exercise 27",
-        "focus": "Extracting the repeated section",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L563"
-      },
-      {
-        "id": "source-28",
-        "kind": "source",
-        "title": "Exercise 28",
-        "focus": "Checking a prefix",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L564"
-      },
-      {
-        "id": "source-29",
-        "kind": "source",
-        "title": "Exercise 29",
-        "focus": "Checking a case-sensitive suffix",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L565"
-      },
-      {
-        "id": "source-30",
-        "kind": "source",
-        "title": "Exercise 30",
-        "focus": "Trimming leading and trailing spaces",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L566"
-      },
-      {
-        "id": "source-31",
-        "kind": "source",
-        "title": "Exercise 31",
-        "focus": "Testing variable-name syntax",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L567"
-      },
-      {
-        "id": "source-32",
-        "kind": "source",
-        "title": "Exercise 32",
-        "focus": "Joining library names",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L570"
-      },
-      {
-        "id": "source-33",
-        "kind": "source",
-        "title": "Exercise 33",
-        "focus": "Adding a line break",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L571"
-      },
-      {
-        "id": "source-34",
-        "kind": "source",
-        "title": "Exercise 34",
-        "focus": "Aligning text with tabs",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L576"
-      },
-      {
-        "id": "source-35",
-        "kind": "source",
-        "title": "Exercise 35",
-        "focus": "Formatting a computation",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L581"
-      },
-      {
-        "id": "source-36",
-        "kind": "source",
-        "title": "Exercise 36",
-        "focus": "Formatting a set of equations",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/04_Day_Strings/04_strings.md#L589"
       }
     ]
   },
@@ -1003,7 +235,7 @@
     "day": 5,
     "title": "Lists",
     "summary": "Lists retain order and can grow. append() modifies the list in place.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md",
+    "source": "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists",
     "guide": {
       "concept": "A list is ordered and editable. A slice returns a new list, while methods such as append() and sort() modify the original.",
       "build": "A company list that you can edit, sort, split, and analyze.",
@@ -1054,254 +286,6 @@
         "starter": "picks = ['sleeve', 'box', 'sleeve', 'insert']\nfollow_up = ['label', 'bag']\n# Build the revised list and print the three results.",
         "expected": "Sleeves 1\n['bag', 'box', 'insert', 'label', 'sleeve']\n['sleeve', 'box', 'sleeve', 'insert']",
         "hint": "Start with picks.copy(), then call remove(), extend(), and sort() on the copy. Call count() on that same list."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Starting with an empty list",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L533"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2",
-        "focus": "Creating a longer list",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L534"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3",
-        "focus": "Counting list items",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L535"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4",
-        "focus": "Selecting first, middle, and last values",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L536"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5",
-        "focus": "Storing mixed types",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L537"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 1 · Exercise 6",
-        "focus": "Building a company roster",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L538"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 1 · Exercise 7",
-        "focus": "Inspecting the roster",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L539"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 1 · Exercise 8",
-        "focus": "Counting company entries",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L540"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 1 · Exercise 9",
-        "focus": "Finding companies by position",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L541"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 1 · Exercise 10",
-        "focus": "Updating an existing entry",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L542"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 1 · Exercise 11",
-        "focus": "Appending a company",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L543"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 1 · Exercise 12",
-        "focus": "Inserting at a position",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L544"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 1 · Exercise 13",
-        "focus": "Capitalizing a single entry",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L545"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 1 · Exercise 14",
-        "focus": "Joining company names into text",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L546"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 1 · Exercise 15",
-        "focus": "Checking membership",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L547"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Level 1 · Exercise 16",
-        "focus": "Sorting names",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L548"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Level 1 · Exercise 17",
-        "focus": "Reversing list order",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L549"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Level 1 · Exercise 18",
-        "focus": "Slicing the first three entries",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L550"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Level 1 · Exercise 19",
-        "focus": "Slicing the last three entries",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L551"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Level 1 · Exercise 20",
-        "focus": "Slicing middle entries",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L552"
-      },
-      {
-        "id": "source-21",
-        "kind": "source",
-        "title": "Level 1 · Exercise 21",
-        "focus": "Removing the first entry",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L553"
-      },
-      {
-        "id": "source-22",
-        "kind": "source",
-        "title": "Level 1 · Exercise 22",
-        "focus": "Removing middle entries",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L554"
-      },
-      {
-        "id": "source-23",
-        "kind": "source",
-        "title": "Level 1 · Exercise 23",
-        "focus": "Removing the last entry",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L555"
-      },
-      {
-        "id": "source-24",
-        "kind": "source",
-        "title": "Level 1 · Exercise 24",
-        "focus": "Clearing a list in place",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L556"
-      },
-      {
-        "id": "source-25",
-        "kind": "source",
-        "title": "Level 1 · Exercise 25",
-        "focus": "Deleting a variable",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L557"
-      },
-      {
-        "id": "source-26",
-        "kind": "source",
-        "title": "Level 1 · Exercise 26",
-        "focus": "Combining two lists",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L558"
-      },
-      {
-        "id": "source-27",
-        "kind": "source",
-        "title": "Level 1 · Exercise 27",
-        "focus": "Copying a list before editing it",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L565"
-      },
-      {
-        "id": "source-28",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Summarizing a set of ages",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L569"
-      },
-      {
-        "id": "source-29",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Finding the middle of a dataset",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L582"
-      },
-      {
-        "id": "source-30",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Splitting a dataset into halves",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L583"
-      },
-      {
-        "id": "source-31",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Unpacking a list into several groups",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/05_Day_Lists/05_lists.md#L584"
       }
     ],
     "traceTitle": "Append a reading",
@@ -1324,7 +308,7 @@
     "day": 6,
     "title": "Tuples",
     "summary": "A tuple is an ordered collection that you cannot change in place. Unpacking gives names to its elements.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/06_Day_Tuples/06_tuples.md",
+    "source": "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences",
     "guide": {
       "concept": "A tuple holds ordered values that stay fixed. You can read or unpack its values and build a new tuple from old ones.",
       "build": "A family roster and a food inventory with named values unpacked from each tuple.",
@@ -1375,102 +359,6 @@
         "starter": "route = ('Pier', 'Market', 'Garden')\n# Make a new route and keep the published route intact.",
         "expected": "('Pier', 'Museum', 'Garden', 'Depot')\n('Museum', 'Garden')\n('Pier', 'Market', 'Garden')",
         "hint": "Use list(route) while editing and tuple(editable) when finished. A slice ending at -1 excludes the last item."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Creating an empty tuple",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/06_Day_Tuples/06_tuples.md#L230"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2",
-        "focus": "Grouping siblings into tuples",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/06_Day_Tuples/06_tuples.md#L231"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3",
-        "focus": "Combining family tuples",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/06_Day_Tuples/06_tuples.md#L232"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4",
-        "focus": "Counting tuple entries",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/06_Day_Tuples/06_tuples.md#L233"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5",
-        "focus": "Building a new tuple with parents",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/06_Day_Tuples/06_tuples.md#L234"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Unpacking the family roster",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/06_Day_Tuples/06_tuples.md#L238"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Combining three food groups",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/06_Day_Tuples/06_tuples.md#L239"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Converting an immutable tuple to a list",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/06_Day_Tuples/06_tuples.md#L240"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Selecting the middle values",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/06_Day_Tuples/06_tuples.md#L241"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Slicing from both ends",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/06_Day_Tuples/06_tuples.md#L242"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Deleting a tuple reference",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/06_Day_Tuples/06_tuples.md#L243"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Checking tuple membership",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/06_Day_Tuples/06_tuples.md#L244"
       }
     ]
   },
@@ -1478,7 +366,7 @@
     "day": 7,
     "title": "Sets",
     "summary": "A set keeps unique values. Intersection finds members shared by both sets.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md",
+    "source": "https://docs.python.org/3/tutorial/datastructures.html#sets",
     "guide": {
       "concept": "A set tracks membership without duplicates. Its operations answer questions about which items are shared or exclusive.",
       "build": "A comparison of two collections and a count of unique words in a sentence.",
@@ -1529,126 +417,6 @@
         "starter": "morning = ['Eli', 'Jo', 'Eli', 'Min']\nafternoon = ['Jo', 'Rae', 'Min', 'Rae']\n# Report shared and exclusive attendance.",
         "expected": "Unique guests 4\nBoth Jo Min\nOne only Eli Rae",
         "hint": "Use union for everyone, intersection for both sessions, and symmetric difference for exactly one."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Counting distinct entries",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L411"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2",
-        "focus": "Adding one member",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L412"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3",
-        "focus": "Adding several members",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L413"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4",
-        "focus": "Removing a member",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L414"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5",
-        "focus": "Comparing remove and discard",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L415"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Finding a union",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L419"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2",
-        "focus": "Finding shared members",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L420"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 2 · Exercise 3",
-        "focus": "Testing whether one set fits in another",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L421"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 2 · Exercise 4",
-        "focus": "Checking for no shared members",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L422"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 2 · Exercise 5",
-        "focus": "Testing union order",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L423"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 2 · Exercise 6",
-        "focus": "Finding exclusive members",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L424"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 2 · Exercise 7",
-        "focus": "Deleting set references",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L425"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Measuring how many duplicates were removed",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L429"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 3 · Exercise 2",
-        "focus": "Comparing collection types",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L430"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 3 · Exercise 3",
-        "focus": "Counting unique words",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/07_Day_Sets/07_sets.md#L431"
       }
     ]
   },
@@ -1656,7 +424,7 @@
     "day": 8,
     "title": "Dictionaries",
     "summary": "Dictionaries map unique keys to values. get() can provide a default for missing keys.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/08_Day_Dictionaries/08_dictionaries.md",
+    "source": "https://docs.python.org/3/tutorial/datastructures.html#dictionaries",
     "guide": {
       "concept": "A dictionary stores relationships between keys and values. A value can itself be a list or dictionary.",
       "build": "A student record with editable skills and a small count of readings per sensor.",
@@ -1707,101 +475,6 @@
         "starter": "morning = {'postcard': 5, 'sticker': 4}\nafternoon = {'postcard': 3, 'pin': 2}\n# Merge the tallies without treating a repeated item as a replacement.",
         "expected": "Items 3\nTotal units 14\npostcard, sticker, pin",
         "hint": "Use get(key, 0) when adding a count. sum() can add a dictionary's values view."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Starting an empty record",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/08_Day_Dictionaries/08_dictionaries.md#L328"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 2",
-        "focus": "Adding named fields",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/08_Day_Dictionaries/08_dictionaries.md#L329"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 3",
-        "focus": "Building a student profile",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/08_Day_Dictionaries/08_dictionaries.md#L330"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 4",
-        "focus": "Counting dictionary keys",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/08_Day_Dictionaries/08_dictionaries.md#L331"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 5",
-        "focus": "Inspecting a nested value",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/08_Day_Dictionaries/08_dictionaries.md#L332"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Exercise 6",
-        "focus": "Updating a skill list",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/08_Day_Dictionaries/08_dictionaries.md#L333"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Exercise 7",
-        "focus": "Extracting keys",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/08_Day_Dictionaries/08_dictionaries.md#L334"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Exercise 8",
-        "focus": "Extracting values",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/08_Day_Dictionaries/08_dictionaries.md#L335"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Exercise 9",
-        "focus": "Making key-value pairs",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/08_Day_Dictionaries/08_dictionaries.md#L336"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Exercise 10",
-        "focus": "Removing a field",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/08_Day_Dictionaries/08_dictionaries.md#L337"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Exercise 11",
-        "focus": "Deleting a dictionary reference",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/08_Day_Dictionaries/08_dictionaries.md#L338"
-      },
-      {
-        "id": "bonus",
-        "kind": "source",
-        "title": "Sensor histogram",
-        "prompt": "Which sensor reported most often? Print the sensor name using counts and max().",
-        "optional": true
       }
     ]
   },
@@ -1809,7 +482,7 @@
     "day": 9,
     "title": "Conditionals",
     "summary": "An if branch runs only when its condition is true. elif checks another condition after an earlier branch fails.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/09_Day_Conditionals/09_conditionals.md",
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#if-statements",
     "guide": {
       "concept": "A conditional picks a branch using a Boolean test. Test boundaries carefully because an equality can belong to either neighboring range.",
       "build": "An age comparison, a score classifier, and other programs that respond differently to different input.",
@@ -1860,62 +533,6 @@
         "starter": "zone = 'local'\nweight_kg = 2\nexpress = True\n# Choose the base fee, apply express pricing, and print the quote.",
         "expected": "Zone local\nFee $7",
         "hint": "Use one conditional for the zone and a nested one for the local weight rule. Handle the express surcharge after choosing the base fee."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Building an age gate",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/09_Day_Conditionals/09_conditionals.md#L207"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2",
-        "focus": "Comparing two ages",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/09_Day_Conditionals/09_conditionals.md#L217"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3",
-        "focus": "Comparing two input numbers",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/09_Day_Conditionals/09_conditionals.md#L224"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Classifying a score",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/09_Day_Conditionals/09_conditionals.md#L234"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2",
-        "focus": "Mapping a month to a season",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/09_Day_Conditionals/09_conditionals.md#L244"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 2 · Exercise 3",
-        "focus": "Branching on list membership",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/09_Day_Conditionals/09_conditionals.md#L249"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Checking fields in a profile",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/09_Day_Conditionals/09_conditionals.md#L259"
       }
     ]
   },
@@ -1923,10 +540,10 @@
     "day": 10,
     "title": "Loops",
     "summary": "A for loop visits each item. An accumulator keeps a running value across iterations.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md",
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#for-statements",
     "guide": {
       "concept": "A loop repeats a block. A running total or count lets the work from one iteration carry into the next.",
-      "build": "Number patterns, running totals, and summaries of the country dataset.",
+      "build": "Number patterns, running totals, and batch summaries that stop or skip on special values.",
       "check": "Follow one loop by hand for a very short list before checking a larger one.",
       "ideas": [
         "Use for to visit items and while to repeat while a condition holds.",
@@ -1974,134 +591,6 @@
         "starter": "readings = [6, 0, 4, 'STOP', 9]\ncount = 0\ntotal = 0\n# Process the batch and print the two totals.",
         "expected": "Readings 2\nTotal 10",
         "hint": "Test for 'STOP' with break before adding numbers, then use continue to skip zeros."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Counting upward in two ways",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L393"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2",
-        "focus": "Counting downward in two ways",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L394"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3",
-        "focus": "Growing a triangle one row at a time",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L395"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4",
-        "focus": "Using nested loops for a grid",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L407"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5",
-        "focus": "Generating a number pattern",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L420"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 1 · Exercise 6",
-        "focus": "Visiting each library name",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L436"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 1 · Exercise 7",
-        "focus": "Filtering even numbers",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L437"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 1 · Exercise 8",
-        "focus": "Filtering odd numbers",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L438"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Accumulating a total",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L442"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2",
-        "focus": "Tracking two totals at once",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L448"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Filtering country names",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L456"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Reversing a list through iteration",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L457"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Reading structured country records",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L458"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Counting distinct languages",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L459"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 3 · Exercise 2",
-        "focus": "Ranking languages by frequency",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L460"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Level 3 · Exercise 3",
-        "focus": "Ranking countries by population",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/10_Day_Loops/10_loops.md#L461"
       }
     ],
     "traceTitle": "Follow the running total",
@@ -2132,7 +621,7 @@
     "day": 11,
     "title": "Functions",
     "summary": "A function separates inputs from behavior. return supplies a result to the caller.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md",
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
     "guide": {
       "concept": "A function packages a calculation or decision into something you can call repeatedly. A returned value can become the input to another function.",
       "build": "A collection of small reusable functions with simple inputs and clear return values.",
@@ -2183,221 +672,6 @@
         "starter": "def subtotal(items):\n    pass\n\ndef invoice(items, discount=0):\n    pass\n\norder = [(2, 3.50), (3, 1.25)]\nprint(invoice(order))\nprint(invoice(order, discount=2))",
         "expected": "$10.75\n$8.75",
         "hint": "Unpack quantity and price during a loop over items. Format the amount using :.2f after applying the discount."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Returning the sum of two inputs",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L422"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2",
-        "focus": "Turning a circle formula into a function",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L423"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3",
-        "focus": "Accepting a variable number of values",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L424"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4",
-        "focus": "Writing a temperature converter",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L425"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5",
-        "focus": "Returning a season from a month",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L426"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 1 · Exercise 6",
-        "focus": "Calculating slope in a reusable function",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L427"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 1 · Exercise 7",
-        "focus": "Finding quadratic roots",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L428"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 1 · Exercise 8",
-        "focus": "Printing each list element",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L429"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 1 · Exercise 9",
-        "focus": "Returning reversed data",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L430"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 1 · Exercise 10",
-        "focus": "Transforming each list value",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L439"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 1 · Exercise 11",
-        "focus": "Adding a list item",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L440"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 1 · Exercise 12",
-        "focus": "Removing a list item",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L450"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 1 · Exercise 13",
-        "focus": "Accumulating an inclusive range",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L459"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 1 · Exercise 14",
-        "focus": "Summing odd numbers",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L467"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 1 · Exercise 15",
-        "focus": "Summing even numbers",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L468"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Counting odd and even values",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L472"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Calculating a factorial",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L480"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Detecting empty input",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L481"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Breaking descriptive statistics into functions",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L482"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Using a default parameter",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L483"
-      },
-      {
-        "id": "source-21",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Collecting named arguments",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L491"
-      },
-      {
-        "id": "source-22",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Testing primality",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L502"
-      },
-      {
-        "id": "source-23",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Checking for duplicates",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L503"
-      },
-      {
-        "id": "source-24",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Checking consistent types",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L504"
-      },
-      {
-        "id": "source-25",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Validating a Python name",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L505"
-      },
-      {
-        "id": "source-26",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Summarizing countries through reusable functions",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/11_Day_Functions/11_functions.md#L506"
-      },
-      {
-        "id": "bonus",
-        "kind": "source",
-        "title": "Normalize telemetry",
-        "prompt": "Write normalize(value, maximum) and check that normalize(30, 60) returns 0.5.",
-        "optional": true
       }
     ],
     "traceTitle": "Trace a function call",
@@ -2420,7 +694,7 @@
     "day": 12,
     "title": "Modules",
     "summary": "An import lets a program reuse functions and constants defined elsewhere.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/12_Day_Modules/12_modules.md",
+    "source": "https://docs.python.org/3/tutorial/modules.html",
     "guide": {
       "concept": "A module makes code available to another file. The random module offers tools for choosing, sampling, and shuffling values.",
       "build": "Generators for IDs and colors and functions that shuffle or sample values.",
@@ -2474,70 +748,6 @@
         "starter": "sample_size = 5\nseed = 12\n# Sample labels and print three checks.",
         "expected": "Sample size 5\nUnique 5\nUppercase True",
         "hint": "The sample comes back as a list. Compare len(sample) with len(set(sample)), and use ''.join(sample).isupper() to check case."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Generating a short random ID",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/12_Day_Modules/12_modules.md#L254"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2",
-        "focus": "Generating a user-specified set of IDs",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/12_Day_Modules/12_modules.md#L259"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3",
-        "focus": "Choosing RGB channel values",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/12_Day_Modules/12_modules.md#L278"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Generating hexadecimal colors",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/12_Day_Modules/12_modules.md#L287"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Generating multiple RGB colors",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/12_Day_Modules/12_modules.md#L288"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Offering a choice of color formats",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/12_Day_Modules/12_modules.md#L289"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Shuffling a collection",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/12_Day_Modules/12_modules.md#L300"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Sampling without duplicates",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/12_Day_Modules/12_modules.md#L301"
       }
     ]
   },
@@ -2545,7 +755,7 @@
     "day": 13,
     "title": "List comprehensions",
     "summary": "A comprehension builds a list by transforming and optionally filtering values.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/13_Day_List_comprehension/13_list_comprehension.md",
+    "source": "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions",
     "guide": {
       "concept": "A comprehension combines iteration, transformation, and optional filtering in a single expression.",
       "build": "A few compact transformations that filter numbers, flatten nested data, and reshape records.",
@@ -2596,62 +806,6 @@
         "starter": "menu = [('mint', 300, True), ('berry', 450, False), ('ginger', 250, True)]\ndiscount_cents = 50\n# Filter, transform, and sort the promotion menu.",
         "expected": "[('ginger', 200), ('mint', 250)]",
         "hint": "Unpack name, price, and in_stock in the comprehension. Build a two-part tuple in the expression before the for clause."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Filtering nonpositive values",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/13_Day_List_comprehension/13_list_comprehension.md#L158"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 2",
-        "focus": "Flattening nested lists",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/13_Day_List_comprehension/13_list_comprehension.md#L162"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 3",
-        "focus": "Building tuples with a comprehension",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/13_Day_List_comprehension/13_list_comprehension.md#L171"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 4",
-        "focus": "Flattening country data",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/13_Day_List_comprehension/13_list_comprehension.md#L185"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 5",
-        "focus": "Turning country data into dictionaries",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/13_Day_List_comprehension/13_list_comprehension.md#L191"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Exercise 6",
-        "focus": "Combining nested names into strings",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/13_Day_List_comprehension/13_list_comprehension.md#L199"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Exercise 7",
-        "focus": "Expressing a short formula with lambda",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/13_Day_List_comprehension/13_list_comprehension.md#L205"
       }
     ]
   },
@@ -2659,10 +813,10 @@
     "day": 14,
     "title": "Higher-order functions",
     "summary": "Functions can be passed to other functions. A key function tells sorted() what to compare.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md",
+    "source": "https://docs.python.org/3/howto/functional.html",
     "guide": {
       "concept": "In Python, functions can be passed around as values. A higher-order function uses another function to decide what to transform, keep, or combine.",
-      "build": "A country-data pipeline using map(), filter(), and reduce(), plus comparisons to ordinary loops.",
+      "build": "A data pipeline that transforms, keeps, and combines records with map(), filter(), and reduce().",
       "check": "Try three small entries and inspect the result after each stage.",
       "ideas": [
         "map() transforms items, filter() selects items, and reduce() combines them into one result.",
@@ -2710,182 +864,6 @@
         "starter": "from functools import reduce\n\ngross_kg = [9, 3, 7, 4, 6]\ncrate_kg = 1\n# Filter accepted loads, adjust each weight, and calculate the total.",
         "expected": "[8, 6, 5]\nNet kg 19",
         "hint": "After collecting the map() result into a list, use the list for both prints. The reducing function receives a total and the next weight."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Comparing map, filter, and reduce",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L336"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2",
-        "focus": "Comparing three function patterns",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L337"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3",
-        "focus": "Preparing a named callback",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L338"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4",
-        "focus": "Iterating country names",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L339"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 5",
-        "focus": "Iterating personal names",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L340"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 1 · Exercise 6",
-        "focus": "Iterating numbers",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L341"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Uppercasing countries with map",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L345"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Squaring inputs with map",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L346"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Uppercasing names with map",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L347"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Matching a place-name fragment",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L348"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Filtering exact-length names",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L349"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Filtering minimum-length names",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L350"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Filtering by first letter",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L351"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Combining iterator stages",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L352"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Selecting values by type",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L353"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Reducing numbers to a sum",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L354"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Combining country names in one string",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L355"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Grouping countries by suffix",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L356"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Counting countries by initial",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L357"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2",
-        "focus": "Selecting the first ten records",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L358"
-      },
-      {
-        "id": "source-21",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Selecting the last ten records",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L359"
-      },
-      {
-        "id": "source-22",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Summarizing structured country data",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/14_Day_Higher_order_functions/14_higher_order_functions.md#L363"
       }
     ]
   },
@@ -2893,7 +871,7 @@
     "day": 15,
     "title": "Python errors",
     "summary": "An exception name narrows down what failed. Read the failing line and inspect the values on that line.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/15_Day_Python_type_errors/15_python_type_errors.md",
+    "source": "https://docs.python.org/3/tutorial/errors.html",
     "guide": {
       "concept": "A traceback shows which code ran before an error. Start by finding the error type and the line that triggered it.",
       "build": "A collection of deliberately broken expressions and corrected versions.",
@@ -2944,14 +922,6 @@
         "starter": "readings = [('A', '12', 3), ('B', 'offline', 3), ('C', None, 2), ('D', '6', 0), ('E', '8', 2)]\n# Process every record and diagnose the invalid ones.",
         "expected": "A 4.0\nB ValueError\nC TypeError\nD ZeroDivisionError\nE 4.0",
         "hint": "Put conversion and division inside the same try block. Catch a tuple of exception classes and read the caught object's type name."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Reproducing and diagnosing the lesson errors",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/15_Day_Python_type_errors/15_python_type_errors.md#L357"
       }
     ]
   },
@@ -2959,7 +929,7 @@
     "day": 16,
     "title": "Date and time",
     "summary": "Date objects support arithmetic with timedeltas, including across month boundaries.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/16_Day_Python_date_time/16_python_datetime.md",
+    "source": "https://docs.python.org/3/library/datetime.html",
     "guide": {
       "concept": "Dates store calendar information rather than just text. Format a date to display it or parse a string to work with it.",
       "build": "A timestamp display, a date parser, and a calculation of days between dates.",
@@ -3010,54 +980,6 @@
         "starter": "from datetime import datetime, timedelta\n\nopens_at = \"2027-03-04 09:45\"\ncloses_at = \"2027-03-04 11:15\"\ncleaning_minutes = 25\n# Calculate the timetable and print all three lines in order.",
         "expected": "Studio opens: 09:45\nBookable again: 11:40\nMinutes open: 90",
         "hint": "Use timedelta(minutes=cleaning_minutes) for the cleanup. Divide the duration's total_seconds() by 60 for total minutes."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Reading the current time and its fields",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/16_Day_Python_date_time/16_python_datetime.md#L196"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 2",
-        "focus": "Formatting a timestamp",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/16_Day_Python_date_time/16_python_datetime.md#L197"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 3",
-        "focus": "Parsing a date string",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/16_Day_Python_date_time/16_python_datetime.md#L198"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 4",
-        "focus": "Measuring time until a calendar boundary",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/16_Day_Python_date_time/16_python_datetime.md#L199"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 5",
-        "focus": "Measuring time since an epoch",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/16_Day_Python_date_time/16_python_datetime.md#L200"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Exercise 6",
-        "focus": "Identifying useful dates in an application",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/16_Day_Python_date_time/16_python_datetime.md#L201"
       }
     ]
   },
@@ -3065,7 +987,7 @@
     "day": 17,
     "title": "Exception handling",
     "summary": "Catch the exception you can recover from. Keep the normal path visible.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/17_Day_Exception_handling/17_exception_handling.md",
+    "source": "https://docs.python.org/3/tutorial/errors.html#handling-exceptions",
     "guide": {
       "concept": "Exceptions describe failures while a program is running. A handler can recover from an expected failure and let unexpected ones stay visible.",
       "build": "A conversion attempt that handles bad input and an unpacking exercise that separates fixed values from a variable-length group.",
@@ -3116,14 +1038,6 @@
         "starter": "shifts = [\"Morning\", \"Afternoon\", \"Evening\"]\nentries = [\"14\", \"closed\", \"7\"]\n# Pair the values, number them, and format a line for each shift.",
         "expected": "1. Morning: 14\n2. Afternoon: unknown\n3. Evening: 7",
         "hint": "Each enumerate() item has a number plus the tuple created by zip(). Unpack both levels in the loop header."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Unpacking a variable-length group with starred assignment",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/17_Day_Exception_handling/17_exception_handling.md#L302"
       }
     ]
   },
@@ -3131,7 +1045,7 @@
     "day": 18,
     "title": "Regular expressions",
     "summary": "Regular expressions match text patterns. findall() returns all non-overlapping matches.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/18_Day_Regular_expressions/18_regular_expressions.md",
+    "source": "https://docs.python.org/3/howto/regex.html",
     "guide": {
       "concept": "A regular expression describes the shape of a text match. Start with positive and negative examples before writing a pattern.",
       "build": "Patterns that extract numbers, clean text, and count matching words.",
@@ -3182,38 +1096,6 @@
         "starter": "import re\nfrom collections import Counter\n\nnote = \"Marked #Trail, #BIRDS and #trail before the #rain. #Birds again.\"\n# Extract, count, and print the tags.",
         "expected": "#birds: 2\n#rain: 1\n#trail: 2",
         "hint": "Lowercase the note and capture the letters after #. Counter counts the captured strings, and sorted() orders the tag keys."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Counting repeated words in text",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/18_Day_Regular_expressions/18_regular_expressions.md#L393"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2",
-        "focus": "Extracting signed numbers and comparing positions",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/18_Day_Regular_expressions/18_regular_expressions.md#L426"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Matching an identifier shape",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/18_Day_Regular_expressions/18_regular_expressions.md#L436"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 3 · Exercise 1",
-        "focus": "Cleaning text before ranking words",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/18_Day_Regular_expressions/18_regular_expressions.md#L447"
       }
     ]
   },
@@ -3221,11 +1103,11 @@
     "day": 19,
     "title": "File handling",
     "summary": "A with block closes a file when you leave the block. Encoding determines how text is decoded.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md",
+    "source": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files",
     "guide": {
       "concept": "Files retain data after a program exits. Reading plain text, JSON, and CSV gives your code three different shapes of input.",
       "build": "Programs that read saved data and report counts, frequent words, or filtered rows.",
-      "check": "Start with a tiny file whose answers you can count by hand, then try the original dataset.",
+      "check": "Start with a tiny file whose answers you can count by hand, then scale up to a larger file.",
       "ideas": [
         "Use with open(...) to close a file automatically. Choose read, write, or append mode.",
         "json.load() parses JSON, while csv.reader() and csv.DictReader() read rows from CSV.",
@@ -3275,166 +1157,6 @@
         "starter": "import csv\nimport json\nfrom io import StringIO\n\nsource = StringIO('item,count\\nPaper,11\\nTape,4\\nFolders,7\\n')\n# Convert the rows, write the file, read it back, and report totals.",
         "expected": "Rows: 3\nTotal units: 22",
         "hint": "Build your list from DictReader rows and convert count with int() before dumping the JSON."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Writing reusable text-file counters",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L415"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Running the counters on the first speech",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L416"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2",
-        "focus": "Checking the second speech",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L417"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3",
-        "focus": "Checking the third speech",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L418"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Level 1 · Exercise 4",
-        "focus": "Checking the fourth speech",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L419"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Level 1 · Exercise 2",
-        "focus": "Ranking languages from JSON",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L420"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Level 1 · Exercise 3",
-        "focus": "Ranking population from JSON",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L444"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Extracting sender addresses",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L475"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2",
-        "focus": "Writing a word-frequency function",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L476"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Level 2 · Exercise 3",
-        "focus": "Reusing the function across files",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L502"
-      },
-      {
-        "id": "source-11",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Ranking words in the first speech",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L503"
-      },
-      {
-        "id": "source-12",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2",
-        "focus": "Ranking words in the second speech",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L504"
-      },
-      {
-        "id": "source-13",
-        "kind": "source",
-        "title": "Level 2 · Exercise 3",
-        "focus": "Ranking words in the third speech",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L505"
-      },
-      {
-        "id": "source-14",
-        "kind": "source",
-        "title": "Level 2 · Exercise 4",
-        "focus": "Ranking words in the fourth speech",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L506"
-      },
-      {
-        "id": "source-15",
-        "kind": "source",
-        "title": "Level 2 · Exercise 4",
-        "focus": "Comparing two texts",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L507"
-      },
-      {
-        "id": "source-16",
-        "kind": "source",
-        "title": "Level 2 · Exercise 5",
-        "focus": "Ranking words in a longer book",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L508"
-      },
-      {
-        "id": "source-17",
-        "kind": "source",
-        "title": "Level 2 · Exercise 6",
-        "focus": "Reading a news dataset",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L509"
-      },
-      {
-        "id": "source-18",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Counting Python mentions",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L510"
-      },
-      {
-        "id": "source-19",
-        "kind": "source",
-        "title": "Level 2 · Exercise 2",
-        "focus": "Counting JavaScript mentions",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L511"
-      },
-      {
-        "id": "source-20",
-        "kind": "source",
-        "title": "Level 2 · Exercise 3",
-        "focus": "Distinguishing Java from JavaScript",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/19_Day_File_handling/19_file_handling.md#L512"
       }
     ]
   },
@@ -3442,7 +1164,7 @@
     "day": 20,
     "title": "Package management",
     "summary": "pip installs packages for the selected Python interpreter. A requirements file records the dependencies a project needs.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/20_Day_Python_package_manager/20_python_package_manager.md",
+    "source": "https://packaging.python.org/en/latest/tutorials/installing-packages/",
     "guide": {
       "concept": "Packages are code you install from outside the Python standard library. A dependency file records the packages a project needs to run.",
       "build": "An isolated project that installs a package and uses it to obtain and summarize data.",
@@ -3499,86 +1221,6 @@
         "title": "Install and list a dependency",
         "prompt": "Create a folder and run python -m venv .venv. Activate it, then run python -m pip install requests and python -m pip freeze > requirements.txt.",
         "verify": "Run python -m pip show requests. The output includes Name: requests. Open requirements.txt and locate a pinned requests version."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Fetching and counting words in a book",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/20_Day_Python_package_manager/20_python_package_manager.md#L446"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 2",
-        "focus": "Fetching cat breed records",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/20_Day_Python_package_manager/20_python_package_manager.md#L447"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Summarizing breed weights",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/20_Day_Python_package_manager/20_python_package_manager.md#L448"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 2",
-        "focus": "Summarizing breed lifespans",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/20_Day_Python_package_manager/20_python_package_manager.md#L449"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 3",
-        "focus": "Counting cat breeds by country",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/20_Day_Python_package_manager/20_python_package_manager.md#L450"
-      },
-      {
-        "id": "source-6",
-        "kind": "source",
-        "title": "Exercise 3",
-        "focus": "Fetching country data",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/20_Day_Python_package_manager/20_python_package_manager.md#L451"
-      },
-      {
-        "id": "source-7",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Ranking countries by area",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/20_Day_Python_package_manager/20_python_package_manager.md#L452"
-      },
-      {
-        "id": "source-8",
-        "kind": "source",
-        "title": "Exercise 2",
-        "focus": "Ranking languages by frequency",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/20_Day_Python_package_manager/20_python_package_manager.md#L453"
-      },
-      {
-        "id": "source-9",
-        "kind": "source",
-        "title": "Exercise 3",
-        "focus": "Counting distinct languages",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/20_Day_Python_package_manager/20_python_package_manager.md#L454"
-      },
-      {
-        "id": "source-10",
-        "kind": "source",
-        "title": "Exercise 4",
-        "focus": "Finding and inspecting a public dataset",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/20_Day_Python_package_manager/20_python_package_manager.md#L455"
       }
     ]
   },
@@ -3586,7 +1228,7 @@
     "day": 21,
     "title": "Classes and objects",
     "summary": "A class describes behavior and instance data. self refers to the particular object receiving a method call.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/21_Day_Classes_and_objects/21_classes_and_objects.md",
+    "source": "https://docs.python.org/3/tutorial/classes.html",
     "guide": {
       "concept": "A class groups related state with the methods that read or change it. Separate instances can use the same methods while holding different values.",
       "build": "A counter, a statistics object, or an account that tracks its own income and expenses.",
@@ -3637,22 +1279,6 @@
         "starter": "class Workshop:\n    def __init__(self, name, capacity):\n        pass\n\n    def reserve(self, amount):\n        pass\n\ndrawing = Workshop(\"Drawing\", 3)\nweaving = Workshop(\"Weaving\", 4)\nreservations = [(drawing, 2), (drawing, 2), (weaving, 1)]\n# Apply the reservations and print the remaining capacities.",
         "expected": "Drawing: booked\nDrawing: declined\nWeaving: booked\nDrawing seats left: 1\nWeaving seats left: 3",
         "hint": "Put the capacity check before any subtraction, and read the name from the object returned by the loop."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Level 1 · Exercise 1",
-        "focus": "Building a statistics object",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/21_Day_Classes_and_objects/21_classes_and_objects.md#L327"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Level 2 · Exercise 1",
-        "focus": "Modeling an account with income and expenses",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/21_Day_Classes_and_objects/21_classes_and_objects.md#L363"
       }
     ]
   },
@@ -3660,7 +1286,7 @@
     "day": 22,
     "title": "Web scraping",
     "summary": "Parse the structure of HTML before extracting data. A saved page gives you a repeatable fixture.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/22_Day_Web_scraping/22_web_scraping.md",
+    "source": "https://docs.python.org/3/library/html.parser.html",
     "guide": {
       "concept": "Scraping reads the structure of a web page and selects the parts you need. Saved HTML makes extraction repeatable while you develop.",
       "build": "A script that extracts a title or table and writes structured data as JSON.",
@@ -3727,30 +1353,6 @@
         "title": "Extract page data",
         "prompt": "Create a virtual environment and install requests and beautifulsoup4. Fetch https://example.com and extract its title with BeautifulSoup. Set a request timeout.",
         "verify": "Run python scrape.py. It prints the title Example Domain. Save the HTML as a test fixture and confirm the parser works offline."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Extracting site content to a JSON file",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/22_Day_Web_scraping/22_web_scraping.md#L102"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Turning a web table into JSON records",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/22_Day_Web_scraping/22_web_scraping.md#L103"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 2",
-        "focus": "Extracting a reference table",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/22_Day_Web_scraping/22_web_scraping.md#L104"
       }
     ]
   },
@@ -3758,7 +1360,7 @@
     "day": 23,
     "title": "Virtual environments",
     "summary": "A virtual environment separates a project's interpreter and installed packages from other projects.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/23_Day_Virtual_environment/23_virtual_environment.md",
+    "source": "https://docs.python.org/3/library/venv.html",
     "guide": {
       "concept": "A virtual environment gives one project its own interpreter context and package directory.",
       "build": "An isolated Python workspace that you can activate and deactivate.",
@@ -3813,14 +1415,6 @@
         "title": "Check interpreter isolation",
         "prompt": "Run python -m venv .venv. Activate with .venv\\Scripts\\Activate.ps1 on PowerShell or source .venv/bin/activate on macOS/Linux.",
         "verify": "Run python -c \"import sys; print(sys.prefix != sys.base_prefix)\" inside the environment and after deactivate. Compare True and False."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Creating and activating a project environment",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/23_Day_Virtual_environment/23_virtual_environment.md#L110"
       }
     ]
   },
@@ -3828,7 +1422,7 @@
     "day": 24,
     "title": "Statistics",
     "summary": "A median is the middle value after sorting. It is less sensitive to a single large outlier than the mean.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/24_Day_Statistics/24_statistics.md",
+    "source": "https://docs.python.org/3/library/statistics.html",
     "guide": {
       "concept": "Summary statistics answer different questions. The median describes the middle value, while the mean uses the magnitude of every value.",
       "build": "A report that calculates several summaries for a small dataset.",
@@ -3885,14 +1479,6 @@
         "packages": [
           "numpy"
         ]
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Reproducing the descriptive statistics examples",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/24_Day_Statistics/24_statistics.md#L1236"
       }
     ]
   },
@@ -3900,7 +1486,7 @@
     "day": 25,
     "title": "Pandas",
     "summary": "A DataFrame stores named data columns. A boolean mask selects rows that meet a condition.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/25_Day_Pandas/25_pandas.md",
+    "source": "https://pandas.pydata.org/docs/user_guide/10min.html",
     "guide": {
       "concept": "A DataFrame is a table with named columns. You can select columns, filter rows, and inspect the table shape.",
       "build": "A small analysis that loads a CSV, previews it, and filters records by a condition.",
@@ -3970,46 +1556,6 @@
         "title": "Analyze a CSV with pandas",
         "prompt": "In a virtual environment install pandas. Create readings.csv with a value column and one reading per row. Load it with pandas.read_csv and select the values above 4.",
         "verify": "Run python analyze.py using 1, 4, 6, and 8 as the rows. It prints 2. Change one input and check that the count updates."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Loading the Hacker News CSV",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/25_Day_Pandas/25_pandas.md#L1205"
-      },
-      {
-        "id": "source-2",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Inspecting the head of a DataFrame",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/25_Day_Pandas/25_pandas.md#L1206"
-      },
-      {
-        "id": "source-3",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Inspecting the tail of a DataFrame",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/25_Day_Pandas/25_pandas.md#L1207"
-      },
-      {
-        "id": "source-4",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Selecting the title Series",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/25_Day_Pandas/25_pandas.md#L1208"
-      },
-      {
-        "id": "source-5",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Checking the DataFrame shape",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/25_Day_Pandas/25_pandas.md#L1209"
       }
     ]
   },
@@ -4017,7 +1563,7 @@
     "day": 26,
     "title": "Python on the web",
     "summary": "A route associates a method and a URL path with a handler. The handler produces a response.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/26_Day_Python_web/26_python_web.md",
+    "source": "https://flask.palletsprojects.com/en/stable/quickstart/",
     "guide": {
       "concept": "A web server maps requests to handlers. A handler responds with data, HTML, or an error status.",
       "build": "A Flask page with a route you can open locally and inspect from your terminal.",
@@ -4074,14 +1620,6 @@
         "title": "Run a Flask site",
         "prompt": "In a virtual environment install Flask. Create app.py with a Flask application and a GET route at / that returns Practice Lab. Run python -m flask --app app run.",
         "verify": "From a second terminal, run curl.exe -i http://127.0.0.1:5000/ (curl on macOS/Linux). Expect HTTP 200 and Practice Lab in the response body."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Building a local Flask application",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/26_Day_Python_web/26_python_web.md#L566"
       }
     ]
   },
@@ -4089,7 +1627,7 @@
     "day": 27,
     "title": "Python with MongoDB",
     "summary": "MongoDB stores documents with fields. A filter specifies which documents should be returned.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/27_Day_Python_with_mongodb/27_python_with_mongodb.md",
+    "source": "https://pymongo.readthedocs.io/en/stable/tutorial.html",
     "guide": {
       "concept": "A document database stores records with fields. A query filters the documents and returns the matches.",
       "build": "A collection of sample device documents and a filter for the devices that are active.",
@@ -4154,7 +1692,7 @@
     "day": 28,
     "title": "APIs",
     "summary": "An HTTP request includes a method and URL. Parse a JSON response before reading its fields.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/28_Day_API/28_API.md",
+    "source": "https://docs.python.org/3/library/json.html",
     "guide": {
       "concept": "An API defines how one program asks another for information. HTTP methods, status codes, and JSON bodies describe different parts of the exchange.",
       "build": "A small client that requests data, checks the status, and extracts a JSON field.",
@@ -4212,14 +1750,6 @@
         "title": "Read a JSON API",
         "prompt": "Install requests in a virtual environment. Fetch https://jsonplaceholder.typicode.com/todos/1 with a timeout and parse the JSON after checking the response status.",
         "verify": "Run python fetch_todo.py. Expect an integer id of 1. Test the failure path in a separate run by asking for a missing resource."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Explaining requests, responses, and status codes",
-        "prompt": "Open the original exercise for its inputs and requirements. Use the editor for short scripts or your local project for tasks involving files, packages, or a running service.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/28_Day_API/28_API.md#L158"
       }
     ]
   },
@@ -4227,7 +1757,7 @@
     "day": 29,
     "title": "Build an API with FastAPI",
     "summary": "Create typed routes and validate JSON before adding or updating records.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/29_Day_Building_API/29_building_API.md",
+    "source": "https://fastapi.tiangolo.com/tutorial/first-steps/",
     "guide": {
       "concept": "FastAPI maps requests to Python functions and checks typed inputs before calling those functions.",
       "build": "A FastAPI service for creating, reading, replacing, and deleting records.",
@@ -4284,21 +1814,6 @@
         "title": "Build a FastAPI telemetry API",
         "prompt": "In a virtual environment, run python -m pip install \"fastapi[standard]\". Add GET /readings and POST /readings in app.py, using an in-memory list. Use a Pydantic model with a required sensor name.",
         "verify": "Run fastapi dev app.py --port 8001 and open http://127.0.0.1:8001/docs. GET /readings should return an empty list. POST {\"sensor\":\"front\"} should return 201, and POST {} should return 422. GET again and verify that only the valid record was saved."
-      },
-      {
-        "id": "source-1",
-        "kind": "source",
-        "title": "Exercise 1",
-        "focus": "Implementing and testing the course API",
-        "prompt": "Build the original API exercise using FastAPI. Use the original exercise to identify the fields and behavior, then follow the FastAPI worked examples for setup, routing, and tests.",
-        "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/29_Day_Building_API/29_building_API.md#L499"
-      },
-      {
-        "id": "bonus",
-        "kind": "source",
-        "title": "Validate robot readings",
-        "prompt": "Extend your POST route to reject a reading without a numeric value, then verify both the accepted and rejected responses.",
-        "optional": true
       }
     ],
     "documentation": "https://fastapi.tiangolo.com/tutorial/"
@@ -4307,7 +1822,7 @@
     "day": 30,
     "title": "Course review",
     "summary": "Combining functions, lists, and error handling turns small exercises into programs you can explain and maintain.",
-    "source": "https://github.com/Asabeneh/30-Days-Of-Python/blob/50c11a80a6e3924a7be58c89f409697e12cb4d70/30_Day_Conclusions/30_conclusions.md",
+    "source": "https://docs.python.org/3/tutorial/index.html",
     "guide": {
       "concept": "Combining small functions and tests helps you debug a complete program in parts.",
       "build": "A readings processor that converts valid values, skips malformed values, and reports a total.",

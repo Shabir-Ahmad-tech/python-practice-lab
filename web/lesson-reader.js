@@ -78,7 +78,12 @@ export function showBook({ main, show, escape, execute, cancel, save, work, user
 
   show('<div class="book"><a class="back" href="#course">← Course map</a>'
     + '<header class="book-header"><div><p class="eyebrow">Day ' + String(day.day).padStart(2, '0') + ' · ' + escape(day.title)
-    + '</p><h1>' + escape(page.title) + '</h1><p class="book-position">' + escape(page.label) + '</p></div>'
+    + '</p><h1>' + escape(page.title) + '</h1><p class="book-position">' + escape(page.label) + '</p>'
+    + (index === 0 && day.level ? '<p class="book-meta"><span class="level-badge" data-level="' + escape(day.level) + '">'
+      + escape(day.level) + '</span> About ' + day.minutes + ' minutes</p>' : '')
+    + (index === 0 && day.guide?.ideas?.length ? '<div class="learn-goals"><strong>What you’ll learn</strong><ul>'
+      + day.guide.ideas.map(idea => '<li>' + inline(idea, escape) + '</li>').join('') + '</ul></div>' : '')
+    + '</div>'
     + '<div class="book-header-actions"><details class="book-contents"><summary>Lesson contents</summary><nav aria-label="Lesson contents"><ol>'
     + pages.filter(item => item.reading || item.task).map(item => (item.task?.id === 'exercise-1'
       ? '<li><a href="' + quizUrl + '">Lesson quiz</a></li>' : '') + '<li><a href="' + escape(item.url) + '"'
@@ -98,9 +103,8 @@ export function showBook({ main, show, escape, execute, cancel, save, work, user
     + details('How to verify', activity.verify, escape)
     + (activity.input ? details('Example input', activity.input, escape, true) : '')
     + (page.reading ? '<details class="book-references"><summary>Further reading</summary><ul>'
-      + (day.documentation ? '<li><a href="' + escape(day.documentation) + '" target="_blank" rel="noopener noreferrer">FastAPI tutorial ↗</a></li>' : '')
       + '<li><a href="' + escape(day.source)
-      + '" target="_blank" rel="noopener noreferrer">' + (day.topics ? 'Documentation' : 'Original lesson') + ' ↗</a></li></ul></details>' : '')
+      + '" target="_blank" rel="noopener noreferrer">Official documentation ↗</a></li></ul></details>' : '')
     + '</section><section class="panel book-workbench" id="book-workspace" aria-labelledby="book-workspace-title" tabindex="-1">'
     + workspaceMarkup(activity, page.reading, draft, record.status || read(draftKey + ':done'), escape)
     + '</section></div><nav class="day-nav book-navigation" aria-label="Lesson page navigation"><span>'

@@ -751,7 +751,7 @@ with app.app_context():
       title: 'Prepare the app to run on a hosting platform',
       text: [
         'For deployment, record dependencies in requirements.txt and choose a production server for Flask’s WSGI application. A hosting platform may read a start command from its settings or from a Procfile, such as web: gunicorn app:app when app.py exposes app and Gunicorn is installed in the hosting environment.',
-        'A typical repository-based deployment connects a hosting account to the project, supplies environment variables through the host, builds from the tracked source, and runs the configured start command. The original lesson uses Heroku for this workflow. Review the platform’s current deployment instructions before trying those steps. Test your routes and static assets at the deployed address.',
+        'A typical repository-based deployment connects a hosting account to the project, supplies environment variables through the host, builds from the tracked source, and runs the configured start command. Review the platform’s current deployment instructions before trying those steps. Test your routes and static assets at the deployed address.',
       ],
     },
   ],

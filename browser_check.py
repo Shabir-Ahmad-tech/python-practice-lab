@@ -13,16 +13,20 @@ PASSWORD = 'browser-test-password'
 
 
 def auth(page, username, create=False):
+    if create:
+        page.locator('#auth').get_by_role('button', name='Create an account', exact=True).click()
     page.locator('#auth [name=username]').fill(username)
     page.locator('#auth [name=password]').fill(PASSWORD)
+    if create:
+        page.locator('#auth [name=confirmPassword]').fill(PASSWORD)
     page.locator('#auth').get_by_role('button', name='Create account' if create else 'Sign in', exact=True).click()
     expect(page.get_by_role('link', name='My account', exact=True)).to_be_visible()
 
 
 def check(page, base, skip_python, screenshots):
     page.goto(base + '/#course', wait_until='domcontentloaded')
-    expect(page.locator('.day')).to_have_count(36)
-    expect(page.locator('.day-locked')).to_have_count(33)
+    expect(page.locator('.day')).to_have_count(48)
+    expect(page.locator('.day-locked')).to_have_count(45)
     expect(page.locator('a[href^="#guided/"], a[href^="#sheets"]')).to_have_count(0)
     page.get_by_role('button', name='Step').click()
     expect(page.locator('#hero-state')).to_contain_text('total = 2')
@@ -61,7 +65,7 @@ def check(page, base, skip_python, screenshots):
     page.goto(base + '/#certificate', wait_until='domcontentloaded')
     expect(page.get_by_role('heading', name='Certificate progress')).to_be_visible()
     expect(page.get_by_role('button', name='Get my certificate')).to_have_count(0)
-    page.goto(base + '/#day/36/practice/project', wait_until='domcontentloaded')
+    page.goto(base + '/#day/48/practice/project', wait_until='domcontentloaded')
     expect(page.locator('.book-position')).to_have_text('Final project')
     for width in (1024, 768, 390):
         page.set_viewport_size({'width': width, 'height': 844})

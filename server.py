@@ -11,7 +11,9 @@ import os
 import re
 import secrets
 import sqlite3
+import threading
 import time
+from collections import deque
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 from http.cookies import SimpleCookie
@@ -90,19 +92,102 @@ CREATE TABLE IF NOT EXISTS quiz_results (
 
 
 class RequestError(Exception):
-    def __init__(self, status, message):
+    def __init__(self, status, message, code=None, retry_after=None):
         self.status = status
+        self.code = code
+        self.retry_after = retry_after
         super().__init__(message)
 
 
-def password_digest(password, salt=None):
-    salt = salt or secrets.token_hex(16)
-    digest = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1)
-    return f'{salt}:{digest.hex()}'
+# Password hashes are self-describing ("scrypt$n$r$p$salt$hash") so the cost can be
+# raised later: verify_password() reports when a stored hash should be upgraded, and
+# a successful sign-in rewrites it. Hashes from older versions ("salt:hash", scrypt
+# n=2**14 r=8 p=1) still verify and are upgraded on the next sign-in.
+SCRYPT_COST = (2 ** 14, 8, 5)  # OWASP: N=2^14, r=8, p=5 (16 MiB per hash)
+LEGACY_SCRYPT_COST = (2 ** 14, 8, 1)
+MAX_PASSWORD = 128
+
+
+def _scrypt(password, salt_hex, cost):
+    n, r, p = cost
+    return hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt_hex), n=n, r=r, p=p,
+                          maxmem=256 * r * n + 1024 * 1024, dklen=64).hex()
+
+
+def password_digest(password):
+    salt = secrets.token_hex(16)
+    n, r, p = SCRYPT_COST
+    return f'scrypt${n}${r}${p}${salt}${_scrypt(password, salt, SCRYPT_COST)}'
+
+
+def verify_password(stored, password):
+    """Return (matches, needs_upgrade). Always does the full hash work, even when
+    there is no stored hash, so response time does not reveal whether an account exists."""
+    cost, salt, expected = SCRYPT_COST, '0' * 32, None
+    if isinstance(stored, str):
+        parts = stored.split('$')
+        if len(parts) == 6 and parts[0] == 'scrypt' and all(part.isdigit() for part in parts[1:4]):
+            cost, salt, expected = tuple(map(int, parts[1:4])), parts[4], parts[5]
+        elif stored.count(':') == 1:
+            cost = LEGACY_SCRYPT_COST
+            salt, expected = stored.split(':')
+    try:
+        candidate = _scrypt(password, salt, cost)
+    except (ValueError, OverflowError, MemoryError):  # a damaged stored hash never matches
+        candidate, expected = '', None
+    matches = expected is not None and hmac.compare_digest(candidate, expected)
+    return matches, matches and cost != SCRYPT_COST
 
 
 def token_digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+class AttemptLimiter:
+    """Sliding-window counter for sign-in throttling. In memory, which suits this
+    single-process server; the hosted Worker keeps the same budget in its database."""
+
+    def __init__(self, limit, window):
+        self.limit, self.window = limit, window
+        self.hits = {}
+        self.lock = threading.Lock()
+
+    def _recent(self, key, now):
+        hits = self.hits.get(key)
+        while hits and hits[0] <= now - self.window:
+            hits.popleft()
+        if hits is not None and not hits:
+            del self.hits[key]
+            return None
+        return hits
+
+    def retry_after(self, key):
+        now = time.monotonic()
+        with self.lock:
+            hits = self._recent(key, now)
+            if hits and len(hits) >= self.limit:
+                return max(1, int(hits[0] + self.window - now) + 1)
+        return 0
+
+    def hit(self, key):
+        with self.lock:
+            now = time.monotonic()
+            hits = self._recent(key, now)
+            if hits is None:
+                if len(self.hits) > 50000:  # keep memory bounded under a flood of unique keys
+                    self.hits.clear()
+                hits = self.hits[key] = deque()
+            hits.append(now)
+
+    def clear(self, key):
+        with self.lock:
+            self.hits.pop(key, None)
+
+
+def too_many(retry_after, message):
+    minutes = max(1, (retry_after + 59) // 60)
+    return RequestError(429, f'{message} Try again in {minutes} minute{"s" if minutes != 1 else ""}.',
+                        retry_after=retry_after)
 
 
 def owner_email(value):
@@ -112,15 +197,36 @@ def owner_email(value):
     return value.lower()
 
 
+def new_password(password):
+    if not isinstance(password, str) or not 10 <= len(password) <= MAX_PASSWORD:
+        raise RequestError(400, f'Use a password with 10–{MAX_PASSWORD} characters.')
+    if not password.strip():
+        raise RequestError(400, 'Use a password that is not only spaces.')
+    return password
+
+
 def credentials(data, allow_email=False):
+    """Validate a new account (or owner email setup). Sign-in uses login_fields()."""
     username, password = data.get('username'), data.get('password')
+    username = username.strip() if isinstance(username, str) else username
     if allow_email and isinstance(username, str) and '@' in username:
         username = owner_email(username)
     elif not isinstance(username, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{3,30}', username):
         raise RequestError(400, 'Use 3–30 letters, numbers, dots, hyphens, or underscores for your username.')
-    if not isinstance(password, str) or not 10 <= len(password) <= 128:
-        raise RequestError(400, 'Use a password with 10–128 characters.')
-    return username, password
+    return username, new_password(password)
+
+
+def login_fields(data):
+    """Sign-in only checks shape, never the sign-up policy, so a policy change can
+    never lock out an existing account, and every mismatch gets the same answer."""
+    username, password = data.get('username'), data.get('password')
+    if (not isinstance(username, str) or not isinstance(password, str)
+            or not username.strip() or not password or len(password) > MAX_PASSWORD):
+        raise RequestError(400, 'Enter your username and password.')
+    username = username.strip()
+    if len(username) > 254:
+        raise RequestError(401, 'Sign-in details did not match.')
+    return (username.lower() if '@' in username else username), password
 
 
 def avatar_field(value):
@@ -212,9 +318,14 @@ def configure_owner_login(path, email, password):
 
 
 class Handler(BaseHTTPRequestHandler):
-    def respond(self, status, body, content_type, cookie=None):
+    # A client that sends a short body (or stalls) can no longer hold a thread forever.
+    timeout = 30
+
+    def respond(self, status, body, content_type, cookie=None, headers=None):
         self.send_response(status)
         self.send_header('Content-Type', content_type)
+        for name, value in (headers or {}).items():
+            self.send_header(name, value)
         self.send_header('Content-Length', str(len(body)))
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'no-referrer')
@@ -233,8 +344,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def reply(self, data, status=200, cookie=None):
-        self.respond(status, json.dumps(data).encode(), 'application/json; charset=utf-8', cookie)
+    def reply(self, data, status=200, cookie=None, headers=None):
+        self.respond(status, json.dumps(data).encode(), 'application/json; charset=utf-8', cookie, headers)
 
     def read_object(self):
         if self.headers.get_content_type() != 'application/json':
@@ -297,12 +408,19 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 elif self.command == 'GET':
                     result = self.get_api(path, db, user)
-                    token = None
+                    # A cookie for an expired or revoked session is cleared rather than resent forever.
+                    token = '' if session and user is None else None
                 else:
                     result, token = self.post_api(path, db, user, session, self.read_object())
             self.reply(result, cookie=token)
         except RequestError as error:
-            self.reply({'error': str(error)}, error.status)
+            body = {'error': str(error)}
+            if error.code:
+                body['code'] = error.code
+            headers = {'Retry-After': str(error.retry_after)} if error.retry_after else None
+            # An expired session also clears its cookie, so the browser stops sending it.
+            cookie = '' if error.code == 'signin_required' and 'pythonlab=' in self.headers.get('Cookie', '') else None
+            self.reply(body, error.status, cookie, headers)
         except sqlite3.DatabaseError:
             self.log_error('Database operation failed')
             self.reply({'error': 'The database is busy. Try again.'}, 503)
@@ -310,7 +428,7 @@ class Handler(BaseHTTPRequestHandler):
     @staticmethod
     def require(user, admin=False):
         if user is None:
-            raise RequestError(401, 'Sign in first.')
+            raise RequestError(401, 'Sign in first.', code='signin_required')
         if admin and not user['admin']:
             raise RequestError(403, 'This page is for the site owner.')
 
@@ -494,40 +612,17 @@ class Handler(BaseHTTPRequestHandler):
     def post_api(self, path, db, user, session, data):
         if path == '/api/quiz':
             return self.grade_quiz(db, user, data), None
-        if path in ('/api/signup', '/api/login'):
-            username, password = credentials(data, allow_email=path == '/api/login')
-            if path == '/api/signup':
-                try:
-                    db.execute('INSERT INTO users(username,password) VALUES (?,?)', (username, password_digest(password)))
-                except sqlite3.IntegrityError as error:
-                    raise RequestError(409, 'That username is already in use.') from error
-            if '@' in username:
-                account = db.execute('SELECT users.* FROM users JOIN account_details ON users.id = account_details.user_id '
-                                     'WHERE account_details.email = ? AND users.admin = 1', (username,)).fetchone()
-            else:
-                account = db.execute('SELECT * FROM users WHERE username = ?', (username,)).fetchone()
-            salt = account['password'].split(':')[0] if account else '0' * 32
-            candidate = password_digest(password, salt)
-            if not account or not hmac.compare_digest(account['password'], candidate):
-                raise RequestError(401, 'Sign-in details did not match.')
-            token = secrets.token_urlsafe(32)
-            now = int(time.time())
-            db.execute('DELETE FROM sessions WHERE expires <= ? OR token = ?', (now, session))
-            db.execute('INSERT INTO sessions VALUES (?,?,?)', (token_digest(token), account['id'], now + SESSION_AGE))
-            db.execute('INSERT INTO learner_profiles(user_id,last_login,sign_ins) VALUES (?,?,1) '
-                       'ON CONFLICT(user_id) DO UPDATE SET last_login = excluded.last_login,sign_ins = sign_ins + 1',
-                       (account['id'], now))
-            if not account['admin']:
-                if path == '/api/signup':
-                    db.execute("INSERT INTO account_events(user_id,kind,occurred_at) VALUES (?,'signup',?)", (account['id'], now))
-                db.execute("INSERT INTO account_events(user_id,kind,occurred_at) VALUES (?,'login',?)", (account['id'], now))
-            return {'ok': True}, token
-        if path not in ('/api/logout', '/api/profile', '/api/avatar', '/api/password', '/api/certificate', '/api/save', '/api/import'):
+        if path in ('/api/signup', '/api/login', '/api/owner-setup'):
+            return self.authenticate(path, db, session, data)
+        if path == '/api/logout':
+            # Signing out always succeeds and always clears the cookie, even when the
+            # session has already expired, so nobody is stuck "signed in" in the UI.
+            if session:
+                db.execute('DELETE FROM sessions WHERE token = ?', (session,))
+            return {'ok': True}, ''
+        if path not in ('/api/profile', '/api/avatar', '/api/password', '/api/certificate', '/api/save', '/api/import'):
             raise RequestError(404, 'Page not found.')
         self.require(user)
-        if path == '/api/logout':
-            db.execute('DELETE FROM sessions WHERE token = ?', (session,))
-            return {'ok': True}, ''
         if path == '/api/profile':
             name, birthday = profile_fields(data)
             if user['admin'] and 'ownerEmail' in data:
@@ -545,11 +640,21 @@ class Handler(BaseHTTPRequestHandler):
             return {'ok': True}, None
         if path == '/api/password':
             current = data.get('currentPassword')
-            _, new = credentials({'username': user['username'], 'password': data.get('newPassword')})
+            new = new_password(data.get('newPassword'))
+            if not isinstance(current, str) or not current or len(current) > MAX_PASSWORD:
+                raise RequestError(400, 'Enter your current password.')
+            if new == current:
+                raise RequestError(400, 'Choose a new password that differs from your current one.')
+            # A stolen session cookie must not allow unlimited guesses at the password.
+            limiter_key = f"password:{user['id']}"
+            wait = self.server.account_failures.retry_after(limiter_key)
+            if wait:
+                raise too_many(wait, 'Too many incorrect current passwords.')
             previous = user['password']
-            if (not isinstance(current, str) or len(current) > 128
-                    or not hmac.compare_digest(previous, password_digest(current, previous.split(':')[0]))):
+            if not verify_password(previous, current)[0]:
+                self.server.account_failures.hit(limiter_key)
                 raise RequestError(401, 'Your current password did not match.')
+            self.server.account_failures.clear(limiter_key)
             result = db.execute('UPDATE users SET password = ? WHERE id = ? AND password = ?',
                                 (password_digest(new), user['id'], previous))
             if not result.rowcount:
@@ -564,6 +669,68 @@ class Handler(BaseHTTPRequestHandler):
         for record in records:
             self.save_work(db, user, path, record)
         return {'ok': True}, None
+
+    def authenticate(self, path, db, session, data):
+        """Sign in, create a learner account, or create the owner account; then start a session."""
+        client = f'ip:{self.client_address[0]}'
+        wait = self.server.client_attempts.retry_after(client)
+        if wait:
+            raise too_many(wait, 'Too many sign-in attempts from this device.')
+        self.server.client_attempts.hit(client)
+
+        if path == '/api/login':
+            username, password = login_fields(data)
+            # Throttle by account as well as by address, so one account cannot be guessed
+            # at from many addresses. Unknown names are throttled the same way.
+            account_key = f'account:{username.lower()}'
+            wait = self.server.account_failures.retry_after(account_key)
+            if wait:
+                raise too_many(wait, 'Too many failed sign-in attempts for this account.')
+            if '@' in username:
+                account = db.execute('SELECT users.* FROM users JOIN account_details ON users.id = account_details.user_id '
+                                     'WHERE account_details.email = ? AND users.admin = 1', (username,)).fetchone()
+            else:
+                account = db.execute('SELECT * FROM users WHERE username = ?', (username,)).fetchone()
+            matches, upgrade = verify_password(account['password'] if account else None, password)
+            if not account or not matches:
+                self.server.account_failures.hit(account_key)
+                raise RequestError(401, 'Sign-in details did not match.')
+            self.server.account_failures.clear(account_key)
+            if upgrade:
+                db.execute('UPDATE users SET password = ? WHERE id = ? AND password = ?',
+                           (password_digest(password), account['id'], account['password']))
+        else:
+            username, password = credentials(data)
+            owner = path == '/api/owner-setup'
+            if owner:
+                expected = self.server.admin_setup_code
+                if not expected:
+                    raise RequestError(403, 'Owner setup is turned off on this server. '
+                                            'Run "python -B server.py --admin <username>" instead.')
+                code = data.get('code')
+                if not isinstance(code, str) or not hmac.compare_digest(expected.encode(), code.strip().encode()):
+                    raise RequestError(403, 'That owner setup code is invalid.')
+            try:
+                cursor = db.execute('INSERT INTO users(username,password,admin) VALUES (?,?,?)',
+                                    (username, password_digest(password), int(owner)))
+            except sqlite3.IntegrityError as error:
+                raise RequestError(409, 'The site owner already exists or that username is in use.' if owner
+                                   else 'That username is already in use.') from error
+            account = db.execute('SELECT * FROM users WHERE id = ?', (cursor.lastrowid,)).fetchone()
+
+        token = secrets.token_urlsafe(32)
+        now = int(time.time())
+        # Drop the previous session (prevents session fixation) and any expired ones.
+        db.execute('DELETE FROM sessions WHERE expires <= ? OR token = ?', (now, session))
+        db.execute('INSERT INTO sessions VALUES (?,?,?)', (token_digest(token), account['id'], now + SESSION_AGE))
+        db.execute('INSERT INTO learner_profiles(user_id,last_login,sign_ins) VALUES (?,?,1) '
+                   'ON CONFLICT(user_id) DO UPDATE SET last_login = excluded.last_login,sign_ins = sign_ins + 1',
+                   (account['id'], now))
+        if not account['admin']:
+            if path == '/api/signup':
+                db.execute("INSERT INTO account_events(user_id,kind,occurred_at) VALUES (?,'signup',?)", (account['id'], now))
+            db.execute("INSERT INTO account_events(user_id,kind,occurred_at) VALUES (?,'login',?)", (account['id'], now))
+        return {'ok': True}, token
 
     def save_work(self, db, user, path, data):
         if not isinstance(data, dict):
@@ -601,20 +768,23 @@ class Handler(BaseHTTPRequestHandler):
             db.execute('INSERT OR IGNORE INTO learning_days(user_id,day) VALUES (?,?)', (user['id'], utc_today().isoformat()))
 
 
-def make_server(database, host='127.0.0.1', port=0, secure=False):
+def make_server(database, host='127.0.0.1', port=0, secure=False, admin_setup_code=None):
     with closing(connect(database)) as db, db:
         db.execute('PRAGMA journal_mode = WAL')
         db.executescript(SCHEMA)
     catalog = json.loads((CURRICULUM / 'catalog.json').read_text(encoding='utf-8'))
     lessons = json.loads((CURRICULUM / 'lessons.json').read_text(encoding='utf-8'))
     quizzes = {}
-    for part in range(1, 4):
+    for part in range(1, 5):
         quizzes.update(json.loads((CURRICULUM / f'quizzes-{part}.json').read_text(encoding='utf-8')))
     course = [payload['lesson'] for payload in lessons.values()]
     server = ThreadingHTTPServer((host, port), Handler)
     server.database, server.secure = database, secure
     server.catalog, server.lessons = catalog, lessons
     server.quizzes = quizzes
+    server.admin_setup_code = admin_setup_code if admin_setup_code is not None else os.environ.get('ADMIN_SETUP_CODE', '')
+    server.client_attempts = AttemptLimiter(limit=40, window=600)   # any auth request, per address
+    server.account_failures = AttemptLimiter(limit=8, window=900)   # failed passwords, per account
     server.activities = {f"{day['day']}:{task['id']}": task['kind'] for day in course for task in day['tasks']}
     server.review_groups = [{f"{day['day']}:{task_id}" for task_id in REVIEW_IDS} for day in course]
     server.required_reviews = set().union(*server.review_groups)
@@ -649,13 +819,19 @@ def main():
         backup_database(args.database, args.backup)
         print(f'Database backup written to {args.backup}')
         return
-    if args.owner_email:
+    if args.owner_email or args.admin:
         import getpass
-        configure_owner_login(args.database, args.owner_email, getpass.getpass('New owner password: '))
-        return
-    if args.admin:
-        import getpass
-        provision_admin(args.database, args.admin, getpass.getpass('New admin password: '))
+        password = getpass.getpass('New owner password: ' if args.owner_email else 'New admin password: ')
+        if getpass.getpass('Repeat the password: ') != password:
+            parser.exit(1, 'The passwords did not match. Nothing was changed.\n')
+        try:
+            if args.owner_email:
+                configure_owner_login(args.database, args.owner_email, password)
+            else:
+                provision_admin(args.database, args.admin, password)
+        except (RequestError, ValueError) as error:
+            parser.exit(1, f'{error}\n')
+        print('Owner account saved.')
         return
     with make_server(args.database, args.host, args.port, args.secure) as server:
         url = f'http://{args.host}:{server.server_port}'

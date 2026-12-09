@@ -9,7 +9,15 @@ import { openingWalkthroughs } from './lesson-walkthroughs.js';
 
 const file = name => new URL(name, import.meta.url);
 const read = async name => JSON.parse(await readFile(file(name), 'utf8'));
-const course = [...await read('course.json'), ...await read('ai-course.json')];
+const course = [...await read('course.json'), ...await read('ai-course.json'), ...await read('advanced-course.json')];
+// Optional stretch and expert challenges for days 1–30, compiled by author/compile.py.
+const challenges = await read('challenges.json');
+
+// Four levels of twelve days. Each level has two six-day stages on the course map.
+const levels = [[12, 'Beginner'], [24, 'Intermediate'], [36, 'Applied'], [Infinity, 'Advanced']];
+const levelFor = day => levels.find(([last]) => day <= last)[1];
+// A realistic study time: reading and trying each topic, the quiz, and the three required activities.
+const minutesFor = (topics, tasks) => Math.max(30, Math.round((topics * 7 + 12 + tasks * 10) / 5) * 5);
 const original = { ...lessons1, ...lessons2 };
 const supplements = { ...originalTopics1, ...originalTopics2 };
 
@@ -42,16 +50,19 @@ function walkthrough(lesson, title, index) {
 const lessons = {};
 const catalog = course.map(({ topics: aiTopics, ...lesson }) => {
   const { day, title, summary, guide } = lesson;
+  lesson.tasks = [...lesson.tasks, ...(challenges[day] ?? [])];
   const topics = (aiTopics ?? [...original[day], ...(supplements[day] ?? [])]).map((topic, index) => ({
     ...topic,
     practice: topic.practice ?? topicDrills[day]?.[index] ?? undefined,
     trace: walkthrough({ ...lesson, topics: aiTopics }, topic.title, index),
   }));
-  if (aiTopics) lesson.documentation = lesson.source;
+  lesson.level = levelFor(day);
+  lesson.minutes = minutesFor(topics.length, lesson.tasks.filter(task => !task.optional && task.kind !== 'local').length);
   const worked = workedTopics[day] ?? [];
   lessons[day] = { lesson, topics, worked, trace: topics[0]?.trace ?? null };
   return {
-    day, title, summary, guide,
+    day, title, summary, guide, level: lesson.level, minutes: lesson.minutes,
+    challenges: lesson.tasks.filter(task => task.id.startsWith('challenge')).length,
     topicTitles: topics.map(topic => topic.title),
     tasks: lesson.tasks.map(({ id, kind, title, optional }) => ({ id, kind, title, optional })),
   };

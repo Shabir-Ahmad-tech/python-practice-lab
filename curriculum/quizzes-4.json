@@ -1,0 +1,2006 @@
+{
+  "37": [
+    {
+      "question": "Which built-in gets an iterator from a list?",
+      "choices": [
+        "list()",
+        "yield",
+        "next()",
+        "iter()"
+      ],
+      "correct": 3,
+      "explanation": "iter() asks an iterable for its iterator."
+    },
+    {
+      "question": "Which keyword turns a function into a generator function?",
+      "choices": [
+        "yield",
+        "lambda",
+        "async",
+        "return"
+      ],
+      "correct": 0,
+      "explanation": "Any function containing yield returns a generator when called."
+    },
+    {
+      "question": "What does calling a generator function do first?",
+      "choices": [
+        "Returns a generator object without running the body",
+        "Runs the body to the end",
+        "Returns a list of every value",
+        "Raises StopIteration"
+      ],
+      "correct": 0,
+      "explanation": "The body starts only when the first value is requested."
+    },
+    {
+      "question": "Which expression sums a million squares without building a list?",
+      "choices": [
+        "sum([n * n for n in range(10**6)])",
+        "sum({n * n for n in range(10**6)})",
+        "sum(list(n * n for n in range(10**6)))",
+        "sum(n * n for n in range(10**6))"
+      ],
+      "correct": 3,
+      "explanation": "A generator expression produces one value at a time."
+    },
+    {
+      "question": "What signals that an iterator has no more values?",
+      "choices": [
+        "It returns None forever",
+        "It returns -1",
+        "It raises StopIteration",
+        "It restarts from the beginning"
+      ],
+      "correct": 2,
+      "explanation": "for loops catch StopIteration to know when to stop."
+    },
+    {
+      "question": "What does this code print?\n\ngen = (n * 2 for n in range(3))\nprint(list(gen), list(gen))",
+      "choices": [
+        "[0, 1, 2] []",
+        "[0, 2, 4] []",
+        "[] []",
+        "[0, 2, 4] [0, 2, 4]"
+      ],
+      "correct": 1,
+      "explanation": "A generator expression is exhausted after one pass."
+    },
+    {
+      "question": "What does yield from items do inside a generator?",
+      "choices": [
+        "Copies items into a tuple",
+        "Returns items as one list",
+        "Yields each value of items in turn",
+        "Stops the generator early"
+      ],
+      "correct": 2,
+      "explanation": "It delegates to another iterable without an explicit loop."
+    },
+    {
+      "question": "A class becomes iterable when it defines which method?",
+      "choices": [
+        "__iter__",
+        "__repr__",
+        "__call__",
+        "__len__"
+      ],
+      "correct": 0,
+      "explanation": "for loops call __iter__ to get an iterator."
+    },
+    {
+      "question": "What does this code print?\n\ndef g():\n    yield 1\n    return 5\n\nprint(list(g()))",
+      "choices": [
+        "[]",
+        "[1]",
+        "[1, 5]",
+        "[5]"
+      ],
+      "correct": 1,
+      "explanation": "A return value ends a generator but is not yielded."
+    },
+    {
+      "question": "Why is looping over a file object usually better than calling readlines()?",
+      "choices": [
+        "It removes newline characters",
+        "It sorts the lines",
+        "It reads lazily, one line at a time",
+        "It is the only way to read text files"
+      ],
+      "correct": 2,
+      "explanation": "Lazy reading keeps memory use small for big files."
+    },
+    {
+      "question": "What does this code print?\n\nit = iter([1, 2, 3, 4])\nprint(list(zip(it, it)))",
+      "choices": [
+        "[(1, 2), (2, 3), (3, 4)]",
+        "[(1, 1), (2, 2), (3, 3), (4, 4)]",
+        "[]",
+        "[(1, 2), (3, 4)]"
+      ],
+      "correct": 3,
+      "explanation": "Both arguments to zip share one iterator, so each pair takes two consecutive items."
+    },
+    {
+      "question": "What does this code print?\n\ndef gen():\n    x = yield 1\n    yield x * 10\n\ng = gen()\nprint(next(g), g.send(4))",
+      "choices": [
+        "1 10",
+        "1 40",
+        "4 40",
+        "1 None"
+      ],
+      "correct": 1,
+      "explanation": "send(4) resumes the generator and makes the paused yield expression evaluate to 4."
+    },
+    {
+      "question": "Which statement about iterables and iterators is true?",
+      "choices": [
+        "Every iterator is iterable: iter(it) returns it",
+        "Every iterable is an iterator",
+        "Iterators can be rewound with reset()",
+        "Lists are iterators"
+      ],
+      "correct": 0,
+      "explanation": "Iterators implement __iter__ by returning themselves."
+    },
+    {
+      "question": "What does this code print?\n\nnums = [1, 2, 3]\ngen = (n * 10 for n in nums)\nnums.append(4)\nprint(list(gen))",
+      "choices": [
+        "[]",
+        "TypeError",
+        "[10, 20, 30, 40]",
+        "[10, 20, 30]"
+      ],
+      "correct": 2,
+      "explanation": "The generator reads the list lazily, after the append."
+    },
+    {
+      "question": "What does any(n > 2 for n in values) do when the first value is 5?",
+      "choices": [
+        "Builds a full list first",
+        "Checks every value anyway",
+        "Raises an error",
+        "Stops after checking the first value"
+      ],
+      "correct": 3,
+      "explanation": "any() short-circuits, and the generator produces nothing more."
+    }
+  ],
+  "38": [
+    {
+      "question": "What is a closure?",
+      "choices": [
+        "A class with one method",
+        "An inner function that remembers variables from its enclosing function",
+        "A function that closes files",
+        "A function with no parameters"
+      ],
+      "correct": 1,
+      "explanation": "The captured variables stay alive with the inner function."
+    },
+    {
+      "question": "What does @shout above def greet mean?",
+      "choices": [
+        "greet = shout(greet)",
+        "shout is imported into greet",
+        "greet is called once when defined",
+        "shout = greet(shout)"
+      ],
+      "correct": 0,
+      "explanation": "Decorator syntax passes the function to the decorator and rebinds the name."
+    },
+    {
+      "question": "Why use functools.wraps in a decorator?",
+      "choices": [
+        "To allow keyword arguments",
+        "To make the wrapper run faster",
+        "To keep the original function's name and docstring",
+        "To cache the result"
+      ],
+      "correct": 2,
+      "explanation": "Without it, the wrapped function reports itself as wrapper."
+    },
+    {
+      "question": "Which statement lets an inner function reassign a variable from its enclosing function?",
+      "choices": [
+        "outer",
+        "nonlocal",
+        "static",
+        "global"
+      ],
+      "correct": 1,
+      "explanation": "nonlocal targets the nearest enclosing function scope."
+    },
+    {
+      "question": "Why does a wrapper usually accept *args and **kwargs?",
+      "choices": [
+        "So it can forward any arguments to the original function",
+        "Because decorators require exactly two parameters",
+        "To convert arguments to strings",
+        "To ignore the arguments"
+      ],
+      "correct": 0,
+      "explanation": "The wrapper should not care about the signature it wraps."
+    },
+    {
+      "question": "What does this code print?\n\ndef make(factor):\n    return lambda value: value * factor\n\ndouble, triple = make(2), make(3)\nprint(double(5), triple(5))",
+      "choices": [
+        "10 15",
+        "15 15",
+        "5 5",
+        "10 10"
+      ],
+      "correct": 0,
+      "explanation": "Each closure captured its own factor."
+    },
+    {
+      "question": "In @retry(times=3), what does retry(times=3) return?",
+      "choices": [
+        "The wrapped function",
+        "The number 3",
+        "None",
+        "The decorator that receives the function"
+      ],
+      "correct": 3,
+      "explanation": "A decorator with arguments needs one extra layer."
+    },
+    {
+      "question": "What does this code print?\n\ndef counter():\n    count = 0\n    def step():\n        nonlocal count\n        count += 1\n        return count\n    return step\n\ntick = counter()\ntick(); tick()\nprint(tick())",
+      "choices": [
+        "UnboundLocalError",
+        "1",
+        "0",
+        "3"
+      ],
+      "correct": 3,
+      "explanation": "nonlocal makes each call update the same captured count."
+    },
+    {
+      "question": "When two decorators are stacked, which is applied to the function first?",
+      "choices": [
+        "The one closest to def",
+        "Whichever is shorter",
+        "They are applied together",
+        "The top one"
+      ],
+      "correct": 0,
+      "explanation": "Decorators apply bottom-up; the top one wraps the result."
+    },
+    {
+      "question": "What is a good use for a decorator?",
+      "choices": [
+        "Importing a module",
+        "Declaring a variable type",
+        "Creating a list",
+        "Adding logging or timing around many functions"
+      ],
+      "correct": 3,
+      "explanation": "Decorators add cross-cutting behaviour without editing each function."
+    },
+    {
+      "question": "What does this code print?\n\nfuncs = [lambda: i for i in range(3)]\nprint([f() for f in funcs])",
+      "choices": [
+        "[1, 2, 3]",
+        "[0, 0, 0]",
+        "[2, 2, 2]",
+        "[0, 1, 2]"
+      ],
+      "correct": 2,
+      "explanation": "Each lambda looks up i when it is called, after the loop has finished with i = 2."
+    },
+    {
+      "question": "How do you fix the late-binding loop problem in [lambda: i for i in range(3)]?",
+      "choices": [
+        "Use nonlocal i",
+        "Use global i",
+        "Bind the current value with a default: lambda i=i: i",
+        "Call the lambda twice"
+      ],
+      "correct": 2,
+      "explanation": "Default values are evaluated when the lambda is created."
+    },
+    {
+      "question": "What does this code print?\n\ndef bold(f):\n    return lambda: f'<b>{f()}</b>'\n\ndef italic(f):\n    return lambda: f'<i>{f()}</i>'\n\n@bold\n@italic\ndef text():\n    return 'hi'\n\nprint(text())",
+      "choices": [
+        "<b>hi</b>",
+        "hi",
+        "<b><i>hi</i></b>",
+        "<i><b>hi</b></i>"
+      ],
+      "correct": 2,
+      "explanation": "italic wraps first; bold wraps that result."
+    },
+    {
+      "question": "What does this code print?\n\ndef shout(func):\n    def wrapper():\n        return func().upper()\n    return wrapper\n\n@shout\ndef greet():\n    return 'hi'\n\nprint(greet.__name__)",
+      "choices": [
+        "shout",
+        "greet",
+        "None",
+        "wrapper"
+      ],
+      "correct": 3,
+      "explanation": "Without functools.wraps the decorated function takes the wrapper’s name."
+    },
+    {
+      "question": "When does the code in a decorator body (outside the wrapper) run?",
+      "choices": [
+        "Only when an error occurs",
+        "Once, when the decorated function is defined",
+        "Never",
+        "Every time the function is called"
+      ],
+      "correct": 1,
+      "explanation": "Decoration happens at definition time; only the wrapper runs on each call."
+    }
+  ],
+  "39": [
+    {
+      "question": "What does a with statement guarantee?",
+      "choices": [
+        "The block never raises errors",
+        "The block runs twice",
+        "Cleanup runs when the block ends, even after an exception",
+        "Variables inside are deleted"
+      ],
+      "correct": 2,
+      "explanation": "That is the purpose of context managers."
+    },
+    {
+      "question": "Which two methods make a class usable in a with statement?",
+      "choices": [
+        "__init__ and __del__",
+        "__enter__ and __exit__",
+        "__open__ and __close__",
+        "__start__ and __stop__"
+      ],
+      "correct": 1,
+      "explanation": "Python calls them at the start and end of the block."
+    },
+    {
+      "question": "What is bound by as in with open(path) as file?",
+      "choices": [
+        "The value returned by __exit__",
+        "Always None",
+        "The value returned by __enter__",
+        "The path string"
+      ],
+      "correct": 2,
+      "explanation": "For files, __enter__ returns the file itself."
+    },
+    {
+      "question": "Which decorator turns a generator into a context manager?",
+      "choices": [
+        "contextlib.contextmanager",
+        "property",
+        "functools.wraps",
+        "staticmethod"
+      ],
+      "correct": 0,
+      "explanation": "The code before yield is setup and after yield is cleanup."
+    },
+    {
+      "question": "What does contextlib.suppress(KeyError) do?",
+      "choices": [
+        "Deletes missing keys",
+        "Ignores KeyError raised inside the block",
+        "Logs every KeyError",
+        "Raises KeyError on purpose"
+      ],
+      "correct": 1,
+      "explanation": "Other exceptions still propagate."
+    },
+    {
+      "question": "What should __exit__ return to let an exception continue to the caller?",
+      "choices": [
+        "True",
+        "The exception",
+        "self",
+        "False or None"
+      ],
+      "correct": 3,
+      "explanation": "Returning True suppresses the exception."
+    },
+    {
+      "question": "What does this code print?\n\nclass Box:\n    def __enter__(self):\n        print('open')\n    def __exit__(self, *details):\n        print('close')\n\nwith Box():\n    print('body')",
+      "choices": [
+        "open\nbody",
+        "open\nclose\nbody",
+        "body\nopen\nclose",
+        "open\nbody\nclose"
+      ],
+      "correct": 3,
+      "explanation": "__enter__ runs first and __exit__ runs last."
+    },
+    {
+      "question": "In a @contextmanager generator, why put the cleanup after yield in a finally block?",
+      "choices": [
+        "finally runs before yield",
+        "yield cannot appear outside finally",
+        "It makes the generator reusable",
+        "So it runs even if the with-block raises"
+      ],
+      "correct": 3,
+      "explanation": "An exception is thrown into the generator at the yield."
+    },
+    {
+      "question": "In which order does ExitStack clean up the contexts you entered?",
+      "choices": [
+        "Alphabetical order",
+        "Reverse order of entry",
+        "Random order",
+        "Order of entry"
+      ],
+      "correct": 1,
+      "explanation": "Like nested with-blocks, last in is first out."
+    },
+    {
+      "question": "Which is the safest way to make sure a file is closed?",
+      "choices": [
+        "del file",
+        "file = open(path) and hope",
+        "with open(path) as file:",
+        "file.flush()"
+      ],
+      "correct": 2,
+      "explanation": "with closes it on every exit path."
+    },
+    {
+      "question": "What does this code print?\n\nclass Guard:\n    def __enter__(self):\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        if exc_type:\n            print('handled')\n        return True\n\nwith Guard():\n    raise ValueError('x')\nprint('after')",
+      "choices": [
+        "ValueError",
+        "handled\nafter",
+        "after",
+        "handled"
+      ],
+      "correct": 1,
+      "explanation": "__exit__ returned True, so the error was suppressed."
+    },
+    {
+      "question": "What does this code print?\n\nfrom contextlib import contextmanager\n\nsettings = {'debug': False}\n\n@contextmanager\ndef debug_mode():\n    settings['debug'] = True\n    try:\n        yield\n    finally:\n        settings['debug'] = False\n\ntry:\n    with debug_mode():\n        raise RuntimeError\nexcept RuntimeError:\n    pass\nprint('restored:', settings['debug'])",
+      "choices": [
+        "restored: False",
+        "KeyError",
+        "restored: True",
+        "restored: None"
+      ],
+      "correct": 0,
+      "explanation": "finally restores the old value even though the block raised."
+    },
+    {
+      "question": "What does this code print?\n\nfrom contextlib import ExitStack\n\nclass R:\n    def __init__(self, name):\n        self.name = name\n    def __enter__(self):\n        return self.name\n    def __exit__(self, *details):\n        print('close', self.name)\n\nwith ExitStack() as stack:\n    names = [stack.enter_context(R(n)) for n in 'ab']\n    print(*names)",
+      "choices": [
+        "a b\nclose b\nclose a",
+        "a b",
+        "close a\nclose b\na b",
+        "a b\nclose a\nclose b"
+      ],
+      "correct": 0,
+      "explanation": "ExitStack unwinds in reverse order."
+    },
+    {
+      "question": "What does __exit__ receive as its three extra arguments after an exception?",
+      "choices": [
+        "The exception type, the exception, and the traceback",
+        "The file, the mode, and the encoding",
+        "The return value of __enter__ three times",
+        "Three None values"
+      ],
+      "correct": 0,
+      "explanation": "They describe the exception that ended the block."
+    },
+    {
+      "question": "Why is os.replace useful for an atomic file write?",
+      "choices": [
+        "It appends to the original file",
+        "It compresses the file",
+        "It swaps the finished temporary file into place in one step",
+        "It locks the file forever"
+      ],
+      "correct": 2,
+      "explanation": "Readers see either the old file or the complete new one."
+    }
+  ],
+  "40": [
+    {
+      "question": "Which call runs the parent class version of a method?",
+      "choices": [
+        "base()",
+        "super().method()",
+        "parent.method()",
+        "self.parent()"
+      ],
+      "correct": 1,
+      "explanation": "super() finds the next class in the method resolution order."
+    },
+    {
+      "question": "Which method does print(obj) use first?",
+      "choices": [
+        "__print__",
+        "__str__",
+        "__format__",
+        "__repr__"
+      ],
+      "correct": 1,
+      "explanation": "print() uses __str__, falling back to __repr__."
+    },
+    {
+      "question": "Which method makes a + b work for your objects?",
+      "choices": [
+        "__plus__",
+        "__concat__",
+        "__sum__",
+        "__add__"
+      ],
+      "correct": 3,
+      "explanation": "Operators map to special methods."
+    },
+    {
+      "question": "What does @property let you do?",
+      "choices": [
+        "Copy an object",
+        "Delete an attribute",
+        "Run code when an attribute is read, using attribute syntax",
+        "Make a method static"
+      ],
+      "correct": 2,
+      "explanation": "Callers write obj.area, not obj.area()."
+    },
+    {
+      "question": "What does isinstance(savings, Account) return when Savings inherits from Account?",
+      "choices": [
+        "TypeError",
+        "Account",
+        "False",
+        "True"
+      ],
+      "correct": 3,
+      "explanation": "Instances of a subclass are also instances of the parent."
+    },
+    {
+      "question": "What does this code print?\n\nclass P:\n    def __init__(self, v):\n        self.v = v\n    def __lt__(self, other):\n        return self.v < other.v\n    def __repr__(self):\n        return f'P({self.v})'\n\nprint(sorted([P(3), P(1), P(2)]))",
+      "choices": [
+        "[P(1), P(2), P(3)]",
+        "TypeError",
+        "[3, 1, 2]",
+        "[P(3), P(1), P(2)]"
+      ],
+      "correct": 0,
+      "explanation": "__lt__ lets sorted() compare the objects, and lists display items with __repr__."
+    },
+    {
+      "question": "Which methods are enough for len(), indexing, and for loops on a container class?",
+      "choices": [
+        "__len__ and __getitem__",
+        "__eq__ and __hash__",
+        "__init__ and __str__",
+        "__iter__ only"
+      ],
+      "correct": 0,
+      "explanation": "Python falls back to __getitem__ for iteration."
+    },
+    {
+      "question": "Why do alternative constructors use @classmethod and cls(...)?",
+      "choices": [
+        "To avoid using self",
+        "Because __init__ cannot take arguments",
+        "So they also build the right type for subclasses",
+        "To make them private"
+      ],
+      "correct": 2,
+      "explanation": "cls is whichever class the method was called on."
+    },
+    {
+      "question": "What does this code print?\n\nclass Money:\n    def __init__(self, cents):\n        self.cents = cents\n\nprint(Money(5) == Money(5))",
+      "choices": [
+        "None",
+        "True",
+        "False",
+        "TypeError"
+      ],
+      "correct": 2,
+      "explanation": "Without __eq__, == compares identity, and these are two different objects."
+    },
+    {
+      "question": "What is a good __repr__ for a Point(1, 2)?",
+      "choices": [
+        "A point",
+        "Point(1, 2)",
+        "<object>",
+        "1"
+      ],
+      "correct": 1,
+      "explanation": "An ideal repr looks like code that recreates the object."
+    },
+    {
+      "question": "If you define __eq__ for objects you want to put in a set, what else must you define?",
+      "choices": [
+        "__lt__",
+        "__hash__, consistent with __eq__",
+        "__len__",
+        "__iter__"
+      ],
+      "correct": 1,
+      "explanation": "Defining __eq__ alone makes instances unhashable."
+    },
+    {
+      "question": "What does this code print?\n\nclass A:\n    def hello(self):\n        return 'A'\n\nclass B(A):\n    def hello(self):\n        return 'B ' + super().hello()\n\nprint(B().hello())",
+      "choices": [
+        "B",
+        "A A",
+        "B A",
+        "A B"
+      ],
+      "correct": 2,
+      "explanation": "B.hello runs first and then calls the parent version through super()."
+    },
+    {
+      "question": "What does this code print?\n\nclass T:\n    def __init__(self, c):\n        self.c = c\n    @property\n    def c(self):\n        return self._c\n    @c.setter\n    def c(self, value):\n        if value > 45:\n            raise ValueError\n        self._c = value\n\nt = T(20)\ntry:\n    t.c = 80\nexcept ValueError:\n    print('rejected', t.c)",
+      "choices": [
+        "rejected 20",
+        "80",
+        "20 rejected",
+        "rejected 80"
+      ],
+      "correct": 0,
+      "explanation": "The setter refused 80, so the stored value stayed 20."
+    },
+    {
+      "question": "What does functools.total_ordering do?",
+      "choices": [
+        "Makes objects immutable",
+        "Adds __hash__ automatically",
+        "Sorts a list in place",
+        "Fills in the other comparison methods from __eq__ and one ordering method"
+      ],
+      "correct": 3,
+      "explanation": "You write __lt__; it provides <=, >, and >=."
+    },
+    {
+      "question": "Why prefer composition over a deep inheritance tree in many designs?",
+      "choices": [
+        "Inheritance is deprecated",
+        "Composition runs faster",
+        "Composition avoids writing methods",
+        "Parts can be swapped and combined without creating a subclass for every mix"
+      ],
+      "correct": 3,
+      "explanation": "Has-a relationships are often more flexible than is-a."
+    }
+  ],
+  "41": [
+    {
+      "question": "Does Python enforce type hints when a function is called?",
+      "choices": [
+        "Only inside classes",
+        "No, they are not checked at run time",
+        "Only for integers",
+        "Yes, always"
+      ],
+      "correct": 1,
+      "explanation": "Tools such as mypy check them; Python does not."
+    },
+    {
+      "question": "Which methods does @dataclass generate by default?",
+      "choices": [
+        "__add__ and __sub__",
+        "__init__, __repr__, and __eq__",
+        "__iter__ and __len__",
+        "__hash__ only"
+      ],
+      "correct": 1,
+      "explanation": "More can be enabled with options such as order=True."
+    },
+    {
+      "question": "How do you give a dataclass field a new empty list for each instance?",
+      "choices": [
+        "= list",
+        "field(default_factory=list)",
+        "= []",
+        "= None, then hope"
+      ],
+      "correct": 1,
+      "explanation": "A shared [] default would be reused by every instance."
+    },
+    {
+      "question": "What does frozen=True do to a dataclass?",
+      "choices": [
+        "Makes its instances immutable",
+        "Prevents subclasses",
+        "Sorts its fields",
+        "Makes it faster to import"
+      ],
+      "correct": 0,
+      "explanation": "Assigning a field raises FrozenInstanceError."
+    },
+    {
+      "question": "Why use Status.DONE instead of the string \"done\"?",
+      "choices": [
+        "Strings cannot be compared",
+        "Enums are mutable",
+        "Enums are shorter to type",
+        "A misspelled member fails immediately instead of silently"
+      ],
+      "correct": 3,
+      "explanation": "Only defined members exist."
+    },
+    {
+      "question": "What does this code print?\n\nfrom dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: int\n    y: int\n\nprint(Point(1, 2) == Point(1, 2))",
+      "choices": [
+        "False",
+        "True",
+        "None",
+        "TypeError"
+      ],
+      "correct": 1,
+      "explanation": "Dataclasses compare field by field."
+    },
+    {
+      "question": "What does this code print?\n\nfrom enum import Enum\n\nclass Color(Enum):\n    RED = 1\n\nc = Color.RED\nprint(c, c.name, c.value)",
+      "choices": [
+        "Color.RED 1 RED",
+        "1 RED Color.RED",
+        "RED 1 Color.RED",
+        "Color.RED RED 1"
+      ],
+      "correct": 3,
+      "explanation": "str() of a member is Class.NAME; .name and .value give the parts."
+    },
+    {
+      "question": "When does __post_init__ run?",
+      "choices": [
+        "Before __init__",
+        "When the object is printed",
+        "Right after the generated __init__ has set the fields",
+        "When the object is deleted"
+      ],
+      "correct": 2,
+      "explanation": "It is the place for validation and derived fields."
+    },
+    {
+      "question": "What does order=True add to a dataclass?",
+      "choices": [
+        "Comparison methods that compare fields in order",
+        "A sort() method",
+        "An index attribute",
+        "Ordering of the fields alphabetically"
+      ],
+      "correct": 0,
+      "explanation": "Instances can then be sorted and compared with < and >."
+    },
+    {
+      "question": "What does list[str] mean in an annotation?",
+      "choices": [
+        "A list whose items are strings",
+        "Exactly one string",
+        "Any iterable",
+        "A string made of lists"
+      ],
+      "correct": 0,
+      "explanation": "Built-in generics describe the item type."
+    },
+    {
+      "question": "What does this code print?\n\nfrom dataclasses import dataclass, field\n\n@dataclass\nclass Task:\n    tags: list = field(default_factory=list)\n\na, b = Task(), Task()\na.tags.append('qa')\nprint(b.tags)",
+      "choices": [
+        "['qa']",
+        "AttributeError",
+        "[]",
+        "None"
+      ],
+      "correct": 2,
+      "explanation": "default_factory gives each Task its own list."
+    },
+    {
+      "question": "What does this code print?\n\nfrom dataclasses import dataclass\n\n@dataclass(order=True, frozen=True)\nclass Version:\n    major: int\n    minor: int\n\nprint(max(Version(1, 9), Version(1, 10), Version(1, 2)))",
+      "choices": [
+        "TypeError",
+        "Version(major=1, minor=9)",
+        "Version(major=1, minor=10)",
+        "Version(major=1, minor=2)"
+      ],
+      "correct": 2,
+      "explanation": "Integer fields compare numerically, and 10 > 9 > 2."
+    },
+    {
+      "question": "What does this code print?\n\nfrom enum import Enum\n\nclass Level(Enum):\n    LOW = 1\n    HIGH = 3\n\nprint(Level(3))",
+      "choices": [
+        "Level.HIGH",
+        "Level.LOW",
+        "3",
+        "KeyError"
+      ],
+      "correct": 0,
+      "explanation": "Calling the enum with a value looks the member up by value."
+    },
+    {
+      "question": "Which call converts a dataclass instance to a plain dictionary?",
+      "choices": [
+        "dict(obj)",
+        "json.loads(obj)",
+        "dataclasses.asdict(obj)",
+        "obj.to_dict()"
+      ],
+      "correct": 2,
+      "explanation": "asdict also converts nested dataclasses recursively."
+    },
+    {
+      "question": "Why is a frozen dataclass allowed as a dictionary key while a normal one is not?",
+      "choices": [
+        "Frozen classes are strings",
+        "Normal dataclasses have no __eq__",
+        "Dictionary keys must be enums",
+        "frozen=True with eq=True generates a __hash__"
+      ],
+      "correct": 3,
+      "explanation": "Mutable objects with __eq__ are deliberately unhashable."
+    }
+  ],
+  "42": [
+    {
+      "question": "What does Counter('banana').most_common(1) return?",
+      "choices": [
+        "[('b', 1)]",
+        "[('a', 3)]",
+        "{'a': 3}",
+        "('a', 3)"
+      ],
+      "correct": 1,
+      "explanation": "most_common returns a list of (item, count) pairs."
+    },
+    {
+      "question": "What does defaultdict(list) do when you access a missing key?",
+      "choices": [
+        "Returns an empty string",
+        "Raises KeyError",
+        "Creates the key with an empty list",
+        "Returns None"
+      ],
+      "correct": 2,
+      "explanation": "The factory builds the default value."
+    },
+    {
+      "question": "Which collection gives fast appends and pops at both ends?",
+      "choices": [
+        "list",
+        "str",
+        "tuple",
+        "deque"
+      ],
+      "correct": 3,
+      "explanation": "Lists are slow to pop from the front."
+    },
+    {
+      "question": "Which itertools function joins several iterables one after another?",
+      "choices": [
+        "chain",
+        "groupby",
+        "zip",
+        "cycle"
+      ],
+      "correct": 0,
+      "explanation": "chain([1, 2], [3]) yields 1, 2, 3."
+    },
+    {
+      "question": "What does lru_cache do?",
+      "choices": [
+        "Clears memory",
+        "Logs each call",
+        "Remembers results for arguments it has seen",
+        "Runs the function in parallel"
+      ],
+      "correct": 2,
+      "explanation": "Repeated calls with the same arguments return the stored result."
+    },
+    {
+      "question": "What does this code print?\n\nfrom collections import deque\n\nd = deque(maxlen=3)\nfor v in [5, 8, 2, 9, 4]:\n    d.append(v)\nprint(list(d))",
+      "choices": [
+        "[5, 8, 2, 9, 4]",
+        "[2, 9, 4]",
+        "[5, 8, 2]",
+        "[4]"
+      ],
+      "correct": 1,
+      "explanation": "A deque with maxlen keeps only the newest items."
+    },
+    {
+      "question": "What does this code print?\n\nfrom itertools import accumulate\n\nprint(list(accumulate([3, 1, 4])))",
+      "choices": [
+        "[3, 4, 8]",
+        "[3, 1, 4]",
+        "[8]",
+        "[1, 4, 3]"
+      ],
+      "correct": 0,
+      "explanation": "accumulate yields running totals."
+    },
+    {
+      "question": "Why should data usually be sorted before itertools.groupby?",
+      "choices": [
+        "groupby raises an error on unsorted data",
+        "groupby only merges neighbouring items with equal keys",
+        "Sorting makes groups immutable",
+        "groupby only works on numbers"
+      ],
+      "correct": 1,
+      "explanation": "Unsorted data can create several groups for the same key."
+    },
+    {
+      "question": "What does this code print?\n\nfrom functools import partial\n\nto_int = partial(int, base=2)\nprint(to_int('1011'))",
+      "choices": [
+        "ValueError",
+        "2",
+        "1011",
+        "11"
+      ],
+      "correct": 3,
+      "explanation": "partial pre-fills base=2, so int parses '1011' as binary."
+    },
+    {
+      "question": "What is a namedtuple?",
+      "choices": [
+        "A dictionary with sorted keys",
+        "A class decorator",
+        "A mutable list with names",
+        "An immutable tuple whose fields can be read by name"
+      ],
+      "correct": 3,
+      "explanation": "It unpacks and compares like a normal tuple."
+    },
+    {
+      "question": "What does this code print?\n\nfrom itertools import groupby\n\ngroups = [list(g) for _, g in groupby('abca', key=lambda ch: ch in 'ab')]\nprint(*groups)",
+      "choices": [
+        "['a', 'b'] ['c'] ['a']",
+        "['a', 'a', 'b'] ['c']",
+        "['a'] ['b'] ['c'] ['a']",
+        "['a', 'b', 'a'] ['c']"
+      ],
+      "correct": 0,
+      "explanation": "groupby starts a new group whenever the key changes."
+    },
+    {
+      "question": "What does this code print?\n\nfrom collections import Counter\n\nprint(Counter('aaab') - Counter('ab'))",
+      "choices": [
+        "Counter({'a': 3, 'b': 1})",
+        "Counter({'a': 2})",
+        "Counter({'b': 1})",
+        "Counter({'a': 2, 'b': -1})"
+      ],
+      "correct": 1,
+      "explanation": "Counter subtraction drops counts that are zero or negative."
+    },
+    {
+      "question": "What does this code print?\n\nfrom itertools import combinations\n\nprint(len(list(combinations('ABC', 2))))",
+      "choices": [
+        "3",
+        "1",
+        "6",
+        "0"
+      ],
+      "correct": 0,
+      "explanation": "combinations of 3 items taken 2 at a time gives 3 pairs."
+    },
+    {
+      "question": "What does OrderedDict.move_to_end(key) help implement?",
+      "choices": [
+        "A stack overflow check",
+        "Binary search",
+        "A least-recently-used cache",
+        "String formatting"
+      ],
+      "correct": 2,
+      "explanation": "Moving used keys to the end leaves the oldest at the front."
+    },
+    {
+      "question": "What does this code print?\n\nimport operator\nfrom functools import reduce\n\nprint(reduce(operator.mul, [2, 3, 4]))",
+      "choices": [
+        "9",
+        "234",
+        "10",
+        "24"
+      ],
+      "correct": 3,
+      "explanation": "reduce folds the list with multiplication: 2 * 3 * 4."
+    }
+  ],
+  "43": [
+    {
+      "question": "What does a failing assert statement raise?",
+      "choices": [
+        "TestError",
+        "AssertionError",
+        "SyntaxError",
+        "ValueError"
+      ],
+      "correct": 1,
+      "explanation": "An assert with a false condition raises AssertionError."
+    },
+    {
+      "question": "How does unittest discover tests inside a TestCase?",
+      "choices": [
+        "It runs only __init__",
+        "It runs methods with @test",
+        "It runs every method",
+        "It runs methods whose names start with test"
+      ],
+      "correct": 3,
+      "explanation": "Helper methods without the prefix are not run as tests."
+    },
+    {
+      "question": "Which assertion checks that a call raises ValueError?",
+      "choices": [
+        "self.assertError(ValueError)",
+        "with self.assertRaises(ValueError):",
+        "self.raises(ValueError)",
+        "assert ValueError"
+      ],
+      "correct": 1,
+      "explanation": "assertRaises is used as a context manager around the call."
+    },
+    {
+      "question": "What is the purpose of setUp in a TestCase?",
+      "choices": [
+        "Run after all tests",
+        "Create fresh objects before each test",
+        "Skip slow tests",
+        "Install packages"
+      ],
+      "correct": 1,
+      "explanation": "Each test starts from a known state."
+    },
+    {
+      "question": "Which command runs unittest tests in a project from the terminal?",
+      "choices": [
+        "python -m unittest",
+        "python -m pip test",
+        "pip test",
+        "python unittest.py"
+      ],
+      "correct": 0,
+      "explanation": "It discovers test files automatically."
+    },
+    {
+      "question": "Why are assertions a poor choice for validating user input in production code?",
+      "choices": [
+        "They only work in tests",
+        "They slow the program down",
+        "They are removed when Python runs with -O",
+        "They cannot show messages"
+      ],
+      "correct": 2,
+      "explanation": "Optimized mode skips assert statements."
+    },
+    {
+      "question": "What is the difference between a failure and an error in unittest?",
+      "choices": [
+        "Failures stop the whole suite",
+        "Errors are warnings",
+        "A failure is a wrong result; an error is an unexpected exception",
+        "They mean the same thing"
+      ],
+      "correct": 2,
+      "explanation": "Both make the run unsuccessful, but they point to different problems."
+    },
+    {
+      "question": "What does self.subTest(...) help with?",
+      "choices": [
+        "Reporting each case of a loop separately",
+        "Running tests in parallel",
+        "Skipping a test",
+        "Creating fake objects"
+      ],
+      "correct": 0,
+      "explanation": "One failing case does not hide the others."
+    },
+    {
+      "question": "What does a doctest compare?",
+      "choices": [
+        "The docstring with the function name",
+        "Type hints with values",
+        "Two functions with each other",
+        "The output of each >>> example with the text below it"
+      ],
+      "correct": 3,
+      "explanation": "Examples must match exactly."
+    },
+    {
+      "question": "Which inputs are most likely to reveal bugs?",
+      "choices": [
+        "Values copied from the output",
+        "Only typical values",
+        "Edge cases such as empty, zero, and boundary values",
+        "Very long variable names"
+      ],
+      "correct": 2,
+      "explanation": "Bugs cluster at the edges."
+    },
+    {
+      "question": "What does this code print?\n\nimport io\nimport unittest\n\nclass T(unittest.TestCase):\n    def test_ok(self):\n        self.assertEqual(1 + 1, 2)\n    def test_bad(self):\n        self.assertEqual(1 + 1, 3)\n\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(T)\nresult = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\nprint(result.testsRun, result.wasSuccessful())",
+      "choices": [
+        "1 False",
+        "2 True",
+        "3 False",
+        "2 False"
+      ],
+      "correct": 3,
+      "explanation": "Two tests ran and one failed."
+    },
+    {
+      "question": "Why replace a real email sender with a fake in a test?",
+      "choices": [
+        "The test stays fast, offline, and can inspect what would be sent",
+        "To make the test fail",
+        "Fakes are required by unittest",
+        "Real senders cannot be imported"
+      ],
+      "correct": 0,
+      "explanation": "Fakes isolate the behaviour you are testing."
+    },
+    {
+      "question": "What makes a test trustworthy?",
+      "choices": [
+        "It copies the expected value from the output",
+        "It prints a lot of output",
+        "It never fails",
+        "It fails when the behaviour it checks is broken"
+      ],
+      "correct": 3,
+      "explanation": "Break the code on purpose to see the test catch it."
+    },
+    {
+      "question": "What does this code print?\n\nimport io\nimport unittest\n\nclass T(unittest.TestCase):\n    def test_empty(self):\n        values = []\n        self.assertEqual(sum(values) / len(values), 0)\n\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(T)\nresult = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\nprint(len(result.failures), len(result.errors))",
+      "choices": [
+        "0 1",
+        "0 0",
+        "1 1",
+        "1 0"
+      ],
+      "correct": 0,
+      "explanation": "Dividing by len([]) raises ZeroDivisionError, which counts as an error, not a failure."
+    },
+    {
+      "question": "In test-driven development, what do you write first?",
+      "choices": [
+        "The documentation",
+        "The full implementation",
+        "A failing test that describes the behaviour you want",
+        "The deployment script"
+      ],
+      "correct": 2,
+      "explanation": "Red, green, refactor: test first, then code, then tidy up."
+    }
+  ],
+  "44": [
+    {
+      "question": "Why create a base exception class such as AppError?",
+      "choices": [
+        "Python requires it",
+        "It hides every bug",
+        "Callers can catch all of your expected errors in one place",
+        "It makes errors faster"
+      ],
+      "correct": 2,
+      "explanation": "Specific subclasses can still be caught individually."
+    },
+    {
+      "question": "What does raise ConfigError(...) from error do?",
+      "choices": [
+        "Logs the error",
+        "Retries the operation",
+        "Raises a new error and stores the original as its cause",
+        "Discards the original error"
+      ],
+      "correct": 2,
+      "explanation": "The cause appears in the traceback and in __cause__."
+    },
+    {
+      "question": "Which logging level is the most severe of these?",
+      "choices": [
+        "WARNING",
+        "ERROR",
+        "INFO",
+        "CRITICAL"
+      ],
+      "correct": 3,
+      "explanation": "The order is DEBUG, INFO, WARNING, ERROR, CRITICAL."
+    },
+    {
+      "question": "What does print(f'{total=}') show when total is 21?",
+      "choices": [
+        "total",
+        "total=21",
+        "21",
+        "{'total': 21}"
+      ],
+      "correct": 1,
+      "explanation": "The = specifier prints the expression and its value."
+    },
+    {
+      "question": "Why is an empty except: clause dangerous?",
+      "choices": [
+        "It is a syntax error",
+        "It is slower",
+        "It hides every error, including real bugs",
+        "It only catches KeyError"
+      ],
+      "correct": 2,
+      "explanation": "Catch the specific exceptions you can handle."
+    },
+    {
+      "question": "A logger is set to WARNING. Which call is shown?",
+      "choices": [
+        "logger.error('db down')",
+        "None of them",
+        "logger.debug('x=1')",
+        "logger.info('started')"
+      ],
+      "correct": 0,
+      "explanation": "Messages below the logger level are ignored."
+    },
+    {
+      "question": "What does this code print?\n\nclass ConfigError(Exception):\n    pass\n\ntry:\n    try:\n        int('x')\n    except ValueError as error:\n        raise ConfigError('bad') from error\nexcept ConfigError as error:\n    print(type(error.__cause__).__name__)",
+      "choices": [
+        "KeyError",
+        "ValueError",
+        "None",
+        "ConfigError"
+      ],
+      "correct": 1,
+      "explanation": "__cause__ holds the exception passed after from."
+    },
+    {
+      "question": "Why write logger.info('order %s', order_id) instead of an f-string?",
+      "choices": [
+        "It sorts the log",
+        "f-strings are not allowed",
+        "Formatting is skipped when INFO is disabled",
+        "It changes the level"
+      ],
+      "correct": 2,
+      "explanation": "Lazy formatting avoids wasted work."
+    },
+    {
+      "question": "What does traceback.format_exc() return?",
+      "choices": [
+        "The exception object",
+        "The current exception’s traceback as text",
+        "A list of variables",
+        "None, always"
+      ],
+      "correct": 1,
+      "explanation": "Useful for logging an error without stopping."
+    },
+    {
+      "question": "What does this code print?\n\nclass AppError(Exception):\n    pass\n\nclass NotFound(AppError):\n    pass\n\ntry:\n    raise NotFound('user 7')\nexcept AppError as error:\n    print(type(error).__name__, '-', error)",
+      "choices": [
+        "NotFound",
+        "user 7",
+        "AppError - user 7",
+        "NotFound - user 7"
+      ],
+      "correct": 3,
+      "explanation": "except AppError catches the subclass; type() shows its real class."
+    },
+    {
+      "question": "What do except* clauses handle?",
+      "choices": [
+        "Every exception at once",
+        "Exceptions raised in loops",
+        "Only syntax errors",
+        "Matching exceptions inside an ExceptionGroup"
+      ],
+      "correct": 3,
+      "explanation": "Each clause receives the subgroup that matches."
+    },
+    {
+      "question": "What does this code print?\n\ntry:\n    try:\n        raise KeyError\n    finally:\n        print('cleanup')\nexcept KeyError:\n    print('caught')",
+      "choices": [
+        "caught",
+        "cleanup",
+        "caught\ncleanup",
+        "cleanup\ncaught"
+      ],
+      "correct": 3,
+      "explanation": "finally runs before the exception reaches the outer handler."
+    },
+    {
+      "question": "Why should a library usually log through logging.getLogger(__name__) instead of print()?",
+      "choices": [
+        "print() is deprecated",
+        "Applications can configure, filter, or silence it",
+        "print cannot show numbers",
+        "getLogger is faster"
+      ],
+      "correct": 1,
+      "explanation": "The application decides where library logs go."
+    },
+    {
+      "question": "What does this code print?\n\ntry:\n    try:\n        {}['k']\n    except KeyError:\n        raise ValueError('missing') from None\nexcept ValueError as error:\n    print(error.__cause__)",
+      "choices": [
+        "None",
+        "ValueError",
+        "KeyError",
+        "error"
+      ],
+      "correct": 0,
+      "explanation": "raise ... from None hides the original cause."
+    },
+    {
+      "question": "What is the best first step when hunting a bug?",
+      "choices": [
+        "Reproduce it with the smallest input that still fails",
+        "Add try/except everywhere",
+        "Upgrade Python",
+        "Rewrite the module"
+      ],
+      "correct": 0,
+      "explanation": "A tiny failing case usually makes the cause visible."
+    }
+  ],
+  "45": [
+    {
+      "question": "What does calling an async def function return?",
+      "choices": [
+        "A coroutine object that has not started",
+        "The final result",
+        "None",
+        "A thread"
+      ],
+      "correct": 0,
+      "explanation": "It must be awaited or scheduled to run."
+    },
+    {
+      "question": "What does await do?",
+      "choices": [
+        "Ends the program",
+        "Pauses the coroutine until the awaited result is ready",
+        "Creates a thread",
+        "Blocks the whole program"
+      ],
+      "correct": 1,
+      "explanation": "The event loop runs other work while waiting."
+    },
+    {
+      "question": "Which function runs several coroutines concurrently and collects their results?",
+      "choices": [
+        "time.sleep",
+        "asyncio.gather",
+        "asyncio.Queue",
+        "asyncio.sleep"
+      ],
+      "correct": 1,
+      "explanation": "gather waits for all of them."
+    },
+    {
+      "question": "Inside async code, which call waits without blocking other tasks?",
+      "choices": [
+        "time.sleep(1)",
+        "await asyncio.sleep(1)",
+        "while True: pass",
+        "input()"
+      ],
+      "correct": 1,
+      "explanation": "time.sleep blocks the whole event loop."
+    },
+    {
+      "question": "How do you start async code from a normal script?",
+      "choices": [
+        "threading.run(main)",
+        "await main() at module level in a .py file",
+        "main()",
+        "asyncio.run(main())"
+      ],
+      "correct": 3,
+      "explanation": "asyncio.run creates and runs the event loop."
+    },
+    {
+      "question": "What does this code print?\n\nimport asyncio\n\nasync def job(name, delay):\n    await asyncio.sleep(delay)\n    return name\n\nprint(await asyncio.gather(job('a', 0.03), job('b', 0.01)))",
+      "choices": [
+        "['a', 'b']",
+        "None",
+        "['b', 'a']",
+        "['a']"
+      ],
+      "correct": 0,
+      "explanation": "gather returns results in argument order, not completion order."
+    },
+    {
+      "question": "Three tasks sleep for 0.05, 0.03, and 0.01 seconds under gather. About how long does gather take?",
+      "choices": [
+        "About 0.09 seconds",
+        "About 0.01 seconds",
+        "About 0.05 seconds",
+        "About 0.15 seconds"
+      ],
+      "correct": 2,
+      "explanation": "Concurrent waits overlap, so the slowest one sets the total."
+    },
+    {
+      "question": "What does asyncio.wait_for(coro, timeout) do when time runs out?",
+      "choices": [
+        "Cancels the coroutine and raises TimeoutError",
+        "Restarts the coroutine",
+        "Waits forever",
+        "Returns None"
+      ],
+      "correct": 0,
+      "explanation": "Always decide on a fallback."
+    },
+    {
+      "question": "What does an asyncio.Semaphore(2) limit?",
+      "choices": [
+        "How many coroutines can be inside its block at once",
+        "The size of a queue",
+        "The number of threads",
+        "How many times a coroutine runs"
+      ],
+      "correct": 0,
+      "explanation": "Others wait for a free slot."
+    },
+    {
+      "question": "What does asyncio.create_task(coro) do?",
+      "choices": [
+        "Converts it to a thread",
+        "Deletes it",
+        "Runs it synchronously",
+        "Schedules the coroutine to run in the background right away"
+      ],
+      "correct": 3,
+      "explanation": "Await the task later to get its result."
+    },
+    {
+      "question": "What does this code print?\n\nimport asyncio\n\nasync def job():\n    print('start')\n    await asyncio.sleep(0.01)\n    print('done')\n\ntask = asyncio.create_task(job())\nawait asyncio.sleep(0)\nprint('other work')\nawait task",
+      "choices": [
+        "other work\nstart\ndone",
+        "start\nother work",
+        "start\nother work\ndone",
+        "start\ndone\nother work"
+      ],
+      "correct": 2,
+      "explanation": "The task starts at the first await point, then main continues while it sleeps."
+    },
+    {
+      "question": "What does this code print?\n\nimport asyncio\n\nasync def slow():\n    await asyncio.sleep(1)\n    return 'slow'\n\ntry:\n    print(await asyncio.wait_for(slow(), timeout=0.02))\nexcept TimeoutError:\n    print('fallback')",
+      "choices": [
+        "TimeoutError",
+        "None",
+        "fallback",
+        "slow"
+      ],
+      "correct": 2,
+      "explanation": "The work takes longer than the timeout, so the except branch runs."
+    },
+    {
+      "question": "Which kind of work benefits most from asyncio?",
+      "choices": [
+        "Heavy number crunching on one CPU core",
+        "A single short calculation",
+        "Many tasks that wait on network or disk",
+        "Sorting a small list"
+      ],
+      "correct": 2,
+      "explanation": "Async shines when tasks spend their time waiting."
+    },
+    {
+      "question": "What does this code print?\n\nimport asyncio\n\nasync def down(n):\n    while n:\n        await asyncio.sleep(0)\n        yield n\n        n -= 1\n\nprint([v async for v in down(3)])",
+      "choices": [
+        "TypeError",
+        "[]",
+        "[1, 2, 3]",
+        "[3, 2, 1]"
+      ],
+      "correct": 3,
+      "explanation": "An async comprehension collects values from an async generator."
+    },
+    {
+      "question": "What does queue.join() wait for in an asyncio.Queue?",
+      "choices": [
+        "The first item only",
+        "The queue to be deleted",
+        "All consumers to be cancelled",
+        "Every item put on the queue to be marked task_done()"
+      ],
+      "correct": 3,
+      "explanation": "Consumers must call task_done() after each item."
+    }
+  ],
+  "46": [
+    {
+      "question": "What is the Big-O complexity of searching an unsorted list item by item?",
+      "choices": [
+        "O(n²)",
+        "O(1)",
+        "O(n)",
+        "O(log n)"
+      ],
+      "correct": 2,
+      "explanation": "In the worst case every item is checked."
+    },
+    {
+      "question": "Which collection has average O(1) membership tests?",
+      "choices": [
+        "list",
+        "set",
+        "str",
+        "tuple"
+      ],
+      "correct": 1,
+      "explanation": "Sets use hashing."
+    },
+    {
+      "question": "What does binary search require?",
+      "choices": [
+        "Unique values",
+        "Strings only",
+        "A dictionary",
+        "Sorted data"
+      ],
+      "correct": 3,
+      "explanation": "It discards half of the sorted range each step."
+    },
+    {
+      "question": "How many comparisons does binary search need for about a million items?",
+      "choices": [
+        "About 1,000,000",
+        "Exactly 2",
+        "About 20",
+        "About 1,000"
+      ],
+      "correct": 2,
+      "explanation": "log₂(1,000,000) is about 20."
+    },
+    {
+      "question": "Two nested loops over the same n items usually run how many times?",
+      "choices": [
+        "n * n",
+        "n",
+        "log n",
+        "2 * n"
+      ],
+      "correct": 0,
+      "explanation": "That is O(n²) growth."
+    },
+    {
+      "question": "What does this code print?\n\nprint(list(dict.fromkeys([3, 1, 3, 2, 1])))",
+      "choices": [
+        "[3, 1, 2]",
+        "[1, 2, 3]",
+        "{1, 2, 3}",
+        "[3, 1, 3, 2, 1]"
+      ],
+      "correct": 0,
+      "explanation": "dict.fromkeys keeps the first occurrence of each value, in order."
+    },
+    {
+      "question": "What does this code print?\n\nimport heapq\n\nprint(heapq.nlargest(2, [72, 95, 61, 99]))",
+      "choices": [
+        "[61, 72]",
+        "[95, 99]",
+        "[99, 95]",
+        "99"
+      ],
+      "correct": 2,
+      "explanation": "nlargest returns the k largest items, largest first."
+    },
+    {
+      "question": "What does memoization trade to gain speed?",
+      "choices": [
+        "Readability of the output",
+        "Memory, to store results already computed",
+        "Accuracy",
+        "The ability to use recursion"
+      ],
+      "correct": 1,
+      "explanation": "Repeated work is replaced by lookups."
+    },
+    {
+      "question": "Why compare relative timeit results rather than absolute numbers?",
+      "choices": [
+        "timeit only measures memory",
+        "Absolute times are always zero",
+        "timeit is random",
+        "Absolute times depend on the machine and its load"
+      ],
+      "correct": 3,
+      "explanation": "The ratio between versions is what matters."
+    },
+    {
+      "question": "Which is the most effective first optimization?",
+      "choices": [
+        "Shorter variable names",
+        "Removing comments",
+        "Using fewer functions",
+        "A better algorithm or data structure"
+      ],
+      "correct": 3,
+      "explanation": "Changing O(n²) to O(n) beats any micro-optimization."
+    },
+    {
+      "question": "What does this code print?\n\nimport bisect\n\nprint(bisect.bisect_left([10, 20, 30], 25))",
+      "choices": [
+        "0",
+        "3",
+        "1",
+        "2"
+      ],
+      "correct": 3,
+      "explanation": "bisect_left finds the index where 25 would be inserted to keep the list sorted."
+    },
+    {
+      "question": "What is the complexity of checking x in a_list inside a loop over another list of n items?",
+      "choices": [
+        "O(log n)",
+        "O(1)",
+        "O(n * m)",
+        "O(n)"
+      ],
+      "correct": 2,
+      "explanation": "Each of n iterations scans up to m items. Converting the inner list to a set makes it O(n)."
+    },
+    {
+      "question": "What does this code print?\n\nimport heapq\n\nheap = [5, 1, 3]\nheapq.heapify(heap)\nprint(heapq.heappop(heap))",
+      "choices": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "correct": 1,
+      "explanation": "heappop removes the smallest item from a min-heap."
+    },
+    {
+      "question": "Why is slow_fib(30) much slower than a memoized version?",
+      "choices": [
+        "Python limits recursion to 30 calls",
+        "It recomputes the same subproblems an exponential number of times",
+        "Recursion is always slow",
+        "Integers get too large"
+      ],
+      "correct": 1,
+      "explanation": "Memoization computes each value once."
+    },
+    {
+      "question": "How does a sliding window compute each next window sum in O(1)?",
+      "choices": [
+        "Add the entering value and subtract the leaving one",
+        "Sort the window",
+        "Use binary search",
+        "Re-sum the whole window"
+      ],
+      "correct": 0,
+      "explanation": "Only two values change between neighbouring windows."
+    }
+  ],
+  "47": [
+    {
+      "question": "What is dependency injection?",
+      "choices": [
+        "Inheriting from many classes",
+        "Passing an object the collaborators it needs instead of creating them inside",
+        "Injecting code at run time",
+        "Importing every module at the top"
+      ],
+      "correct": 1,
+      "explanation": "It makes swapping and testing easy."
+    },
+    {
+      "question": "What happens when you try to instantiate an ABC that still has abstract methods?",
+      "choices": [
+        "ValueError",
+        "The methods are filled with pass",
+        "TypeError",
+        "It works normally"
+      ],
+      "correct": 2,
+      "explanation": "All abstract methods must be implemented first."
+    },
+    {
+      "question": "What does a typing.Protocol describe?",
+      "choices": [
+        "The methods an object must have, without requiring inheritance",
+        "A decorator",
+        "A list of tests",
+        "A network protocol"
+      ],
+      "correct": 0,
+      "explanation": "It formalizes duck typing."
+    },
+    {
+      "question": "In the strategy pattern, what varies?",
+      "choices": [
+        "The number of arguments",
+        "The algorithm chosen at run time",
+        "The module path",
+        "The class name"
+      ],
+      "correct": 1,
+      "explanation": "Each strategy is interchangeable."
+    },
+    {
+      "question": "What does an event bus let a publisher avoid?",
+      "choices": [
+        "Using functions",
+        "Knowing which handlers react to its events",
+        "Passing data",
+        "Handling errors"
+      ],
+      "correct": 1,
+      "explanation": "Publishers and subscribers stay decoupled."
+    },
+    {
+      "question": "What does this code print?\n\nPRICING = {'regular': lambda t: t, 'member': lambda t: t * 0.9}\n\ndef checkout(total, plan):\n    return PRICING[plan](total)\n\nprint('member', checkout(120, 'member'))",
+      "choices": [
+        "member 108.0",
+        "member 120",
+        "regular 120",
+        "member 12.0"
+      ],
+      "correct": 0,
+      "explanation": "The registry looks up the member strategy and applies 10% off."
+    },
+    {
+      "question": "Why is a dictionary of functions often enough for the strategy pattern in Python?",
+      "choices": [
+        "Dictionaries run faster than classes",
+        "Strategies must be lambdas",
+        "Python has no classes",
+        "Functions are objects that can be stored and passed around"
+      ],
+      "correct": 3,
+      "explanation": "No interface class is needed for simple cases."
+    },
+    {
+      "question": "What does the repository pattern separate?",
+      "choices": [
+        "Tests from code",
+        "Front end from CSS",
+        "Strings from numbers",
+        "Data storage from business rules"
+      ],
+      "correct": 3,
+      "explanation": "The service asks the repository; it does not touch the database directly."
+    },
+    {
+      "question": "Which is an example of composition?",
+      "choices": [
+        "A Square that is a Rectangle",
+        "A list of numbers",
+        "A Notifier that has a sender object",
+        "A function that calls itself"
+      ],
+      "correct": 2,
+      "explanation": "Has-a rather than is-a."
+    },
+    {
+      "question": "What makes a registering decorator convenient for plugins?",
+      "choices": [
+        "New plugins add themselves when they are defined",
+        "It sorts plugins by speed",
+        "It removes old plugins",
+        "It runs plugins in parallel"
+      ],
+      "correct": 0,
+      "explanation": "No central if/elif list needs editing."
+    },
+    {
+      "question": "What does this code print?\n\nhandlers = {}\n\ndef subscribe(event, fn):\n    handlers.setdefault(event, []).append(fn)\n\nsubscribe('paid', lambda order, amount: f'receipt #{order}')\nsubscribe('paid', lambda order, amount: f'points +{amount // 10}')\nfor message in [h(order=7, amount=125) for h in handlers['paid']]:\n    print(message)",
+      "choices": [
+        "points +12\nreceipt #7",
+        "[]",
+        "receipt #7\npoints +12",
+        "receipt #7"
+      ],
+      "correct": 2,
+      "explanation": "Handlers run in subscription order."
+    },
+    {
+      "question": "What does this code print?\n\ntext = ['']\nhistory = []\n\ndef run(extra):\n    text[0] += extra\n    history.append(extra)\n\ndef undo():\n    extra = history.pop()\n    text[0] = text[0][:-len(extra)]\n\nrun('Hello'); run(' world'); run('!')\nundo(); undo()\nprint(text[0])\nrun(' world')\nprint(text[0])",
+      "choices": [
+        "Hello",
+        "Hello\nHello world",
+        "Hello world",
+        "Hello world\nHello"
+      ],
+      "correct": 1,
+      "explanation": "Undo pops the most recent command and reverses it."
+    },
+    {
+      "question": "Which design is easiest to unit test?",
+      "choices": [
+        "A function that calls the network directly",
+        "A module that runs code on import",
+        "A class that reads global variables",
+        "A service that receives its storage and clock as parameters"
+      ],
+      "correct": 3,
+      "explanation": "Injected dependencies can be faked."
+    },
+    {
+      "question": "What problem does the command pattern solve well?",
+      "choices": [
+        "Parsing JSON",
+        "Network timeouts",
+        "Undo and redo of user actions",
+        "Sorting large lists"
+      ],
+      "correct": 2,
+      "explanation": "Each command knows how to reverse itself."
+    },
+    {
+      "question": "Why can deep inheritance hierarchies become hard to change?",
+      "choices": [
+        "A change in a base class ripples into every subclass",
+        "Inheritance disables testing",
+        "Python limits inheritance depth to three",
+        "Subclasses cannot override methods"
+      ],
+      "correct": 0,
+      "explanation": "Tight coupling makes changes risky."
+    }
+  ],
+  "48": [
+    {
+      "question": "What should a capstone domain model capture first?",
+      "choices": [
+        "The main nouns, their data, and their states",
+        "The deployment server",
+        "Variable naming rules",
+        "The colour scheme"
+      ],
+      "correct": 0,
+      "explanation": "Model the domain before writing the rules."
+    },
+    {
+      "question": "Why compute remaining seats as a property instead of storing it?",
+      "choices": [
+        "It is required by dataclasses",
+        "Properties use less memory",
+        "Integers cannot be stored",
+        "It cannot drift out of sync with the tickets"
+      ],
+      "correct": 3,
+      "explanation": "One source of truth prevents inconsistent data."
+    },
+    {
+      "question": "Where should business rules live?",
+      "choices": [
+        "Spread across the user interface",
+        "In one service layer that every change goes through",
+        "In global variables",
+        "In the tests only"
+      ],
+      "correct": 1,
+      "explanation": "A single place means every path enforces the rules."
+    },
+    {
+      "question": "Which structure is a natural first-come, first-served waitlist?",
+      "choices": [
+        "frozenset",
+        "set",
+        "collections.deque",
+        "dict"
+      ],
+      "correct": 2,
+      "explanation": "append at the back, popleft from the front."
+    },
+    {
+      "question": "Why raise specific exceptions such as SoldOut and LimitExceeded?",
+      "choices": [
+        "They are hidden from tracebacks",
+        "Python requires subclasses",
+        "Callers and tests can tell the failures apart",
+        "They are faster than Exception"
+      ],
+      "correct": 2,
+      "explanation": "Specific errors make handling and testing precise."
+    },
+    {
+      "question": "Why validate every rule before changing any state?",
+      "choices": [
+        "It reduces memory use",
+        "A rejected request then leaves nothing half-changed",
+        "Validation is faster afterwards",
+        "Python forbids changes before checks"
+      ],
+      "correct": 1,
+      "explanation": "Clean failures keep data consistent."
+    },
+    {
+      "question": "What does this code print?\n\ntickets = [('ada', 3, 'active'), ('lin', 2, 'refunded')]\nsold = sum(seats for _, seats, status in tickets if status == 'active')\nprint(sold, 10 - sold)",
+      "choices": [
+        "5 5",
+        "3 7",
+        "10 0",
+        "7 3"
+      ],
+      "correct": 1,
+      "explanation": "Only active tickets count as sold."
+    },
+    {
+      "question": "Why does the box office receive a publish function instead of sending emails itself?",
+      "choices": [
+        "Other features can react to events without changing the box office",
+        "Functions run faster than methods",
+        "Email is impossible in Python",
+        "To avoid writing tests"
+      ],
+      "correct": 0,
+      "explanation": "Events decouple notifications from rules."
+    },
+    {
+      "question": "What should a test for a rejected purchase also check?",
+      "choices": [
+        "That remaining seats did not change",
+        "That the test ran quickly",
+        "That the event name changed",
+        "That an email was sent"
+      ],
+      "correct": 0,
+      "explanation": "Rejections must not have side effects."
+    },
+    {
+      "question": "What is the first step when building the capstone?",
+      "choices": [
+        "Model the data, then add rules, then the service, then tests",
+        "Optimize the loops",
+        "Design the logo",
+        "Write all tests last"
+      ],
+      "correct": 0,
+      "explanation": "Build in layers and test as you go."
+    },
+    {
+      "question": "What does this code print?\n\nfrom collections import deque\n\nwaitlist = deque(['kai', 'mo'])\nprint(waitlist.popleft(), list(waitlist))",
+      "choices": [
+        "mo ['kai']",
+        "['kai', 'mo']",
+        "kai ['kai', 'mo']",
+        "kai ['mo']"
+      ],
+      "correct": 3,
+      "explanation": "popleft serves the earliest person in the queue."
+    },
+    {
+      "question": "What does this code print?\n\nclass BookingError(Exception): pass\nclass SoldOut(BookingError): pass\nclass LimitExceeded(BookingError): pass\n\ndef buy(remaining, owned, seats, limit=4):\n    if owned + seats > limit:\n        raise LimitExceeded\n    if seats > remaining:\n        raise SoldOut\n    return 'ok'\n\ntry:\n    print(buy(1, 3, 2))\nexcept BookingError as error:\n    print(type(error).__name__)",
+      "choices": [
+        "BookingError",
+        "ok",
+        "LimitExceeded",
+        "SoldOut"
+      ],
+      "correct": 2,
+      "explanation": "The limit check runs before the availability check."
+    },
+    {
+      "question": "Why give each unittest test a fresh BoxOffice in setUp?",
+      "choices": [
+        "BoxOffice can only be used once",
+        "Tests must not depend on each other’s leftover state",
+        "setUp makes tests run in parallel",
+        "To share data between tests"
+      ],
+      "correct": 1,
+      "explanation": "Independent tests can run in any order."
+    },
+    {
+      "question": "Refunding a ticket should be allowed for which user?",
+      "choices": [
+        "Only the first waitlisted person",
+        "Nobody once sold",
+        "Only the buyer of that ticket",
+        "Anyone who asks"
+      ],
+      "correct": 2,
+      "explanation": "Ownership checks protect other people’s tickets."
+    },
+    {
+      "question": "What turns a working script into professional software?",
+      "choices": [
+        "Longer functions",
+        "More comments on every line",
+        "Avoiding all classes",
+        "Clear structure, explicit errors, and tests that prove the behaviour"
+      ],
+      "correct": 3,
+      "explanation": "Those are the habits this course has built."
+    }
+  ]
+}

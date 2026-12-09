@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/course-badges.svg" alt="36 lessons, Python for AI, 36 projects, and FastAPI" width="636">
+  <img src="docs/course-badges.svg" alt="48 lessons, Beginner to Advanced, 48 projects, and 72 challenges" width="636">
 </p>
 
 <p align="center">
@@ -51,7 +51,9 @@ Once the server starts, [open the lab](http://127.0.0.1:8000) or [start Day 1](h
 
 ## Course map
 
-After the topic pages, take a **15-question quiz** with five easy, five medium, and five hard questions. Review the explanations, then finish the day’s **two exercises and project**. Signed-in learners can see their best quiz score and attempt count.
+48 lessons in four levels: **Beginner** (days 1–12), **Intermediate** (13–24), **Applied** (25–36), and **Advanced** (37–48). Each lesson opens with what you’ll learn and an estimated study time. You then read short topic pages, each with a quick checkpoint and a runnable practice task that gives instant feedback.
+
+After the topic pages, take a **15-question quiz** with five easy, five medium, and five hard questions. Review the explanations, then finish the day’s **two exercises and project**. Most days also offer optional **stretch and expert challenges** for learners who want more. Signed-in learners can see their best quiz score and attempt count.
 
 <details>
 <summary><strong>Days 01–06 · First steps</strong></summary>
@@ -91,7 +93,21 @@ Analyze orders with Pandas, build Flask pages, and work with MongoDB. Use FastAP
 <details>
 <summary><strong>Days 31–36 · Python for AI</strong></summary>
 
-Build model inputs with NumPy, check data quality, chart the results with Matplotlib, and use SciPy to explore patterns. Train and evaluate a scikit-learn model in the capstone.
+Build model inputs with NumPy, check data quality, chart the results with Matplotlib, and use SciPy to explore patterns. Train and evaluate a scikit-learn model.
+
+</details>
+
+<details>
+<summary><strong>Days 37–42 · Advanced Python</strong></summary>
+
+Master iterators and generators, closures and decorators, and context managers. Then go deeper into object-oriented design, dataclasses, enums and type hints, and the standard library toolbox.
+
+</details>
+
+<details>
+<summary><strong>Days 43–48 · Professional Python</strong></summary>
+
+Write tests with unittest, handle errors and logging, run concurrent work with asyncio, and measure performance and algorithms. Apply design patterns and clean architecture, then build a tested event-ticketing engine as the capstone.
 
 </details>
 
@@ -99,7 +115,7 @@ Build model inputs with NumPy, check data quality, chart the results with Matplo
 
 Days 1–3 are open to guests. Create an account to keep learning and save progress across sessions. **My account** shows progress, streaks, and achievements, with settings for your profile picture, display name, optional date of birth, and password.
 
-Complete both daily exercises and the project for each day, including the final machine-learning project on Day 36, to claim a printable course completion certificate.
+Complete both daily exercises and the project for each day, including the capstone project on Day 48, to claim a printable course completion certificate.
 
 <details>
 <summary>Open the owner dashboard locally</summary>
@@ -133,9 +149,7 @@ The owner dashboard shows account and progress summaries. A date of birth is vis
 - Browser checks · `python -B browser_check.py` with Chrome and Playwright
 - Sites Worker · `node build_site.mjs` and `node --test test_site.mjs` with Node 22 or later
 - Vercel checks · `npm run test:vercel`
-- Regenerate the original catalog source · `python -B build_course.py` with an adjacent `30-Days-Of-Python` checkout
+- Verify authored advanced lessons, challenges, and quizzes · `python -B curriculum/author/compile.py` (runs every solution and quiz snippet)
 - Rebuild lesson data after curriculum edits · `npm run build:curriculum`
 
 </details>
-
-Curriculum adapted from [Asabeneh Yetayeh’s 30 Days of Python](https://github.com/Asabeneh/30-Days-Of-Python).

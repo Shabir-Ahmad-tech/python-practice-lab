@@ -23,16 +23,33 @@ let runId = 0;
 try { guest = JSON.parse(localStorage.getItem(localKey)) || {}; } catch { guest = {}; }
 
 async function api(path, body) {
-  const response = await fetch(`/api/${path}`, body === undefined ? {} : {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-  });
-  const data = await response.json();
+  let response;
+  try {
+    response = await fetch(`/api/${path}`, body === undefined ? { credentials: 'same-origin' } : {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+  } catch {
+    throw Object.assign(new Error('Could not reach the lab. Check your connection and try again.'), { status: 0 });
+  }
+  // A proxy or host error page is not JSON; show a readable message instead of a parse error.
+  let data = {};
+  try { data = await response.json(); } catch {}
   if (!response.ok) {
-    const error = new Error(data.error || 'The request failed.');
-    error.status = response.status;
+    const fallback = response.status === 429 ? 'Too many attempts. Wait a few minutes and try again.'
+      : response.status >= 500 ? 'The lab is temporarily unavailable. Try again shortly.' : 'The request failed.';
+    const error = Object.assign(new Error(data.error || fallback), { status: response.status, code: data.code });
+    if (data.code === 'signin_required' && user) sessionEnded();
     throw error;
   }
   return data;
+}
+
+// The session expired or was revoked (for example, a password change elsewhere):
+// switch to guest mode and ask the learner to sign in again, returning them here after.
+function sessionEnded() {
+  setAccount(null, guest);
+  renderId++;
+  showSignIn(location.hash, null, 'Your session has ended. Sign in again to continue.');
 }
 
 function show(html) {
@@ -76,7 +93,8 @@ const locked = day => !user && day > freeDays;
 const courseActivityDay = activity => Number(activity.split(':', 1)[0]);
 const reviewCount = () => course.reduce((total, day) => total + reviewIds.filter(id => work[day.day + ':' + id]?.status).length, 0);
 
-const stages = ['First steps', 'Control flow', 'Work with data', 'Tools and projects', 'Build for the web', 'Python for AI'];
+const stages = ['First steps', 'Control flow', 'Work with data', 'Tools and projects', 'Build for the web', 'Python for AI', 'Advanced Python', 'Professional Python'];
+const stageLevels = ['Beginner', 'Beginner', 'Intermediate', 'Intermediate', 'Applied', 'Applied', 'Advanced', 'Advanced'];
 const stageFor = day => Math.floor((day - 1) / 6);
 const passedChallenge = day => !locked(day.day) && (work[day.day + ':practice']?.status === 'passed'
   || reviewIds.slice(0, 2).every(id => work[day.day + ':' + id]?.status));
@@ -95,7 +113,7 @@ function gallery() {
   const next = (course.find(day => !complete(day)) ?? course.at(-1)).day;
   show(`<div class="home-workspace"><section class="hero" data-enter>
     <div><div class="eyebrow">${course.length} interactive lessons</div><h1>Learn Python<span>by writing it.</span></h1>
-    <p>Start with Python basics, then build web projects and train your first machine learning model.</p>
+    <p>Go from your first print() to tested, professional Python: short lessons, instant feedback, and a project every day. Four levels, from Beginner to Advanced.</p>
     ${user ? '' : '<p class="hero-access">Try the first 3 days before creating an account.</p>'}
     <div class="hero-actions"><a class="action" href="#day/${next}/learn">${locked(next) ? 'Sign in to continue' : next === 1 ? 'Start day 1' : `Continue to day ${next}`} <span aria-hidden="true">→</span></a></div></div>
     <div class="terminal" aria-label="Animated example of a Python loop">
@@ -114,12 +132,12 @@ function gallery() {
     const days = course.filter(day => stageFor(day.day) === index);
     const wins = days.filter(passedChallenge).length;
     return `<section class="stage" data-stage="${index}" aria-labelledby="stage-${index}">
-      <div class="stage-head"><h3 id="stage-${index}">${name}</h3><span>${wins} / ${days.length} challenges passed</span></div>
+      <div class="stage-head"><h3 id="stage-${index}">${name} <span class="level-badge" data-level="${stageLevels[index]}">${stageLevels[index]}</span></h3><span>${wins} / ${days.length} challenges passed</span></div>
       <div class="path">${days.map(day => {
         const finished = complete(day);
         const cleared = passedChallenge(day);
         return `<a class="day${finished ? ' done' : ''}${locked(day.day) ? ' day-locked' : ''}" href="#day/${day.day}/learn">
-          <span class="day-top"><span class="day-node">${number(day.day)}</span><span>${locked(day.day) ? 'Sign in to unlock' : finished ? '✓ Complete' : cleared ? '✓ Challenge passed' : '↗'}</span></span><strong>${escape(day.title)}</strong></a>`;
+          <span class="day-top"><span class="day-node">${number(day.day)}</span><span>${locked(day.day) ? 'Sign in to unlock' : finished ? '✓ Complete' : cleared ? '✓ Challenge passed' : '↗'}</span></span><strong>${escape(day.title)}</strong>${day.minutes ? `<small class="day-meta">${day.minutes} min${day.challenges ? ` · ${day.challenges} bonus` : ''}</small>` : ''}</a>`;
       }).join('')}</div></section>`;
   }).join('')}</section></div>`);
   setupLessonFinder(next);
@@ -211,10 +229,9 @@ function showPractice(day, taskId) {
     <div class="workbench" data-stage="${stageFor(day.day)}"><aside class="panel tasks"><h2>Activities</h2><p class="activity-progress" id="activity-progress">${completed()} / ${day.tasks.length} done · ${points()} XP</p>
     ${day.tasks.length > 6 ? '<input type="search" id="activity-filter" class="activity-filter" aria-label="Filter activities" placeholder="Find an activity" maxlength="80"><p id="activity-filter-result" role="status"></p>' : ''}
     <div class="task-list">${day.tasks.map(item => `<button type="button" data-task="${escape(item.id)}" aria-current="${item.id === task.id}"><span>${escape(item.title)}${item.optional ? ' · optional' : ''}</span><span class="status" data-status="${escape(item.id)}">${status(item)}</span></button>`).join('')}</div>
-    <div class="links">${link(day.source, day.topics ? 'Library documentation' : 'Original lesson')}</div></aside>
+    <div class="links">${link(day.source, 'Official documentation')}</div></aside>
     <section class="panel practice">${task.focus ? `<div class="eyebrow activity-label">${escape(task.title)}</div>` : ''}<h2>${escape(task.focus || task.title)}</h2><p>${escape(task.prompt)}</p>
     ${task.id === 'practice' ? `<p class="links"><a href="#day/${day.day}/learn">Review the example in Learn →</a></p>` : ''}
-    ${task.source ? `<p class="links">${link(task.source, 'Open this source exercise')}</p>` : ''}
     ${task.verify ? `<p><strong>Verify your work</strong><br>${escape(task.verify)}</p>` : ''}
     ${sourceWork && !task.verify ? `<p><strong>What to record</strong><br>Write down one input or example you tried and what happened. ${escape(day.guide.check)}</p>` : ''}
     ${day.trace && task.id === 'practice' ? traceMarkup(day) : ''}
@@ -377,17 +394,30 @@ document.querySelector('.skip').addEventListener('click', event => {
 });
 
 
-function authForm() {
-  return `<form id="auth">
-    <label class="field">Username or owner email<input name="username" required minlength="3" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-    <label class="field">Password<input name="password" required type="password" minlength="10" maxlength="128" autocomplete="current-password"></label>
-    <div class="controls"><button class="button primary" value="login">Sign in</button><button class="button" value="signup">Create account</button></div>
-    <p class="banner" role="status" id="message"></p>
+function authForm(mode, notice = '') {
+  const signup = mode === 'signup';
+  const usernameRules = '3–30 letters, numbers, dots, hyphens, or underscores';
+  return `<form id="auth" data-mode="${mode}">
+    <h2 class="auth-heading">${signup ? 'Create a free account' : 'Sign in to your account'}</h2>
+    <label class="field">${signup ? 'Username' : 'Username or owner email'}
+      ${signup ? `<small id="username-rules">${usernameRules}</small>` : ''}
+      <input name="username" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"
+        ${signup ? `minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\\-]{3,30}" title="${usernameRules}" aria-describedby="username-rules"` : 'maxlength="254"'}></label>
+    <label class="field">Password
+      ${signup ? '<small id="password-rules">At least 10 characters. A short phrase is easy to remember.</small>' : ''}
+      <input name="password" required type="password" maxlength="128"
+        ${signup ? 'minlength="10" autocomplete="new-password" aria-describedby="password-rules"' : 'autocomplete="current-password"'}></label>
+    ${signup ? '<label class="field">Repeat password<input name="confirmPassword" required type="password" minlength="10" maxlength="128" autocomplete="new-password"></label>' : ''}
+    <label class="auth-reveal"><input type="checkbox" id="reveal-password"> Show password</label>
+    <div class="controls"><button class="button primary" type="submit">${signup ? 'Create account' : 'Sign in'}</button></div>
+    <p class="auth-switch">${signup ? 'Already have an account?' : 'New here?'}
+      <button class="text-button" type="button" id="auth-mode">${signup ? 'Sign in instead' : 'Create an account'}</button></p>
+    <p class="banner" role="alert" id="message">${escape(notice)}</p>
   </form>`;
 }
 
-function showSignIn(destination, lesson) {
-  const title = lesson ? `Continue with Day ${number(lesson.day)}` : 'Sign in';
+function showSignIn(destination, lesson, notice = '', mode = 'login') {
+  const title = lesson ? `Continue with Day ${number(lesson.day)}` : mode === 'signup' ? 'Create your account' : 'Sign in';
   show(`<section class="account-panel" aria-labelledby="sign-in-title">
     <a class="back" href="#course">← Course map</a>
     <div class="account-lock panel">
@@ -395,20 +425,46 @@ function showSignIn(destination, lesson) {
       ${lesson ? `<p class="account-lesson-title">${escape(lesson.title)}</p>` : ''}
       <p>Days 1–3 are open to everyone. Sign in or create a free account to unlock the rest of the course and save your progress.</p>
       ${destination === '#owner' ? '<a class="back" href="#owner/setup">Set up the owner account</a>' : ''}</div>
-      ${authForm()}
+      ${authForm(mode, notice)}
     </div>
   </section>`);
+  const form = main.querySelector('#auth');
+  const username = form.elements.username;
+  const passwords = () => [...form.querySelectorAll('input[type=password], input[data-revealed]')];
+  bind('#auth-mode', 'click', () => {
+    const typed = username.value;
+    showSignIn(destination, lesson, '', mode === 'signup' ? 'login' : 'signup');
+    const next = main.querySelector('#auth [name=username]');
+    next.value = typed;
+    next.focus();
+  });
+  bind('#reveal-password', 'change', event => {
+    for (const input of passwords()) {
+      input.type = event.currentTarget.checked ? 'text' : 'password';
+      input.toggleAttribute('data-revealed', event.currentTarget.checked);
+    }
+  });
   bind('#auth', 'submit', async event => {
     event.preventDefault();
-    const form = event.currentTarget;
-    const buttons = [...form.querySelectorAll('button')];
+    const button = form.querySelector('button[type=submit]');
     const status = form.querySelector('#message');
     const fields = Object.fromEntries(new FormData(form));
-    buttons.forEach(button => { button.disabled = true; });
+    fields.username = fields.username.trim();
+    status.textContent = '';
+    if (mode === 'signup' && fields.password !== fields.confirmPassword) {
+      status.textContent = 'The passwords do not match.';
+      form.elements.confirmPassword.focus();
+      return;
+    }
+    delete fields.confirmPassword;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
     try {
-      await api(event.submitter?.value || 'login', fields);
+      await api(mode, fields);
       await refreshAccount();
+      // Hide the password from the page before moving on.
       if (form.isConnected) {
+        form.reset();
         history.replaceState(null, '', destination || '#account');
         render();
         main.focus({ preventScroll: true });
@@ -417,7 +473,13 @@ function showSignIn(destination, lesson) {
       }
     } catch (error) {
       status.textContent = error.message;
-      buttons.forEach(button => { button.disabled = false; });
+      if (mode === 'login' && error.status === 401) {
+        form.elements.password.value = '';
+        form.elements.password.focus();
+      }
+    } finally {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
     }
   });
 }
@@ -613,7 +675,7 @@ function certificateMarkup(certificate) {
       <div class="certificate-brand"><span class="certificate-mark" aria-hidden="true">&gt;_</span><p class="eyebrow">Python Practice Lab</p></div>
       <h2>Certificate of Completion</h2>
       <p class="certificate-award">Awarded to</p><p class="certificate-name">${escape(certificate.displayName)}</p>
-      <p class="certificate-description">For completing the Python Practice Lab course, hands-on exercises, and the final machine-learning project.</p>
+      <p class="certificate-description">For completing the Python Practice Lab course, hands-on exercises, and the final capstone project.</p>
       <dl class="certificate-meta"><div><dt>Issued</dt><dd>${escape(formatDate(certificate.issuedAt))}</dd></div><div><dt>Certificate ID</dt><dd>${escape(certificate.code)}</dd></div></dl>
     </article>`;
 }

@@ -17,7 +17,7 @@ const workerSource = await readFile(new URL('./site_worker.mjs', import.meta.url
 const worker = workerSource.replace(/^export function createSiteWorker\(/m, 'function createSiteWorker(');
 const catalog = JSON.parse(await readFile(new URL('./curriculum/catalog.json', import.meta.url), 'utf8'));
 const lessons = JSON.parse(await readFile(new URL('./curriculum/lessons.json', import.meta.url), 'utf8'));
-const quizParts = await Promise.all([1, 2, 3].map(async part =>
+const quizParts = await Promise.all([1, 2, 3, 4].map(async part =>
   JSON.parse(await readFile(new URL(`./curriculum/quizzes-${part}.json`, import.meta.url), 'utf8'))));
 const quizzes = Object.assign({}, ...quizParts);
 await mkdir(output, { recursive: true });
