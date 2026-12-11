@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { createVercelApi } from '../api/index.mjs';
-import { openDatabase } from './database.mjs';
+import { openDatabase, setupDatabase } from './database.mjs';
+import { currentOwner, setOwner } from './owner.mjs';
 
 const { lessons } = JSON.parse(await readFile(new URL('../curriculum/catalog.json', import.meta.url), 'utf8'));
 const freeLesson = lessons.findLast(lesson => lesson.free).day;
@@ -30,15 +31,13 @@ test('Vercel route works as a guest and scopes the database to signed-in learner
 
   env.TURSO_DATABASE_URL = ':memory:';
   env.TURSO_AUTH_TOKEN = 'local-test';
-  env.ADMIN_SETUP_CODE = 'temporary-test-owner-code';
-  for (const file of ['0000_practice_lab.sql', '0001_learner_accounts.sql', '0002_account_details.sql', '0003_owner_reporting.sql', '0004_quiz_results.sql']) {
-    const migration = await readFile(new URL('../drizzle/' + file, import.meta.url), 'utf8');
-    await database.batch(migration.split('--> statement-breakpoint').map(sql => sql.trim()), 'write');
-  }
+  await setupDatabase(database);
+  await setupDatabase(database);
 
   try {
     const password = 'local-test-password';
-    const owner = await request('owner-setup', { code: env.ADMIN_SETUP_CODE, username: 'owner', password });
+    await setOwner(database, 'owner', password);
+    const owner = await request('login', { username: 'owner', password });
     assert.equal(owner.status, 200, JSON.stringify(owner.body));
     const student = await request('signup', { username: 'student', password });
     const peer = await request('signup', { username: 'peer', password });
@@ -51,7 +50,7 @@ test('Vercel route works as a guest and scopes the database to signed-in learner
     assert.equal((await request('me', undefined, student.cookie)).body.user.birthDate, '2000-05-11');
     assert.equal((await request('me', undefined, student.cookie)).body.user.currentStreak, 1);
     assert.deepEqual((await request('work', undefined, peer.cookie)).body, {});
-    assert.equal((await request('owner', undefined, peer.cookie)).status, 403);
+    assert.equal((await request('owner', undefined, peer.cookie)).status, 404);
     assert.equal((await request('certificate', {}, student.cookie)).status, 409);
     const dashboard = (await request('owner', undefined, owner.cookie)).body;
     assert.equal(dashboard.totalAccounts, 2);
@@ -61,5 +60,32 @@ test('Vercel route works as a guest and scopes the database to signed-in learner
     assert.equal(dashboard.trend.reduce((sum, entry) => sum + entry.completions, 0), 1);
     assert.equal(dashboard.lessons.length, lessons.length);
     assert.doesNotMatch(JSON.stringify(dashboard), /2000-05-11|private|password/);
+
+    assert.equal((await request('attempt', { activity: '1:ex-1' }, peer.cookie)).status, 200);
+    assert.equal((await request('help', { activity: '1:ex-1', message: 'Stuck', code: 'x' }, peer.cookie)).status, 200);
+    const feedback = (await request('owner', undefined, owner.cookie)).body;
+    assert.equal(feedback.struggles[0].failures, 1);
+    assert.equal(feedback.helpRequests[0].message, 'Stuck');
+    assert.equal((await request('owner-resolve', { id: feedback.helpRequests[0].id }, owner.cookie)).status, 200);
+
+    const link = (await request('owner-reset', { username: 'peer' }, owner.cookie)).body;
+    const recovered = await request('recover', { username: 'peer', code: link.code, newPassword: 'a-new-peer-password' });
+    assert.equal(recovered.status, 200, JSON.stringify(recovered.body));
+    assert.equal((await request('me', undefined, peer.cookie)).body.user, null);
+    assert.equal((await request('recovery-code', { currentPassword: 'a-new-peer-password' }, recovered.cookie)).status, 200);
+
+    // Taking ownership back: the learner keeps their progress, and the old owner loses access.
+    await assert.rejects(setOwner(database, 'x', password), /3–30/);
+    await assert.rejects(setOwner(database, 'owner', 'short'), /10–128/);
+    await request('profile', { displayName: '', birthDate: '', ownerEmail: 'old@example.com' }, owner.cookie);
+    await setOwner(database, 'Student', 'replacement-password');
+    assert.equal(await currentOwner(database), 'student');
+    assert.equal((await request('me', undefined, owner.cookie)).body.user, null);
+    assert.equal((await request('login', { username: 'old@example.com', password })).status, 401);
+    const former = await request('login', { username: 'owner', password });
+    assert.equal((await request('owner', undefined, former.cookie)).status, 404);
+    const taken = await request('login', { username: 'student', password: 'replacement-password' });
+    assert.equal((await request('owner', undefined, taken.cookie)).status, 200);
+    assert.equal((await request('work', undefined, taken.cookie)).body['1:ex-1'].status, 'passed');
   } finally { database.close(); }
 });

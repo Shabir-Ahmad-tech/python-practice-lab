@@ -140,7 +140,7 @@ class LearningApiTest(unittest.TestCase):
             self.assertEqual(error.exception.code, 404)
         self.sign_up(self.learner)
         self.assertEqual(self.api(self.learner, f'lesson?day={LOCKED[-1]}')[0], 200)
-        self.assertEqual(self.api(self.learner, 'owner')[0], 403)
+        self.assertEqual(self.api(self.learner, 'owner'), self.api(self.learner, 'no-such-page'))
 
     def test_profile_password_and_owner_metrics(self):
         self.sign_up(self.learner)
@@ -225,7 +225,7 @@ class LearningApiTest(unittest.TestCase):
         self.assertTrue(learner['hasAvatar'])
         self.assertNotIn('avatar', learner)
         picture_url = self.base + '/api/owner-picture?username=learner'
-        self.assertEqual(self.api(self.learner, 'owner-picture?username=learner')[0], 403)
+        self.assertEqual(self.api(self.learner, 'owner-picture?username=learner')[0], 404)
         with self.owner.open(picture_url, timeout=5) as picture:
             self.assertEqual(picture.headers['Content-Type'], 'image/jpeg')
             self.assertEqual(picture.read(), b'\xff\xd8\xff\xff\xd9')
@@ -242,7 +242,7 @@ class LearningApiTest(unittest.TestCase):
         for activity in (*first, first[-1], required(COURSE[1])[0]):
             response = self.api(self.learner, 'save', {'activity': activity, 'draft': 'private notes', 'status': 'passed'})
             self.assertEqual(response[0], 200)
-        self.assertEqual(self.api(self.learner, 'owner')[0], 403)
+        self.assertEqual(self.api(self.learner, 'owner'), self.api(self.learner, 'no-such-page'))
         snapshot = self.api(self.owner, 'owner')[1]
         self.assertEqual(len(snapshot['trend']), 14)
         day = datetime.now(timezone.utc).date().isoformat()
@@ -319,14 +319,87 @@ class LearningApiTest(unittest.TestCase):
             self.assertEqual(self.api(self.learner, 'password', {'currentPassword': 'not-it-at-all', 'newPassword': 'a-new-password'})[0], 401)
         self.assertEqual(self.api(self.learner, 'password', {'currentPassword': self.password, 'newPassword': 'a-new-password'})[0], 429)
 
-    def test_owner_setup_needs_a_configured_code(self):
-        status, body = self.api(self.learner, 'owner-setup', {'code': 'anything', 'username': 'boss', 'password': self.password})
-        self.assertEqual(status, 403)
-        self.assertIn('--admin', body['error'])
-        self.server.admin_setup_code = 'local-setup-code'
-        self.assertEqual(self.api(self.learner, 'owner-setup', {'code': 'wrong', 'username': 'boss', 'password': self.password})[0], 403)
-        # The owner already exists, so a correct code cannot create a second one.
-        self.assertEqual(self.api(self.learner, 'owner-setup', {'code': 'local-setup-code', 'username': 'boss', 'password': self.password})[0], 409)
+    def test_owner_cannot_be_created_over_the_web(self):
+        self.assertEqual(self.api(self.learner, 'owner-setup', {'code': 'x', 'username': 'boss', 'password': self.password})[0], 404)
+        self.assertEqual(self.api(self.learner, 'signup', {'username': 'boss', 'password': self.password, 'admin': 1})[0], 200)
+        self.assertFalse(self.api(self.learner, 'me')[1]['user']['admin'])
+
+    def recover(self, client, code, username='learner', password='a-recovered-password'):
+        return self.api(client, 'recover', {'username': username, 'code': code, 'newPassword': password})
+
+    def test_recovery_code_works_once_and_signs_out_other_devices(self):
+        code = self.api(self.learner, 'signup', {'username': 'learner', 'password': self.password})[1]['recoveryCode']
+        self.assertRegex(code, r'^([0-9A-HJKMNP-TV-Z]{4}-){4}[0-9A-HJKMNP-TV-Z]{4}$')
+        self.assertTrue(self.api(self.learner, 'me')[1]['user']['hasRecoveryCode'])
+        with closing(sqlite3.connect(self.database)) as db:
+            self.assertNotIn(code.replace('-', ''), str(db.execute('SELECT * FROM account_recovery').fetchall()))
+        self.sign_up(self.owner, 'someone')
+        self.assertEqual(self.recover(self.peer, 'AAAA-AAAA-AAAA-AAAA-AAAA')[0], 401)
+        self.assertEqual(self.recover(self.peer, code, 'someone')[0], 401)
+        self.assertEqual(self.recover(self.peer, code, password='short')[0], 400)
+        for _ in range(8):
+            self.sign_in(self.peer, 'learner', 'forgotten-password')
+        status, body = self.recover(self.peer, code.lower().replace('-', ' ').replace('0', 'o'))
+        self.assertEqual(status, 200)
+        self.assertNotEqual(body['recoveryCode'], code)
+        self.assertEqual(self.api(self.peer, 'me')[1]['user']['username'], 'learner')
+        self.assertIsNone(self.api(self.learner, 'me')[1]['user'])
+        self.assertEqual(self.recover(self.learner, code)[0], 401)
+        self.assertEqual(self.sign_in(self.learner, 'learner'), 401)
+        self.assertEqual(self.sign_in(self.learner, 'learner', 'a-recovered-password'), 200)
+
+    def test_new_recovery_code_needs_the_password_and_replaces_the_old_one(self):
+        first = self.api(self.learner, 'signup', {'username': 'learner', 'password': self.password})[1]['recoveryCode']
+        self.assertEqual(self.api(self.peer, 'recovery-code', {'currentPassword': self.password})[0], 401)
+        self.assertEqual(self.api(self.learner, 'recovery-code', {'currentPassword': 'not-my-password'})[0], 401)
+        second = self.api(self.learner, 'recovery-code', {'currentPassword': self.password})[1]['recoveryCode']
+        self.assertEqual(self.recover(self.peer, first)[0], 401)
+        third = self.api(self.learner, 'password', {'currentPassword': self.password, 'newPassword': 'a-changed-password'})[1]['recoveryCode']
+        self.assertEqual(self.recover(self.peer, second)[0], 401)
+        self.assertEqual(self.recover(self.peer, third)[0], 200)
+
+    def test_only_the_owner_can_create_reset_links_and_they_expire(self):
+        self.sign_up(self.learner)
+        self.assertEqual(self.api(self.learner, 'owner-reset', {'username': 'learner'})[0], 404)
+        self.assertEqual(self.sign_in(self.owner), 200)
+        self.assertEqual(self.api(self.owner, 'recovery-code', {'currentPassword': self.password})[0], 404)
+        for username in ('owner', 'nobody', None):
+            self.assertEqual(self.api(self.owner, 'owner-reset', {'username': username})[0], 404)
+        old = self.api(self.owner, 'owner-reset', {'username': 'learner'})[1]['code']
+        new = self.api(self.owner, 'owner-reset', {'username': 'learner'})[1]['code']
+        self.assertTrue(self.api(self.learner, 'me')[1]['user'], 'creating a link changes nothing by itself')
+        self.assertEqual(self.recover(self.peer, old)[0], 401)
+        with closing(sqlite3.connect(self.database)) as db, db:
+            db.execute("UPDATE account_recovery SET expires = 1 WHERE kind = 'reset'")
+        self.assertEqual(self.recover(self.peer, new)[0], 401)
+        fresh = self.api(self.owner, 'owner-reset', {'username': 'learner'})[1]['code']
+        self.assertEqual(self.recover(self.peer, fresh)[0], 200)
+        self.assertEqual(self.recover(self.peer, fresh)[0], 401)
+
+    def test_help_requests_and_hard_exercises_reach_the_owner_only(self):
+        self.assertEqual(self.api(self.learner, 'help', {'activity': '1:ex-1', 'message': 'hi'})[0], 401)
+        self.sign_up(self.learner)
+        self.sign_up(self.peer, 'peer')
+        for client, tries in ((self.learner, 3), (self.peer, 1)):
+            for _ in range(tries):
+                self.assertEqual(self.api(client, 'attempt', {'activity': '1:ex-1'})[0], 200)
+        self.api(self.peer, 'save', {'activity': '1:ex-1', 'draft': 'x', 'status': 'passed'})
+        self.api(self.peer, 'attempt', {'activity': '1:ex-1'})   # already solved, so not counted
+        for body in ({'activity': 'nope', 'message': 'hi'}, {'activity': '0:state', 'message': 'hi'},
+                     {'activity': '1:ex-1', 'message': '  '}, {'activity': '1:ex-1', 'message': 'x' * 1001}):
+            self.assertEqual(self.api(self.learner, 'help', body)[0], 400)
+        self.assertEqual(self.api(self.learner, 'help', {'activity': '1:ex-1', 'message': ' What is print? ', 'code': 'prnt()'})[0], 200)
+        self.assertEqual(self.sign_in(self.owner), 200)
+        metrics = self.api(self.owner, 'owner')[1]
+        self.assertEqual(metrics['struggles'], [{'activity': '1:ex-1', 'learners': 2, 'failures': 4, 'unsolved': 1}])
+        request = metrics['helpRequests'][0]
+        self.assertEqual((request['username'], request['message'], request['code']), ('learner', 'What is print?', 'prnt()'))
+        self.assertEqual(self.api(self.learner, 'owner-resolve', {'id': request['id']})[0], 404)
+        self.assertEqual(self.api(self.owner, 'owner-resolve', {'id': request['id']})[0], 200)
+        self.assertEqual(self.api(self.owner, 'owner')[1]['helpRequests'], [])
+        for _ in range(19):
+            self.api(self.learner, 'help', {'activity': '1:ex-1', 'message': 'again'})
+        self.assertEqual(self.api(self.learner, 'help', {'activity': '1:ex-1', 'message': 'again'})[0], 429)
 
     def test_certificate_requires_every_core_lesson_and_final_project(self):
         self.sign_up(self.learner)

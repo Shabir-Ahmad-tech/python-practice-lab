@@ -1,8 +1,10 @@
+import { countPage } from './analytics.js';
 import { createCourse } from './course.js';
 
 const main = document.querySelector('#main');
 const localKey = 'python-practice-lab-guest-v2';
 const channel = 'python-practice-lab';
+const pythonFiles = 'https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';   // also in python-worker.js
 const number = day => String(day).padStart(2, '0');
 const key = (day, task) => `${day.day}:${task.id}`;
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -17,6 +19,7 @@ let frame;
 let frameReady;
 let activeRun;
 let runId = 0;
+let ownerReport;
 
 try { guest = JSON.parse(localStorage.getItem(localKey)) || {}; } catch { guest = {}; }
 
@@ -61,14 +64,38 @@ function bind(selector, event, handler) {
 function setAccount(account, activity) {
   user = account;
   work = activity;
+  if (!user?.admin) ownerReport = null;
+  try { localStorage.setItem(visitorKey, user ? (user.admin ? 'owner' : 'learner') : ''); } catch {}
   document.querySelector('#account-link').textContent = user ? 'My account' : 'Sign in';
-  document.querySelector('#owner-link').hidden = !user?.admin;
+  // The owner link is added only for the owner, so it is not sitting hidden in everyone's page.
+  document.querySelector('#owner-link')?.remove();
+  if (user?.admin) {
+    document.querySelector('#account-link').insertAdjacentHTML('afterend', '<a href="#owner" id="owner-link">Owner dashboard</a>');
+  }
+}
+
+// Remembers only whether this browser was last signed in, and as what, to decide what to load first.
+const visitorKey = 'python-practice-lab-visitor';
+function lastVisitor() {
+  try { return localStorage.getItem(visitorKey) || ''; } catch { return ''; }
+}
+
+// Loads the owner's report ahead of time, so the dashboard opens without a wait.
+function prepareOwnerReport() {
+  ownerReport = { at: Date.now(), data: api('owner') };
+  ownerReport.data.catch(() => { ownerReport = null; });
+}
+
+function takeOwnerReport() {
+  if (!ownerReport || Date.now() - ownerReport.at > 300000) prepareOwnerReport();
+  const { data } = ownerReport;
+  ownerReport = null;
+  return data;
 }
 
 async function refreshAccount() {
-  const { user: account } = await api('me');
-  const activity = account ? await api('work') : guest;
-  setAccount(account, activity);
+  const { user: account, work: activity } = await api('me');
+  setAccount(account, account ? activity : guest);
 }
 
 async function save(day, task, fields) {
@@ -143,8 +170,37 @@ function execute(run) {
   });
 }
 
+// Starts Python in the background when a lesson opens, so it is usually ready before Run is pressed.
+function warm(packages) {
+  if (navigator.connection?.saveData) return;
+  const begin = () => prepareFrame().then(() => frame.contentWindow.postMessage({ channel, warm: true, packages }, '*')).catch(() => {});
+  if (window.requestIdleCallback) requestIdleCallback(begin, { timeout: 1500 });
+  else setTimeout(begin, 300);
+}
+
+// The sandbox cannot use the browser cache, so it asks the page for Python's files. Only files
+// from that one folder are fetched, and the page never runs them.
+async function downloadForSandbox({ key, url, integrity }) {
+  const target = frame.contentWindow;
+  let body = null;
+  let type = '';
+  try {
+    if (!new URL(url).href.startsWith(pythonFiles)) throw new Error('Not a Python file.');
+    const response = await fetch(url, { credentials: 'omit', ...(integrity ? { integrity } : {}) });
+    if (response.ok) {
+      type = response.headers.get('Content-Type') || 'application/octet-stream';
+      body = await response.arrayBuffer();
+    }
+  } catch {}
+  target.postMessage({ channel, downloaded: { key, body, type } }, '*', body ? [body] : []);
+}
+
 addEventListener('message', event => {
   const result = event.data;
+  if (event.source && event.source === frame?.contentWindow && result?.channel === channel && result.download) {
+    void downloadForSandbox(result.download);
+    return;
+  }
   if (event.source !== frame?.contentWindow || result?.channel !== channel || !activeRun || result.id !== activeRun.id) return;
   clearTimeout(activeRun.timer);
   if (result.ready) {
@@ -167,7 +223,7 @@ function authForm(mode, notice = '') {
   const usernameRules = '3–30 letters, numbers, dots, hyphens, or underscores';
   return `<form id="auth" data-mode="${mode}">
     <h2 class="auth-heading">${signup ? 'Create a free account' : 'Sign in to your account'}</h2>
-    <label class="field">${signup ? 'Username' : 'Username or owner email'}
+    <label class="field">Username
       ${signup ? `<small id="username-rules">${usernameRules}</small>` : ''}
       <input name="username" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"
         ${signup ? `minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\\-]{3,30}" title="${usernameRules}" aria-describedby="username-rules"` : 'maxlength="254"'}></label>
@@ -178,6 +234,7 @@ function authForm(mode, notice = '') {
     ${signup ? '<label class="field">Repeat password<input name="confirmPassword" required type="password" minlength="10" maxlength="128" autocomplete="new-password"></label>' : ''}
     <label class="auth-reveal"><input type="checkbox" id="reveal-password"> Show password</label>
     <div class="controls"><button class="button primary" type="submit">${signup ? 'Create account' : 'Sign in'}</button></div>
+    ${signup ? '' : '<p class="auth-switch"><a href="#recover">Forgot your password?</a></p>'}
     <p class="auth-switch">${signup ? 'Already have an account?' : 'New here?'}
       <button class="text-button" type="button" id="auth-mode">${signup ? 'Sign in instead' : 'Create an account'}</button></p>
     <p class="banner" role="alert" id="message">${escape(notice)}</p>
@@ -190,8 +247,7 @@ function showSignIn(destination, lesson, notice = '', mode = 'login') {
     <a class="back" href="#home">← Home</a>
     <div class="account-lock panel">
       <div><p class="eyebrow">Python Practice Lab</p><h1 id="sign-in-title">${title}</h1>
-            <p>The first two chapters are open to everyone. Sign in or create a free account to unlock every path, project, quiz, and review, and to save your progress.</p>
-      ${destination === '#owner' ? '<a class="back" href="#owner/setup">Set up the owner account</a>' : ''}</div>
+            <p>The first two chapters are open to everyone. Sign in or create a free account to unlock every path, project, quiz, and review, and to save your progress.</p></div>
       ${authForm(mode, notice)}
     </div>
   </section>`);
@@ -227,17 +283,15 @@ function showSignIn(destination, lesson, notice = '', mode = 'login') {
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     try {
-      await api(mode, fields);
+      const { recoveryCode } = await api(mode, fields);
       await refreshAccount();
+      if (!form.isConnected) { render(); return; }
       // Hide the password from the page before moving on.
-      if (form.isConnected) {
-        form.reset();
-        history.replaceState(null, '', destination || '#account');
-        render();
-        main.focus({ preventScroll: true });
-      } else {
-        render();
-      }
+      form.reset();
+      const next = user?.admin && (!destination || destination === '#account') ? '#owner' : destination || '#account';
+      if (recoveryCode) showRecoveryCode(recoveryCode, next);
+      else if (user && !user.admin && !user.hasRecoveryCode) offerRecoveryCode(fields.password, next);
+      else leaveFor(next);
     } catch (error) {
       status.textContent = error.message;
       if (mode === 'login' && error.status === 401) {
@@ -249,6 +303,114 @@ function showSignIn(destination, lesson, notice = '', mode = 'login') {
       button.removeAttribute('aria-busy');
     }
   });
+}
+
+function leaveFor(destination) {
+  history.replaceState(null, '', destination);
+  render();
+  main.focus({ preventScroll: true });
+}
+
+// Shown once: the server keeps only a digest, so the code cannot be displayed again.
+function showRecoveryCode(code, next) {
+  show(`<section class="account-panel recovery" aria-labelledby="recovery-title"><div class="panel">
+    <p class="eyebrow">Keep this safe</p><h1 id="recovery-title">Save your recovery code</h1>
+    <p>If you forget your password, this code is how you get back into <strong>${escape(user.username)}</strong>. It works once, and you won’t see it again after you leave this page.</p>
+    <p class="recovery-code" id="recovery-code">${escape(code)}</p>
+    <div class="controls"><button class="button" type="button" id="copy-code">Copy code</button>
+      <button class="button" type="button" id="download-code">Download as a file</button></div>
+    <p class="banner" role="status" id="message"></p>
+    <label class="recovery-saved"><input type="checkbox" id="saved-code"> I’ve saved my recovery code</label>
+    <div class="controls"><button class="button primary" type="button" id="recovery-done" disabled>Continue</button></div>
+  </div></section>`);
+  bind('#copy-code', 'click', () => copyText(code, main.querySelector('#message')));
+  bind('#download-code', 'click', () => downloadFile('python-practice-lab-recovery-code.txt', 'text/plain',
+    `Python Practice Lab recovery code\r\n\r\nSite: ${location.origin}\r\nUsername: ${user.username}\r\nCode: ${code}\r\n\r\nThis code works once. Keep it private.\r\n`));
+  bind('#saved-code', 'change', event => { main.querySelector('#recovery-done').disabled = !event.currentTarget.checked; });
+  bind('#recovery-done', 'click', () => leaveFor(next));
+  main.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+// Accounts made before recovery codes existed are offered one right after signing in.
+function offerRecoveryCode(currentPassword, next) {
+  show(`<section class="account-panel recovery" aria-labelledby="recovery-title"><div class="panel">
+    <p class="eyebrow">One quick step</p><h1 id="recovery-title">Protect your progress</h1>
+    <p>Your account doesn’t have a recovery code yet. With one, you can get back in if you ever forget your password.</p>
+    <div class="controls"><button class="button primary" type="button" id="create-code">Create my recovery code</button>
+      <button class="button" type="button" id="skip-code">Not now</button></div>
+    <p class="banner" role="status" id="message"></p>
+  </div></section>`);
+  bind('#create-code', 'click', async event => {
+    const button = event.currentTarget;
+    const status = main.querySelector('#message');
+    button.disabled = true;
+    try {
+      const { recoveryCode } = await api('recovery-code', { currentPassword });
+      if (button.isConnected) showRecoveryCode(recoveryCode, next);
+    } catch (error) { status.textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+  bind('#skip-code', 'click', () => leaveFor(next));
+  main.focus({ preventScroll: true });
+}
+
+// Opened from “Forgot your password?” or from a reset link, which fills in the username and code.
+function showRecover(username = '', code = '') {
+  // Take the code out of the address bar and browser history.
+  if (code) history.replaceState(null, '', '#recover');
+  show(`<section class="account-panel" aria-labelledby="recover-title">
+    <a class="back" href="#account">← Sign in</a>
+    <div class="account-lock panel">
+      <div><p class="eyebrow">Python Practice Lab</p><h1 id="recover-title">Choose a new password</h1>
+        <p>${code ? 'Your reset link is ready. Choose a new password to get back to your lessons.' : 'Enter the recovery code you saved when you created your account. Your progress stays exactly as it was.'}</p>
+        ${code ? '' : '<p>No code? Ask the person who runs this course for a reset link.</p>'}</div>
+      <form id="recover">
+        <label class="field">Username<input name="username" required maxlength="30" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${escape(username)}"></label>
+        <label class="field">${code ? 'Reset code' : 'Recovery code'}<input name="code" required maxlength="100" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" value="${escape(code)}"></label>
+        <label class="field">New password<small>At least 10 characters. A short phrase is easy to remember.</small>
+          <input name="newPassword" required type="password" minlength="10" maxlength="128" autocomplete="new-password"></label>
+        <label class="field">Repeat new password<input name="confirmPassword" required type="password" minlength="10" maxlength="128" autocomplete="new-password"></label>
+        <button class="button primary">Set new password</button><p class="banner" role="alert" id="message"></p>
+      </form>
+    </div>
+  </section>`);
+  bind('#recover', 'submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = event.submitter ?? form.querySelector('button');
+    const status = form.querySelector('#message');
+    const { confirmPassword, ...fields } = Object.fromEntries(new FormData(form));
+    status.textContent = '';
+    if (fields.newPassword !== confirmPassword) {
+      status.textContent = 'The passwords do not match.';
+      form.elements.confirmPassword.focus();
+      return;
+    }
+    button.disabled = true;
+    try {
+      const { recoveryCode } = await api('recover', fields);
+      await refreshAccount();
+      showRecoveryCode(recoveryCode, '#home');
+    } catch (error) { status.textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+}
+
+async function copyText(text, status) {
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = 'Copied.';
+  } catch { status.textContent = 'Copying is blocked in this browser. Select the text and copy it yourself.'; }
+}
+
+function downloadFile(name, type, content) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function metric(label, value, detail = '') {
@@ -341,6 +503,12 @@ function account(message = '') {
           <label class="field">New password<input name="newPassword" required minlength="10" maxlength="128" type="password" autocomplete="new-password"></label>
           <button class="button">Change password</button><p id="password-status" class="banner" role="status"></p>
         </form>
+        ${user.admin ? '' : `<h2 class="recovery-heading">Recovery code</h2>
+        <p>${user.hasRecoveryCode ? 'You have a recovery code. Lost it? Create a new one, and the old one stops working.' : 'You don’t have a recovery code yet. Create one so a forgotten password never costs you your progress.'}</p>
+        <form id="new-code">
+          <label class="field">Current password<input name="currentPassword" required type="password" maxlength="128" autocomplete="current-password"></label>
+          <button class="button">${user.hasRecoveryCode ? 'Create a new code' : 'Create recovery code'}</button><p id="code-status" class="banner" role="status"></p>
+        </form>`}
       </section>
     </div>
     <section class="panel account-panel-section certificate-access" aria-labelledby="certificate-title">
@@ -386,9 +554,23 @@ function account(message = '') {
     const status = form.querySelector('#password-status');
     button.disabled = true;
     try {
-      await api('password', Object.fromEntries(new FormData(form)));
+      const { recoveryCode } = await api('password', Object.fromEntries(new FormData(form)));
       form.reset();
       status.textContent = 'Password changed.';
+      if (recoveryCode && form.isConnected) showRecoveryCode(recoveryCode, '#account');
+    } catch (error) { status.textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+  bind('#new-code', 'submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = event.submitter;
+    const status = form.querySelector('#code-status');
+    button.disabled = true;
+    try {
+      const { recoveryCode } = await api('recovery-code', Object.fromEntries(new FormData(form)));
+      form.reset();
+      if (form.isConnected) showRecoveryCode(recoveryCode, '#account');
     } catch (error) { status.textContent = error.message; }
     finally { button.disabled = false; }
   });
@@ -486,30 +668,6 @@ async function showCertificate(id) {
   }
 }
 
-function ownerSetup() {
-  show(`<section class="account-panel"><div class="account-lock panel">
-    <div><p class="eyebrow">Python Practice Lab</p><h1>Set up the owner account</h1><p>Use the one-time code configured for this site.</p></div>
-    <form id="owner-setup">
-      <label class="field">One-time setup code<input name="code" required type="password" maxlength="128" autocomplete="off"></label>
-      <label class="field">Username<input name="username" required minlength="3" maxlength="30" autocomplete="username"></label>
-      <label class="field">Your password<input name="password" required type="password" minlength="10" maxlength="128" autocomplete="new-password"></label>
-      <button class="button primary">Create owner account</button><p class="banner" id="message" role="status"></p>
-    </form>
-  </div></section>`);
-  bind('#owner-setup', 'submit', async event => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const button = event.submitter;
-    button.disabled = true;
-    try {
-      await api('owner-setup', Object.fromEntries(new FormData(form)));
-      await refreshAccount();
-      if (form.isConnected) location.hash = 'owner';
-    } catch (error) { form.querySelector('#message').textContent = error.message; }
-    finally { button.disabled = false; }
-  });
-}
-
 const ownerTrendLabels = {
   activeLearners: 'Learners who studied',
   signIns: 'Sign-ins',
@@ -589,6 +747,12 @@ function ownerLearnerDetails(learner) {
       ${metric('Final project', learner.finalProjectComplete ? 'Complete' : 'Pending')}
       ${metric('Certificate', learner.certified ? 'Issued' : 'Pending', learner.certified && learner.certificateIssuedAt ? formatDate(learner.certificateIssuedAt) : '')}
     </dl>
+    <div class="owner-reset"><h3>Forgotten password</h3>
+      <p>Create a link that lets this learner choose a new password. It works once, for 24 hours. Only send it if you’re sure who is asking.</p>
+      <button type="button" class="button" id="owner-reset">Create reset link</button>
+      <div id="owner-reset-result" hidden><label class="field">Reset link<input id="owner-reset-link" readonly></label>
+        <button type="button" class="button" id="owner-reset-copy">Copy link</button></div>
+      <p class="banner" role="status" id="owner-reset-status"></p></div>
     <h3>Lesson-by-lesson progress</h3>
     <ol class="owner-day-list">${course.map(lesson => {
       const status = completed.has(lesson.day) ? 'Complete' : started.has(lesson.day) ? 'In progress' : 'No reviews complete';
@@ -615,14 +779,56 @@ function downloadOwnerCsv(learners) {
     return '"' + safe.replaceAll('"', '""') + '"';
   };
   const report = rows.map(row => row.map(cell).join(',')).join('\r\n');
-  const url = URL.createObjectURL(new Blob(['\uFEFF', report], { type: 'text/csv;charset=utf-8' }));
-  const download = document.createElement('a');
-  download.href = url;
-  download.download = 'python-practice-lab-learners-' + new Date().toISOString().slice(0, 10) + '.csv';
-  document.body.append(download);
-  download.click();
-  download.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadFile('python-practice-lab-learners-' + new Date().toISOString().slice(0, 10) + '.csv', 'text/csv;charset=utf-8', '\uFEFF' + report);
+}
+
+// Finds an exercise from its saved ID, such as 12:ex-3.
+function exerciseFor(activity) {
+  const [day, id] = activity.split(':');
+  const lesson = course.find(item => item.day === Number(day));
+  const position = lesson?.tasks.findIndex(task => task.id === id) ?? -1;
+  if (position < 0) return { title: activity, lesson: 'Removed exercise', url: '#owner' };
+  return { title: lesson.tasks[position].title, lesson: `${lesson.number}. ${lesson.title}`, url: `#lesson/${day}/${(lesson.learn || 1) + position}` };
+}
+
+function helpRequestMarkup(request) {
+  const exercise = exerciseFor(request.activity);
+  return `<li data-help="${escape(request.id)}"><p class="help-message">${escape(request.message)}</p>
+    <p class="owner-report-note">@${escape(request.username)} · ${escape(formatDate(request.createdAt))} · <a href="${exercise.url}">${escape(exercise.title)}</a> in ${escape(exercise.lesson)}</p>
+    ${request.code ? `<details class="hint"><summary>Show their code</summary><pre class="code-view"><code>${escape(request.code)}</code></pre></details>` : ''}
+    <button type="button" class="button" data-resolve="${escape(request.id)}">Mark as done</button></li>`;
+}
+
+function ownerHelpSection(data) {
+  return `<div class="owner-report-grid owner-help-grid">
+    <section class="panel account-panel-section" aria-labelledby="owner-help-title"><h2 id="owner-help-title">Learners who are stuck</h2>
+      <p class="owner-empty" id="owner-help-empty"${data.helpRequests.length ? ' hidden' : ''}>No notes waiting. They appear here when a learner presses “I’m stuck”.</p>
+      <ul class="owner-help" id="owner-help">${data.helpRequests.map(helpRequestMarkup).join('')}</ul><p class="banner" role="status" id="owner-help-status"></p></section>
+    <section class="panel account-panel-section" aria-labelledby="owner-hard-title"><h2 id="owner-hard-title">Hardest exercises</h2>
+      ${data.struggles.length ? `<div class="owner-table-wrap" tabindex="0" role="region" aria-label="Hardest exercises table"><table class="owner-table"><thead><tr>
+        <th scope="col">Exercise</th><th scope="col">Got it wrong</th><th scope="col">Still unsolved</th><th scope="col">Wrong tries</th></tr></thead>
+        <tbody>${data.struggles.map(row => { const exercise = exerciseFor(row.activity); return `<tr><th scope="row"><a href="${exercise.url}">${escape(exercise.title)}</a><small>${escape(exercise.lesson)}</small></th>
+          <td>${escape(row.learners)}</td><td>${escape(row.unsolved)}</td><td>${escape(row.failures)}</td></tr>`; }).join('')}</tbody></table></div>
+        <p class="owner-report-note">“Got it wrong” and “Still unsolved” count learners. Guests aren’t included.</p>`
+    : '<p class="owner-empty">Exercises that learners get wrong will appear here.</p>'}</section></div>`;
+}
+
+function bindOwnerReset(username) {
+  const status = main.querySelector('#owner-reset-status');
+  const link = main.querySelector('#owner-reset-link');
+  bind('#owner-reset', 'click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const reset = await api('owner-reset', { username });
+      link.value = `${location.origin}${location.pathname}#recover/${reset.username}/${reset.code}`;
+      main.querySelector('#owner-reset-result').hidden = false;
+      button.textContent = 'Create a new link';
+      status.textContent = 'Ready to send. Any earlier link for this learner has stopped working.';
+    } catch (error) { status.textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+  bind('#owner-reset-copy', 'click', () => { link.select(); void copyText(link.value, status); });
 }
 
 function bindOwnerReports(data) {
@@ -650,6 +856,20 @@ function bindOwnerReports(data) {
     csv.disabled = !visible.length;
   };
 
+  bind('#owner-help', 'click', async event => {
+    const button = event.target.closest('[data-resolve]');
+    if (!button) return;
+    const list = event.currentTarget;
+    button.disabled = true;
+    try {
+      await api('owner-resolve', { id: Number(button.dataset.resolve) });
+      button.closest('li').remove();
+      main.querySelector('#owner-help-empty').hidden = Boolean(list.children.length);
+    } catch (error) {
+      main.querySelector('#owner-help-status').textContent = error.message;
+      button.disabled = false;
+    }
+  });
   bind('#owner-trend-metric', 'change', event => {
     main.querySelector('#owner-trend').innerHTML = ownerTrendMarkup(data.trend, event.target.value);
   });
@@ -665,20 +885,19 @@ function bindOwnerReports(data) {
     const learner = learners.get(button.dataset.ownerLearner);
     if (!learner) return;
     dialog.innerHTML = ownerLearnerDetails(learner);
+    bindOwnerReset(learner.username);
     dialog.showModal();
   });
   updateLearners();
 }
 
 async function showOwner(id) {
+  // Nothing here tells visitors that an owner area exists.
   if (!user) { showSignIn('#owner'); return; }
-  if (!user.admin) {
-    show('<section class="account-panel"><h1>Owner dashboard</h1><p>This dashboard is available to the site owner.</p><a class="button" href="#account">My account</a></section>');
-    return;
-  }
+  if (!user.admin) { learning.home(); return; }
   show('<p class="loading" role="status">Loading owner dashboard…</p>');
   try {
-    const data = await api('owner');
+    const data = await takeOwnerReport();
     if (id !== renderId) return;
     const average = data.totalAccounts
       ? Math.round(data.learners.reduce((sum, learner) => sum + learner.completedDays, 0) / data.totalAccounts / course.length * 100) : 0;
@@ -690,6 +909,7 @@ async function showOwner(id) {
         ${metric('Total sign-ins', data.totalSignIns)}
         ${metric('Average course progress', average + '%', 'Lessons complete per learner')}
         ${metric('Certificates issued', data.certificatesIssued)}</dl>
+      ${ownerHelpSection(data)}
       <div class="owner-report-grid">
         <section class="panel account-panel-section" aria-labelledby="owner-activity-title">
           <div class="owner-section-heading"><div><h2 id="owner-activity-title">Daily activity</h2><p>Last 14 days · UTC</p></div>
@@ -737,6 +957,7 @@ function render() {
   const id = ++renderId;
   cancel('Run stopped when you left the page.');
   const destination = location.hash;
+  countPage();
   const [page, first, second] = destination.slice(1).split('/');
   if (page === 'lesson' && /^[0-9]+$/.test(first)) void learning.showLesson(id, first, second);
   else if (page === 'path') learning.showPath(first);
@@ -746,7 +967,7 @@ function render() {
   else if (page === 'placement') learning.showPlacement();
   else if (page === 'account') void showAccount(id);
   else if (page === 'certificate') void showCertificate(id);
-  else if (page === 'owner' && first === 'setup') ownerSetup();
+  else if (page === 'recover') showRecover(first, second);
   else if (page === 'owner') void showOwner(id);
   else learning.home();
   window.scrollTo(0, 0);
@@ -754,15 +975,27 @@ function render() {
 
 async function start() {
   try {
+    const visitor = lastVisitor();
+    if (visitor === 'owner') prepareOwnerReport();
+    let settled = false;
+    const account = refreshAccount().catch(() => setAccount(null, guest)).then(() => { settled = true; });
     catalog = await api('catalog');
     course = catalog.lessons;
     learning = createCourse({
-      main, show, escape, api, execute, cancel, bind, flash, catalog, save,
+      main, show, escape, api, execute, warm, cancel, bind, flash, catalog, save,
       work: () => work, user: () => user, current: id => id === renderId,
       signIn: (destination, lesson) => showSignIn(destination, lesson),
     });
-    try { await refreshAccount(); } catch { setAccount(null, guest); }
     addEventListener('hashchange', () => { render(); main.focus({ preventScroll: true }); });
+    // A visitor who was not signed in sees the home page at once, without waiting for the account check.
+    if (!visitor && !settled && ['', '#home'].includes(location.hash)) {
+      work = guest;
+      render();
+      await account;
+      if (user) render();
+      return;
+    }
+    await account;
     render();
   } catch (error) { show(`<p role="alert">${escape(error.message)}</p>`); }
 }

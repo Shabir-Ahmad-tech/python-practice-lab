@@ -96,7 +96,7 @@ Finish every required exercise in the three core paths, including the capstone p
 
 The lab uses SQLite locally. Run `python -B server.py --admin <username>` and choose a password if you are setting up a new owner account. Sign in as the owner and open **Owner dashboard** for learner activity and progress. To configure email sign-in and rotate the existing owner password locally, run `python -B server.py --owner-email <email>` and enter the password at the prompt.
 
-The dashboard shows 14 days of activity, participation and completion for each lesson, individual learner progress, and a CSV export of the filtered learner list. Sign-in, signup, and completion events appear from the reporting update onward. Existing lesson progress and study streaks carry forward.
+The dashboard shows notes from learners who pressed **I’m stuck**, the exercises learners get wrong most, 14 days of activity, participation and completion for each lesson, individual learner progress, and a CSV export of the filtered learner list. Sign-in, signup, and completion events appear from the reporting update onward. Existing lesson progress and study streaks carry forward.
 
 To copy the local database while the lab is running, use `python -B server.py --backup practice-backup.sqlite3`. Choose a new filename for each backup. You can open a backup with `python -B server.py --database practice-backup.sqlite3`.
 
@@ -107,10 +107,14 @@ To copy the local database while the lab is running, use `python -B server.py --
 
 1. Import this repository into Vercel with the repository root as the project directory.
 2. Create a Turso database. Copy [.env.example](.env.example) to `.env.local`, fill in `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, then run `npm ci` and `npm run db:setup`.
-3. Add both credentials and a private `ADMIN_SETUP_CODE` to Vercel, then deploy.
-4. Open `/#owner/setup` to create the owner account. Learners open the site and create their own accounts.
+3. Add both credentials to Vercel, then deploy.
+4. Run `npm run owner` and choose the owner's username and password. Learners open the site and create their own accounts.
 
-For an existing shared database, run `npm run db:setup` before redeploying to add the reporting tables and indexes.
+The owner account cannot be created from the website. `npm run owner` needs the database credentials in `.env.local`, and it also resets a forgotten owner password or moves ownership to another account. Sign in as the owner to open the dashboard; nobody else sees a link to it.
+
+For an existing shared database, run `npm run db:setup` **before** redeploying a newer version. It adds any new tables and keeps existing data.
+
+Learners get a one-time recovery code when they sign up and can use it under **Forgot your password?** If they lose the code too, open the learner in the owner dashboard and create a reset link. It works once, for 24 hours.
 
 The owner dashboard shows account and progress summaries. A date of birth is visible only in the learner’s own profile.
 
@@ -121,6 +125,7 @@ The owner dashboard shows account and progress summaries. A date of birth is vis
 
 - Local checks · `python -B -m unittest discover -s .`
 - Browser checks · `python -B browser_check.py` with Chrome and Playwright
+- Error explanations and page counting · `node --test test_errors.mjs test_analytics.mjs`
 - Sites Worker · `node build_site.mjs` and `node --test test_site.mjs` with Node 22 or later
 - Vercel checks · `npm run test:vercel`
 - Verify and rebuild the course · `npm run build:curriculum` (needs Matplotlib and Beautiful Soup)
