@@ -4,6 +4,10 @@ import test from 'node:test';
 import { createVercelApi } from '../api/index.mjs';
 import { openDatabase } from './database.mjs';
 
+const { lessons } = JSON.parse(await readFile(new URL('../curriculum/catalog.json', import.meta.url), 'utf8'));
+const freeLesson = lessons.findLast(lesson => lesson.free).day;
+const lockedLesson = lessons.at(-1).day;
+
 test('Vercel route works as a guest and scopes the database to signed-in learners', async () => {
   const env = {};
   const database = openDatabase({ TURSO_DATABASE_URL: ':memory:' });
@@ -19,9 +23,9 @@ test('Vercel route works as a guest and scopes the database to signed-in learner
     return { status: response.status, body: await response.json(), cookie: response.headers.get('Set-Cookie')?.split(';')[0] };
   };
   assert.deepEqual((await request('me')).body, { user: null });
-  assert.equal((await request('catalog')).body.length, 48);
-  assert.equal((await request('lesson', undefined, '', { day: 3 })).body.lesson.day, 3);
-  assert.equal((await request('lesson', undefined, '', { day: 4 })).status, 401);
+  assert.equal((await request('catalog')).body.lessons.length, lessons.length);
+  assert.equal((await request('lesson', undefined, '', { day: freeLesson })).body.lesson.day, freeLesson);
+  assert.equal((await request('lesson', undefined, '', { day: lockedLesson })).status, 401);
   assert.equal((await request('signup', {})).status, 503);
 
   env.TURSO_DATABASE_URL = ':memory:';
@@ -40,10 +44,10 @@ test('Vercel route works as a guest and scopes the database to signed-in learner
     const peer = await request('signup', { username: 'peer', password });
     assert.equal(student.status, 200);
     assert.equal(peer.status, 200);
-    assert.equal((await request('lesson', undefined, student.cookie, { day: 36 })).body.lesson.day, 36);
+    assert.equal((await request('lesson', undefined, student.cookie, { day: lockedLesson })).body.lesson.day, lockedLesson);
     assert.equal((await request('profile', { displayName: 'A Learner', birthDate: '2000-05-11' }, student.cookie)).status, 200);
-    assert.equal((await request('save', { activity: '1:practice', draft: 'private', status: 'passed' }, student.cookie)).status, 200);
-    assert.equal((await request('submit', { activity: '1:practice', text: 'print(42)' }, student.cookie)).status, 404);
+    assert.equal((await request('save', { activity: '1:ex-1', draft: 'private', status: 'passed' }, student.cookie)).status, 200);
+    assert.equal((await request('submit', { activity: '1:ex-1', text: 'print(42)' }, student.cookie)).status, 404);
     assert.equal((await request('me', undefined, student.cookie)).body.user.birthDate, '2000-05-11');
     assert.equal((await request('me', undefined, student.cookie)).body.user.currentStreak, 1);
     assert.deepEqual((await request('work', undefined, peer.cookie)).body, {});
@@ -55,7 +59,7 @@ test('Vercel route works as a guest and scopes the database to signed-in learner
     assert.equal(dashboard.learners.find(learner => learner.username === 'student').displayName, 'A Learner');
     assert.equal(dashboard.trend.length, 14);
     assert.equal(dashboard.trend.reduce((sum, entry) => sum + entry.completions, 0), 1);
-    assert.equal(dashboard.lessons.length, 48);
+    assert.equal(dashboard.lessons.length, lessons.length);
     assert.doesNotMatch(JSON.stringify(dashboard), /2000-05-11|private|password/);
   } finally { database.close(); }
 });

@@ -15,52 +15,74 @@ from server import backup_database, configure_owner_login, make_server, provisio
 ROOT = Path(__file__).parent
 CATALOG = json.loads((ROOT / 'curriculum/catalog.json').read_text(encoding='utf-8'))
 LESSONS = json.loads((ROOT / 'curriculum/lessons.json').read_text(encoding='utf-8'))
-QUIZZES = {}
-for part in range(1, 5):
-    QUIZZES.update(json.loads((ROOT / f'curriculum/quizzes-{part}.json').read_text(encoding='utf-8')))
-REQUIRED_TASKS = {'exercise-1', 'exercise-2', 'project'}
+QUIZZES = json.loads((ROOT / 'curriculum/quizzes.json').read_text(encoding='utf-8'))
+IDS = json.loads((ROOT / 'curriculum/author/ids.json').read_text(encoding='utf-8'))
+COURSE = CATALOG['lessons']
+FREE = [lesson['day'] for lesson in COURSE if lesson['free']]
+LOCKED = [lesson['day'] for lesson in COURSE if not lesson['free']]
+FREE_QUIZ, LOCKED_QUIZ = str(CATALOG['chapters'][0]['quiz']), str(CATALOG['chapters'][-1]['quiz'])
+
+
+def required(lesson):
+    return [f"{lesson['day']}:{task['id']}" for task in lesson['tasks'] if not task.get('optional')]
 
 
 class CourseTest(unittest.TestCase):
+    def check_question(self, question):
+        self.assertTrue(question['question'] and question['explanation'])
+        self.assertEqual(len(question['choices']), 4)
+        self.assertEqual(len(set(question['choices'])), 4)
+        self.assertIn(question['correct'], range(4))
+
     def test_quiz_coverage_and_consistent_options(self):
-        self.assertEqual(sorted(map(int, QUIZZES)), list(range(1, 49)))
-        for day, questions in QUIZZES.items():
-            with self.subTest(day=day):
-                self.assertEqual(len(questions), 15)
-                self.assertEqual(len({question['question'] for question in questions}), 15)
-                for question in questions:
-                    self.assertTrue(question['question'] and question['explanation'])
-                    self.assertEqual(len(question['choices']), 4)
-                    self.assertEqual(len(set(question['choices'])), 4)
-                    self.assertIn(question['correct'], range(4))
+        self.assertEqual(set(QUIZZES), {str(chapter['quiz']) for chapter in CATALOG['chapters']})
+        for number, quiz in QUIZZES.items():
+            with self.subTest(quiz=number):
+                self.assertEqual(len(quiz['questions']), 10)
+                self.assertEqual(len({question['question'] for question in quiz['questions']}), 10)
+                for question in quiz['questions']:
+                    self.check_question(question)
+
+    def test_placement_covers_every_chapter_of_the_first_two_paths(self):
+        chapters = [number for path in CATALOG['paths'][:2] for number in path['chapters']]
+        self.assertEqual([question['chapter'] for question in CATALOG['placement']],
+                         [number for number in chapters for _ in range(2)])
+        for question in CATALOG['placement']:
+            self.check_question(question)
+
+    def test_progress_ids_are_permanent(self):
+        """Saved work refers to these IDs. If this fails, fix ids.json; never renumber existing entries."""
+        self.assertEqual({lesson['title']: lesson['day'] for lesson in COURSE}, IDS['lessons'])
+        self.assertEqual({chapter['title']: chapter['quiz'] for chapter in CATALOG['chapters']}, IDS['quizzes'])
+        self.assertEqual(len(set(IDS['lessons'].values())), len(COURSE))
+        for title, lesson_id in (('Your first program', 1), ('Sorting lists', 15), ('Data formats and time', 113)):
+            self.assertEqual(IDS['lessons'][title], lesson_id)
+        self.assertEqual((IDS['quizzes']['Hello, Python'], IDS['quizzes']['Linux, Git, and data formats']), (101, 129))
 
     def test_course_data_and_public_metadata(self):
-        self.assertEqual([day['day'] for day in CATALOG], list(range(1, 49)))
-        self.assertEqual(sum(day['title'] == 'Pandas' for day in CATALOG), 1)
-        self.assertEqual(CATALOG[31]['title'], 'Data quality for machine learning')
-        for day in CATALOG:
-            self.assertTrue(day['topicTitles'] and day['guide']['ideas'])
-            self.assertNotIn('example', day)
-            self.assertTrue(all(set(task) <= {'id', 'kind', 'title', 'optional'} for task in day['tasks']))
-            lesson = LESSONS[str(day['day'])]
-            self.assertTrue(lesson['topics'] and lesson['trace'])
-            self.assertEqual([task['id'] for task in lesson['lesson']['tasks'] if task['id'] in REQUIRED_TASKS],
-                             ['exercise-1', 'exercise-2', 'project'])
-        self.assertEqual(CATALOG[47]['title'], 'Capstone: a tested event-ticketing engine')
-        self.assertEqual([day['level'] for day in CATALOG[::12]], ['Beginner', 'Intermediate', 'Applied', 'Advanced'])
-        self.assertTrue(all(day['minutes'] >= 30 for day in CATALOG))
-        tasks = [task for item in LESSONS.values() for task in item['lesson']['tasks']]
-        self.assertFalse([task['id'] for task in tasks if task.get('kind') == 'source' or task.get('source')])
-        # Optional challenges carry a verified expected output and never count toward the certificate.
-        challenges = [task for task in tasks if task['id'].startswith('challenge')]
-        self.assertEqual(len(challenges), 72)
-        self.assertTrue(all(task.get('optional') and task['expected'] and task['hint'] for task in challenges))
-        text = json.dumps([CATALOG, LESSONS])
-        self.assertNotIn('Asabeneh', text)
-        self.assertNotIn('Original lesson', text)
-        for item in list(LESSONS.values())[30:]:
-            self.assertGreaterEqual(len(item['topics']), 4)
-            self.assertTrue(all(topic['code'] and topic['practice']['hint'] for topic in item['topics']))
+        self.assertEqual([lesson['number'] for lesson in COURSE], list(range(1, len(COURSE) + 1)))
+        self.assertEqual(set(LESSONS), {str(lesson['day']) for lesson in COURSE})
+        self.assertEqual([path['id'] for path in CATALOG['paths']],
+                         ['fundamentals', 'intermediate', 'professional', 'foundations'])
+        listed = [day for path in CATALOG['paths']
+                  for day in [*(day for number in path['chapters'] for day in CATALOG['chapters'][number - 1]['lessons']),
+                              path['project']]]
+        self.assertEqual(listed, [lesson['day'] for lesson in COURSE])
+        for summary in COURSE:
+            with self.subTest(lesson=summary['title']):
+                self.assertTrue(summary['goals'] and summary['minutes'] and summary['resources'])
+                # The public catalog never carries starters, solutions, or answers.
+                self.assertNotIn('cards', summary)
+                self.assertTrue(all(set(task) <= {'id', 'kind', 'title', 'type', 'optional'} for task in summary['tasks']))
+                cards = LESSONS[str(summary['day'])]['lesson']['cards']
+                self.assertEqual([card['id'] for card in cards if 'id' in card], [task['id'] for task in summary['tasks']])
+                self.assertGreaterEqual(sum(card['type'] == 'concept' for card in cards), 1 if summary['project'] else 3)
+                self.assertTrue(all(card['solution'] and card['expected'] is not None
+                                    for card in cards if card['type'] in ('code', 'blanks', 'fix', 'order')))
+        # The certificate covers the core paths and ends with the last core project.
+        self.assertEqual({lesson['path'] for lesson in COURSE if lesson.get('certificate')},
+                         {'fundamentals', 'intermediate', 'professional'})
+        self.assertIn(CATALOG['finalProject'], [activity for lesson in COURSE if lesson.get('certificate') for activity in required(lesson)])
 
 
 def browser():
@@ -100,23 +122,24 @@ class LearningApiTest(unittest.TestCase):
     def sign_in(self, client, username='owner', password=None):
         return self.api(client, 'login', {'username': username, 'password': password or self.password})[0]
 
-    def test_guest_can_read_three_lessons_and_owner_routes_are_private(self):
+    def test_guest_can_read_free_chapters_and_owner_routes_are_private(self):
         status, catalog = self.api(self.learner, 'catalog')
         self.assertEqual(status, 200)
-        self.assertEqual(len(catalog), 48)
-        for day in range(1, 4):
+        self.assertEqual(len(catalog['lessons']), len(COURSE))
+        for day in FREE:
             status, record = self.api(self.learner, f'lesson?day={day}')
             self.assertEqual(status, 200)
-            self.assertTrue(record['topics'][0]['code'])
-        for day in (4, 25, 36, 48):
+            self.assertTrue(record['lesson']['cards'][0]['code'])
+        for day in (LOCKED[0], LOCKED[-1]):
             self.assertEqual(self.api(self.learner, f'lesson?day={day}')[0], 401)
+        self.assertEqual(self.api(self.learner, 'lesson?day=9999')[0], 404)
         self.assertEqual(self.api(self.learner, 'owner')[0], 401)
-        for path in ('/course.json', '/ai-course.json', '/lesson-content-1.js', '/curriculum/lessons.json'):
+        for path in ('/catalog.json', '/quizzes.json', '/../server.py', '/curriculum/lessons.json'):
             with self.subTest(path=path), self.assertRaises(HTTPError) as error:
                 self.learner.open(self.base + path, timeout=5)
             self.assertEqual(error.exception.code, 404)
         self.sign_up(self.learner)
-        self.assertEqual(self.api(self.learner, 'lesson?day=48')[0], 200)
+        self.assertEqual(self.api(self.learner, f'lesson?day={LOCKED[-1]}')[0], 200)
         self.assertEqual(self.api(self.learner, 'owner')[0], 403)
 
     def test_profile_password_and_owner_metrics(self):
@@ -141,31 +164,40 @@ class LearningApiTest(unittest.TestCase):
         self.assertEqual(self.api(self.owner, 'class')[0], 404)
 
     def test_quiz_grades_on_server_and_preserves_personal_best(self):
-        status, quiz = self.api(self.learner, 'quiz?day=1')
+        status, quiz = self.api(self.learner, f'quiz?day={FREE_QUIZ}')
         self.assertEqual(status, 200)
         self.assertTrue(all(set(question) == {'question', 'choices'} for question in quiz['questions']))
-        answers = [question['correct'] for question in QUIZZES['1']]
-        status, guest_result = self.api(self.learner, 'quiz?day=1', {'answers': answers})
+        answers = [question['correct'] for question in QUIZZES[FREE_QUIZ]['questions']]
+        status, guest_result = self.api(self.learner, f'quiz?day={FREE_QUIZ}', {'answers': answers})
         self.assertEqual(status, 200)
-        self.assertEqual(guest_result['score'], 15)
+        self.assertEqual(guest_result['score'], 10)
         self.assertIsNone(guest_result['record'])
-        self.assertEqual(self.api(self.learner, 'quiz?day=4')[0], 401)
-        self.assertEqual(self.api(self.learner, 'quiz?day=4', {'answers': answers})[0], 401)
-        self.assertEqual(self.api(self.learner, 'quiz?day=1', {'answers': answers[:-1]})[0], 400)
+        locked = f'quiz?day={LOCKED_QUIZ}'
+        self.assertEqual(self.api(self.learner, locked)[0], 401)
+        self.assertEqual(self.api(self.learner, locked, {'answers': answers})[0], 401)
+        self.assertEqual(self.api(self.learner, f'quiz?day={FREE_QUIZ}', {'answers': answers[:-1]})[0], 400)
         self.sign_up(self.learner)
-        answers = [question['correct'] for question in QUIZZES['4']]
-        result = self.api(self.learner, 'quiz?day=4', {'answers': answers})[1]
-        self.assertEqual(result['record'], {'attempts': 1, 'bestScore': 15, 'lastScore': 15})
+        answers = [question['correct'] for question in QUIZZES[LOCKED_QUIZ]['questions']]
+        result = self.api(self.learner, locked, {'answers': answers})[1]
+        self.assertEqual(result['record'], {'attempts': 1, 'bestScore': 10, 'lastScore': 10})
         wrong = [(answer + 1) % 4 for answer in answers]
-        self.assertEqual(self.api(self.learner, 'quiz?day=4', {'answers': wrong})[1]['score'], 0)
-        self.assertEqual(self.api(self.learner, 'quiz?day=4')[1]['record'],
-                         {'attempts': 2, 'bestScore': 15, 'lastScore': 0})
+        self.assertEqual(self.api(self.learner, locked, {'answers': wrong})[1]['score'], 0)
+        self.assertEqual(self.api(self.learner, locked)[1]['record'],
+                         {'attempts': 2, 'bestScore': 10, 'lastScore': 0})
         self.sign_up(self.peer, 'peer')
-        self.assertIsNone(self.api(self.peer, 'quiz?day=4')[1]['record'])
+        self.assertIsNone(self.api(self.peer, locked)[1]['record'])
+
+    def test_learner_state_is_saved_and_cannot_be_marked_complete(self):
+        self.sign_up(self.learner)
+        state = json.dumps({'placed': [101, 102]})
+        self.assertEqual(self.api(self.learner, 'save', {'activity': '0:state', 'draft': state})[0], 200)
+        self.assertEqual(self.api(self.learner, 'work')[1]['0:state']['draft'], state)
+        self.assertEqual(self.api(self.learner, 'save', {'activity': '0:state', 'draft': state, 'status': 'passed'})[0], 400)
+        self.assertEqual(self.api(self.learner, 'me')[1]['user']['currentStreak'], 0)
 
     def test_learning_days_are_unique_and_drafts_do_not_extend_streak(self):
         self.sign_up(self.learner)
-        self.assertEqual(self.api(self.learner, 'save', {'activity': '1:exercise-1', 'draft': 'print(1)'})[0], 200)
+        self.assertEqual(self.api(self.learner, 'save', {'activity': '1:ex-1', 'draft': 'print(1)'})[0], 200)
         self.assertEqual(self.api(self.learner, 'me')[1]['user']['currentStreak'], 0)
         today = datetime.now(timezone.utc).date()
         with closing(sqlite3.connect(self.database)) as db, db:
@@ -173,7 +205,7 @@ class LearningApiTest(unittest.TestCase):
             db.executemany('INSERT INTO learning_days(user_id,day) VALUES(?,?)',
                            [(learner_id, (today - timedelta(days=offset)).isoformat()) for offset in (1, 2, 4)])
         self.assertEqual(self.api(self.learner, 'me')[1]['user']['currentStreak'], 2)
-        for activity in ('1:exercise-1', '1:exercise-2', '1:exercise-1'):
+        for activity in ('1:ex-1', '1:ex-2', '1:ex-1'):
             self.assertEqual(self.api(self.learner, 'save', {'activity': activity, 'draft': 'print(1)', 'status': 'passed'})[0], 200)
         profile = self.api(self.learner, 'me')[1]['user']
         self.assertEqual((profile['currentStreak'], profile['longestStreak']), (3, 3))
@@ -205,7 +237,9 @@ class LearningApiTest(unittest.TestCase):
         self.sign_up(self.learner)
         self.assertEqual(self.sign_in(self.learner, 'learner'), 200)
         self.assertEqual(self.sign_in(self.owner), 200)
-        for activity in ('1:exercise-1', '1:exercise-2', '1:project', '1:project', '2:exercise-1'):
+        first = required(COURSE[0])
+        # Saving the same exercise twice counts once.
+        for activity in (*first, first[-1], required(COURSE[1])[0]):
             response = self.api(self.learner, 'save', {'activity': activity, 'draft': 'private notes', 'status': 'passed'})
             self.assertEqual(response[0], 200)
         self.assertEqual(self.api(self.learner, 'owner')[0], 403)
@@ -213,11 +247,11 @@ class LearningApiTest(unittest.TestCase):
         self.assertEqual(len(snapshot['trend']), 14)
         day = datetime.now(timezone.utc).date().isoformat()
         self.assertEqual(snapshot['trend'][-1], {'date': day, 'signIns': 2, 'newLearners': 1,
-                                                  'completions': 4, 'activeLearners': 1})
+                                                  'completions': len(first) + 1, 'activeLearners': 1})
         self.assertEqual(snapshot['lessons'][:2], [{'day': 1, 'started': 1, 'completed': 1},
                                                    {'day': 2, 'started': 1, 'completed': 0}])
         learner = snapshot['learners'][0]
-        self.assertEqual(learner['completedActivities'], 4)
+        self.assertEqual(learner['completedActivities'], len(first) + 1)
         self.assertEqual(learner['completedDayNumbers'], [1])
         self.assertEqual(learner['startedDayNumbers'], [1, 2])
         self.assertEqual(learner['lastStudyDay'], day)
@@ -226,7 +260,7 @@ class LearningApiTest(unittest.TestCase):
         backup = self.database.with_name('backup.sqlite3')
         backup_database(self.database, backup)
         with closing(sqlite3.connect(backup)) as db:
-            self.assertEqual(db.execute("SELECT count(*) FROM account_events WHERE kind='completion'").fetchone()[0], 4)
+            self.assertEqual(db.execute("SELECT count(*) FROM account_events WHERE kind='completion'").fetchone()[0], len(first) + 1)
         with self.assertRaises(FileExistsError):
             backup_database(self.database, backup)
 
@@ -294,18 +328,19 @@ class LearningApiTest(unittest.TestCase):
         # The owner already exists, so a correct code cannot create a second one.
         self.assertEqual(self.api(self.learner, 'owner-setup', {'code': 'local-setup-code', 'username': 'boss', 'password': self.password})[0], 409)
 
-    def test_certificate_requires_every_day_and_final_project(self):
+    def test_certificate_requires_every_core_lesson_and_final_project(self):
         self.sign_up(self.learner)
         self.assertEqual(self.api(self.learner, 'certificate', {})[0], 409)
-        self.assertEqual(self.api(self.learner, 'import', {'records': [{'activity': '36:project', 'status': 'passed'}]})[0], 403)
-        tasks = [(day['day'], task) for day in CATALOG for task in day['tasks'] if task['id'] in REQUIRED_TASKS]
-        for day, task in tasks:
-            if day == 48 and task['id'] == 'project':
-                continue
-            status = 'passed' if task['kind'] == 'python' else 'recorded'
-            self.assertEqual(self.api(self.learner, 'save', {'activity': f"{day}:{task['id']}", 'draft': 'Verified sample', 'status': status})[0], 200)
+        final = CATALOG['finalProject']
+        self.assertEqual(self.api(self.learner, 'import', {'records': [{'activity': final, 'status': 'passed'}]})[0], 403)
+        self.assertEqual(self.api(self.learner, 'import', {'records': [{'activity': '1:ex-1', 'status': 'passed'}]})[0], 200)
+        tasks = [activity for lesson in COURSE if lesson.get('certificate') for activity in required(lesson)]
+        self.assertEqual(len(tasks), CATALOG['certificateTasks'])
+        for activity in tasks:
+            if activity != final:
+                self.assertEqual(self.api(self.learner, 'save', {'activity': activity, 'draft': 'Verified sample', 'status': 'passed'})[0], 200)
         self.assertFalse(self.api(self.learner, 'certificate')[1]['eligible'])
-        self.assertEqual(self.api(self.learner, 'save', {'activity': '48:project', 'status': 'passed', 'draft': 'Final capstone'})[0], 200)
+        self.assertEqual(self.api(self.learner, 'save', {'activity': final, 'status': 'passed', 'draft': 'Final capstone'})[0], 200)
         status, result = self.api(self.learner, 'certificate', {})
         self.assertEqual(status, 200)
         self.assertTrue(result['certificate']['code'])
