@@ -327,9 +327,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
-        if path == '/favicon.ico':
-            self.respond(204, b'', 'image/x-icon')
-        elif path in STATIC:
+        if path in STATIC:
             asset = STATIC[path]
             content_type = mimetypes.guess_type(asset.name)[0] or 'application/octet-stream'
             self.respond(200, asset.read_bytes(), content_type + '; charset=utf-8', PAGE_HEADERS.get(path))
