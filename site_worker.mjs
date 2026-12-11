@@ -196,17 +196,17 @@ async function authentication(path, data, request, env, session, addressHeader) 
   return json({ ok: true }, 200, sessionCookie(value));
 }
 
-function prepareWork(db, user, path, record, activities) {
+function prepareWork(db, user, path, record, activities, freeActivities) {
   const activity = record?.activity;
   const kind = activities.get(activity);
   if (!kind) throw new RequestError(400, 'Unknown activity.');
-  if (path === '/api/import' && Number(activity.split(':', 1)[0]) > 3) {
-    throw new RequestError(403, 'Only progress from the first three days can be imported.');
+  if (path === '/api/import' && !freeActivities.has(activity)) {
+    throw new RequestError(403, 'Only progress from the free chapters can be imported.');
   }
   const draft = record.draft ?? null;
   const status = record.status ?? '';
   if (draft !== null && (typeof draft !== 'string' || draft.length > 24000)) throw new RequestError(400, 'Drafts can contain up to 24,000 characters.');
-  if (status !== '' && status !== (kind === 'python' ? 'passed' : 'recorded')) throw new RequestError(400, 'Invalid completion status.');
+  if (status !== '' && (kind === 'state' || status !== (kind === 'python' ? 'passed' : 'recorded'))) throw new RequestError(400, 'Invalid completion status.');
   if (status === 'recorded' && !draft?.trim()) throw new RequestError(400, 'Record verification before marking this activity complete.');
   if (path === '/api/import') return query(db, `INSERT OR IGNORE INTO work(user_id,activity,draft,status) VALUES (?,?,COALESCE(?,''),?)`, user.id, activity, draft, status);
   return query(db, `INSERT INTO work(user_id,activity,draft,status) VALUES (?,?,COALESCE(?,''),?)
@@ -251,7 +251,7 @@ function profileFields(data) {
   return { displayName: data.displayName.trim(), birthDate };
 }
 
-async function ownerMetrics(db, requiredByDay, activities) {
+async function ownerMetrics(db, plan, activities) {
   const now = epoch();
   const trendStart = (Math.floor(now / daySeconds) - 13) * daySeconds;
   const { results } = await query(db, `SELECT users.id, users.username,
@@ -294,13 +294,13 @@ async function ownerMetrics(db, requiredByDay, activities) {
   for (const { date, kind, total } of events) byDate.get(date)[eventFields[kind]] = total;
   for (const { date, total } of study) byDate.get(date).activeLearners = total;
 
-  const lessons = requiredByDay.map(required => ({ day: Number(required[0].split(':')[0]), started: 0, completed: 0 }));
-  const finalProject = requiredByDay.at(-1)?.at(-1);
+  const lessons = plan.lessons.map(({ day }) => ({ day, started: 0, completed: 0 }));
+  const { finalProject } = plan;
   const learners = results.map(({ id, signedIn, active, hasAvatar, ...learner }) => {
     const completed = completions.get(id) ?? new Set();
     const completedDayNumbers = [];
     const startedDayNumbers = [];
-    for (const [index, required] of requiredByDay.entries()) {
+    for (const [index, { required }] of plan.lessons.entries()) {
       const lesson = lessons[index];
       if (required.some(activity => completed.has(activity))) {
         startedDayNumbers.push(lesson.day);
@@ -328,16 +328,16 @@ async function ownerMetrics(db, requiredByDay, activities) {
   };
 }
 
-async function certificateStatus(db, user, requiredByDay) {
+async function certificateStatus(db, user, plan) {
   const certificate = await query(db, 'SELECT code, display_name AS displayName, issued_at AS issuedAt FROM certificates WHERE user_id = ?', user.id).first();
   if (certificate) return { eligible: true, certificate };
   const { results } = await query(db, "SELECT activity FROM work WHERE user_id = ? AND status IN ('passed','recorded')", user.id).all();
   const completed = new Set(results.map(row => row.activity));
-  const eligible = requiredByDay.length > 0 && requiredByDay.every(day => day.every(activity => completed.has(activity)));
+  const eligible = plan.certificate.length > 0 && plan.certificate.every(activity => completed.has(activity));
   return { eligible, certificate: null };
 }
 
-async function getApi(path, db, user, requiredByDay, activities, params) {
+async function getApi(path, db, user, plan, activities, params) {
   if (path === '/api/me') return json({ user: user ? await profileFor(db, user) : null });
   if (path === '/api/work') {
     requireUser(user);
@@ -346,7 +346,7 @@ async function getApi(path, db, user, requiredByDay, activities, params) {
   }
   if (path === '/api/owner') {
     requireUser(user, true);
-    return json(await ownerMetrics(db, requiredByDay, activities));
+    return json(await ownerMetrics(db, plan, activities));
   }
   if (path === '/api/owner-picture') {
     requireUser(user, true);
@@ -361,12 +361,12 @@ async function getApi(path, db, user, requiredByDay, activities, params) {
   }
   if (path === '/api/certificate') {
     requireUser(user);
-    return json(await certificateStatus(db, user, requiredByDay));
+    return json(await certificateStatus(db, user, plan));
   }
   throw new RequestError(404, 'Page not found.');
 }
 
-async function postApi(path, request, env, user, session, activities, requiredByDay, addressHeader) {
+async function postApi(path, request, env, user, session, activities, plan, addressHeader) {
   if (!['/api/login', '/api/signup', '/api/owner-setup', '/api/logout', '/api/profile', '/api/avatar',
     '/api/password', '/api/certificate', '/api/save', '/api/import'].includes(path)) {
     throw new RequestError(404, 'Page not found.');
@@ -426,18 +426,18 @@ async function postApi(path, request, env, user, session, activities, requiredBy
     return json({ ok: true });
   }
   if (path === '/api/certificate') {
-    const status = await certificateStatus(db, user, requiredByDay);
+    const status = await certificateStatus(db, user, plan);
     if (status.certificate) return json(status);
     if (!status.eligible) throw new RequestError(409, 'Complete every lesson and the final project first.');
     const displayName = await query(db, 'SELECT display_name FROM learner_profiles WHERE user_id = ?', user.id).first('display_name');
     await query(db, 'INSERT INTO certificates(user_id,code,display_name,issued_at) VALUES (?,?,?,?) ON CONFLICT(user_id) DO NOTHING',
       user.id, 'PPL-' + token(8).toUpperCase(), displayName || user.username, epoch()).run();
-    return json(await certificateStatus(db, user, requiredByDay));
+    return json(await certificateStatus(db, user, plan));
   }
   if (path === '/api/save' || path === '/api/import') {
     const records = path === '/api/import' ? data.records : [data];
     if (!Array.isArray(records) || records.length > 40) throw new RequestError(400, 'Invalid set of activities.');
-    const operations = records.map(record => prepareWork(db, user, path, record, activities));
+    const operations = records.map(record => prepareWork(db, user, path, record, activities, plan.freeActivities));
     if (path === '/api/save' && data.status) {
       const now = epoch();
       if (!user.admin) {
@@ -457,10 +457,11 @@ async function postApi(path, request, env, user, session, activities, requiredBy
 async function quizResponse(request, db, user, quizzes, params) {
   const days = params.getAll('day');
   const day = Number(days[0]);
-  const questions = days.length === 1 && /^[1-9][0-9]*$/.test(days[0]) && Object.hasOwn(quizzes, days[0])
+  const quiz = days.length === 1 && /^[1-9][0-9]*$/.test(days[0]) && Object.hasOwn(quizzes, days[0])
     ? quizzes[days[0]] : null;
-  if (!questions) throw new RequestError(404, 'Quiz not found.');
-  if (day > 3) requireUser(user);
+  if (!quiz) throw new RequestError(404, 'Quiz not found.');
+  if (!quiz.free) requireUser(user);
+  const { questions } = quiz;
   if (request.method === 'GET') {
     const record = user ? await query(db, 'SELECT attempts,best_score AS bestScore,last_score AS lastScore FROM quiz_results WHERE user_id = ? AND day = ?', user.id, day).first() : null;
     return json({ questions: questions.map(({ question, choices }) => ({ question, choices })), record });
@@ -484,9 +485,22 @@ async function quizResponse(request, db, user, quizzes, params) {
   return json({ score, results, record });
 }
 
-export function createSiteWorker(course, assets = {}, addressHeader = 'CF-Connecting-IP', lessons = {}, quizzes = {}) {
-  const activities = new Map(course.flatMap(day => day.tasks.map(task => [`${day.day}:${task.id}`, task.kind])));
-  const requiredByDay = course.map(({ day }) => ['exercise-1', 'exercise-2', 'project'].map(task => `${day}:${task}`));
+export function createSiteWorker(catalog, assets = {}, addressHeader = 'CF-Connecting-IP', lessons = {}, quizzes = {}) {
+  const course = catalog.lessons;
+  const activityOf = (lesson, task) => `${lesson.day}:${task.id}`;
+  // One JSON record per learner keeps the daily goal, XP history, review schedule, and placement.
+  const activities = new Map([['0:state', 'state'], ...course.flatMap(lesson => lesson.tasks.map(task => [activityOf(lesson, task), task.kind]))]);
+  const lessonPlan = course.map(lesson => ({
+    day: lesson.day, certificate: Boolean(lesson.certificate),
+    required: lesson.tasks.filter(task => !task.optional).map(task => activityOf(lesson, task)),
+  }));
+  const plan = {
+    lessons: lessonPlan,
+    certificate: lessonPlan.filter(lesson => lesson.certificate).flatMap(lesson => lesson.required),
+    finalProject: catalog.finalProject,
+    freeActivities: new Set(['0:state', ...course.filter(lesson => lesson.free).flatMap(lesson => lesson.tasks.map(task => activityOf(lesson, task)))]),
+  };
+  const freeLessons = new Set(course.filter(lesson => lesson.free).map(lesson => String(lesson.day)));
   return { async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
@@ -504,11 +518,11 @@ export function createSiteWorker(course, assets = {}, addressHeader = 'CF-Connec
         const session = env.DB ? await lookupSession(env.DB, request) : {};
         return await quizResponse(request, env.DB, session.user, quizzes, url.searchParams);
       }
-      if (request.method === 'GET' && path === '/api/catalog') return json(course);
+      if (request.method === 'GET' && path === '/api/catalog') return json(catalog);
       if (request.method === 'GET' && path === '/api/lesson') {
         const day = url.searchParams.get('day');
         if (!day || !/^[1-9]\d*$/.test(day) || !Object.hasOwn(lessons, day)) throw new RequestError(404, 'Lesson not found.');
-        if (Number(day) > 3) {
+        if (!freeLessons.has(day)) {
           const session = env.DB ? await lookupSession(env.DB, request) : {};
           requireUser(session.user);
         }
@@ -516,14 +530,14 @@ export function createSiteWorker(course, assets = {}, addressHeader = 'CF-Connec
       }
       if (!env.DB) {
         if (path === '/api/me' && request.method === 'GET') return json({ user: null });
-        throw new RequestError(503, 'Account storage is not configured. You can still try the first three lessons.');
+        throw new RequestError(503, 'Account storage is not configured. You can still try the free lessons.');
       }
       const { user, session } = await lookupSession(env.DB, request);
       if (request.method === 'GET' && path === '/api/me' && session && !user) {
         return json({ user: null }, 200, sessionCookie(''));
       }
-      if (request.method === 'GET') return await getApi(path, env.DB, user, requiredByDay, activities, url.searchParams);
-      if (request.method === 'POST') return await postApi(path, request, env, user, session, activities, requiredByDay, addressHeader);
+      if (request.method === 'GET') return await getApi(path, env.DB, user, plan, activities, url.searchParams);
+      if (request.method === 'POST') return await postApi(path, request, env, user, session, activities, plan, addressHeader);
       return json({ error: 'Method not allowed.' }, 405);
     } catch (error) {
       if (error instanceof RequestError) {

@@ -25,10 +25,9 @@ ROOT = Path(__file__).resolve().parent
 WEB = ROOT / 'web'
 CURRICULUM = ROOT / 'curriculum'
 SESSION_AGE = 30 * 24 * 3600
-FREE_DAYS = 3
-REVIEW_IDS = {'exercise-1', 'exercise-2', 'project'}
+STATE_ACTIVITY = '0:state'   # one JSON record per learner: daily goal, XP history, review schedule, placement
 STATIC = {'/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css',
-          '/learning.css': 'learning.css', '/lesson-reader.js': 'lesson-reader.js', '/quiz.js': 'quiz.js',
+          '/learning.css': 'learning.css', '/course.css': 'course.css', '/course.js': 'course.js', '/stepper.js': 'stepper.js',
           '/runner.html': 'runner.html',
           '/runner.js': 'runner.js', '/python-worker.js': 'python-worker.js'}
 
@@ -445,7 +444,7 @@ class Handler(BaseHTTPRequestHandler):
             lesson = self.server.lessons.get(days[0]) if len(days) == 1 else None
             if lesson is None:
                 raise RequestError(404, 'Lesson not found.')
-            if lesson['lesson']['day'] > FREE_DAYS:
+            if not lesson['lesson']['free']:
                 self.require(user)
             return lesson
         if path == '/api/me':
@@ -465,13 +464,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def quiz_for(self, user):
         days = parse_qs(urlsplit(self.path).query).get('day', [])
-        questions = self.server.quizzes.get(days[0]) if len(days) == 1 else None
-        if questions is None:
+        quiz = self.server.quizzes.get(days[0]) if len(days) == 1 else None
+        if quiz is None:
             raise RequestError(404, 'Quiz not found.')
-        day = int(days[0])
-        if day > FREE_DAYS:
+        if not quiz['free']:
             self.require(user)
-        return day, questions
+        return int(days[0]), quiz['questions']
 
     @staticmethod
     def quiz_record(db, user, day):
@@ -536,11 +534,11 @@ class Handler(BaseHTTPRequestHandler):
         """):
             completed.setdefault(row['user_id'], []).append(row)
 
-        lesson_counts = [{'day': lesson['day'], 'started': 0, 'completed': 0} for lesson in self.server.catalog]
+        lesson_counts = [{'day': lesson['day'], 'started': 0, 'completed': 0} for lesson in self.server.course]
         totals = {'totalAccounts': 0, 'signedInAccounts': 0, 'activeThisWeek': 0,
                   'totalSignIns': 0, 'certificatesIssued': 0, 'learners': [], 'lessons': lesson_counts}
         week_start = (today - timedelta(days=6)).isoformat()
-        final_project = f"{self.server.catalog[-1]['day']}:project"
+        final_project = self.server.catalog['finalProject']
         for row in rows:
             activities = valid_completions(completed.get(row['id'], ()), self.server.activities)
             started, finished = [], []
@@ -738,13 +736,14 @@ class Handler(BaseHTTPRequestHandler):
         activity = data.get('activity')
         if not isinstance(activity, str) or activity not in self.server.activities:
             raise RequestError(400, 'Unknown activity.')
-        if path == '/api/import' and int(activity.split(':', 1)[0]) > FREE_DAYS:
-            raise RequestError(403, 'Only progress from the first three days can be imported.')
+        if path == '/api/import' and activity not in self.server.free_activities:
+            raise RequestError(403, 'Only progress from the free chapters can be imported.')
         draft = data.get('draft')
         status = data.get('status', '')
         if draft is not None and (not isinstance(draft, str) or len(draft) > 24000):
             raise RequestError(400, 'Drafts can contain up to 24,000 characters.')
-        allowed = ('', 'passed') if self.server.activities[activity] == 'python' else ('', 'recorded')
+        kind = self.server.activities[activity]
+        allowed = ('', 'passed') if kind == 'python' else ('',) if kind == 'state' else ('', 'recorded')
         if status not in allowed:
             raise RequestError(400, 'Invalid completion status.')
         if status == 'recorded' and (not isinstance(draft, str) or not draft.strip()):
@@ -774,10 +773,8 @@ def make_server(database, host='127.0.0.1', port=0, secure=False, admin_setup_co
         db.executescript(SCHEMA)
     catalog = json.loads((CURRICULUM / 'catalog.json').read_text(encoding='utf-8'))
     lessons = json.loads((CURRICULUM / 'lessons.json').read_text(encoding='utf-8'))
-    quizzes = {}
-    for part in range(1, 5):
-        quizzes.update(json.loads((CURRICULUM / f'quizzes-{part}.json').read_text(encoding='utf-8')))
-    course = [payload['lesson'] for payload in lessons.values()]
+    quizzes = json.loads((CURRICULUM / 'quizzes.json').read_text(encoding='utf-8'))
+    course = catalog['lessons']
     server = ThreadingHTTPServer((host, port), Handler)
     server.database, server.secure = database, secure
     server.catalog, server.lessons = catalog, lessons
@@ -785,9 +782,17 @@ def make_server(database, host='127.0.0.1', port=0, secure=False, admin_setup_co
     server.admin_setup_code = admin_setup_code if admin_setup_code is not None else os.environ.get('ADMIN_SETUP_CODE', '')
     server.client_attempts = AttemptLimiter(limit=40, window=600)   # any auth request, per address
     server.account_failures = AttemptLimiter(limit=8, window=900)   # failed passwords, per account
-    server.activities = {f"{day['day']}:{task['id']}": task['kind'] for day in course for task in day['tasks']}
-    server.review_groups = [{f"{day['day']}:{task_id}" for task_id in REVIEW_IDS} for day in course]
-    server.required_reviews = set().union(*server.review_groups)
+    server.course = course
+    server.activities = {f"{lesson['day']}:{task['id']}": task['kind'] for lesson in course for task in lesson['tasks']}
+    server.activities[STATE_ACTIVITY] = 'state'
+    server.free_activities = {STATE_ACTIVITY} | {f"{lesson['day']}:{task['id']}" for lesson in course
+                                                 if lesson['free'] for task in lesson['tasks']}
+    # A lesson is complete when its required exercises pass; bonus challenges are optional.
+    server.review_groups = [{f"{lesson['day']}:{task['id']}" for task in lesson['tasks'] if not task.get('optional')}
+                            for lesson in course]
+    # The certificate covers the core career path (Fundamentals, Intermediate, Professional).
+    server.required_reviews = set().union(*(group for lesson, group in zip(course, server.review_groups)
+                                            if lesson.get('certificate')))
     return server
 
 

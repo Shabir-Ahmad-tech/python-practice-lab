@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/course-badges.svg" alt="48 lessons, Beginner to Advanced, 48 projects, and 72 challenges" width="636">
+  <img src="docs/course-badges.svg" alt="114 lessons, 4 paths, 388 exercises, and 290 quiz questions" width="636">
 </p>
 
 <p align="center">
@@ -16,9 +16,9 @@
 
 ## See it in action
 
-Read on the left and run Python on the right. Follow a walkthrough, try a change, then use hints and answer checks as you practice.
+Read a short page, then write Python beside it and get feedback on every step. **Step through** runs any program one line at a time and shows how each variable changes.
 
-![Day 10 walkthrough stepping through a countdown beside the Python editor](docs/loops-demo.gif)
+![Stepping through a loop that adds up three readings while the variables update](docs/step-through.gif)
 
 <details>
 <summary><strong>Mini challenge · Predict the output</strong></summary>
@@ -47,75 +47,49 @@ print(total)
 
 **Terminal** · Run `python -B server.py` with Python 3.8 or later.
 
-Once the server starts, [open the lab](http://127.0.0.1:8000) or [start Day 1](http://127.0.0.1:8000/#day/1/learn). The first browser run downloads Pyodide.
+Once the server starts, [open the lab](http://127.0.0.1:8000) or [start lesson 1](http://127.0.0.1:8000/#lesson/1). The first browser run downloads Pyodide.
 
 ## Course map
 
-48 lessons in four levels: **Beginner** (days 1–12), **Intermediate** (13–24), **Applied** (25–36), and **Advanced** (37–48). Each lesson opens with what you’ll learn and an estimated study time. You then read short topic pages, each with a quick checkpoint and a runnable practice task that gives instant feedback.
+114 lessons in four paths. Each lesson has short Learn pages with runnable examples, about three exercises that check your work step by step, and links to free videos and reading. Every chapter ends with a **10-question quiz** and a **cheat sheet**, and every path ends with a **portfolio project**.
 
-After the topic pages, take a **15-question quiz** with five easy, five medium, and five hard questions. Review the explanations, then finish the day’s **two exercises and project**. Most days also offer optional **stretch and expert challenges** for learners who want more. Signed-in learners can see their best quiz score and attempt count.
+Already know some Python? The [placement test](http://127.0.0.1:8000/#placement) finds the chapters you can skip.
 
 <details>
-<summary><strong>Days 01–06 · First steps</strong></summary>
+<summary><strong>1 · Python Fundamentals</strong> (beginner, 33 lessons)</summary>
 
-Write scripts with variables, operators, strings, lists, and tuples. Your first project is a gallery station card.
+Variables, strings, decisions, lists, loops, functions, dictionaries and sets, errors, and files.
 
 </details>
 
 <details>
-<summary><strong>Days 07–12 · Control flow</strong></summary>
+<summary><strong>2 · Intermediate Python</strong> (25 lessons)</summary>
 
-Work with sets and dictionaries, make decisions, and use loops, functions, and modules. Build a greenhouse sensor batch report.
-
-</details>
-
-<details>
-<summary><strong>Days 13–18 · Work with data</strong></summary>
-
-Use comprehensions, higher-order functions, dates, exceptions, and regular expressions. Build a tea-stand promotion menu.
+Comprehensions, the standard library, classes, decorators, generators, context managers, and regular expressions.
 
 </details>
 
 <details>
-<summary><strong>Days 19–24 · Tools and projects</strong></summary>
+<summary><strong>3 · Professional Python</strong> (advanced, 28 lessons)</summary>
 
-Handle files and packages, explore classes and web scraping, and work with NumPy. Export a supply inventory as JSON.
-
-</details>
-
-<details>
-<summary><strong>Days 25–30 · Build for the web</strong></summary>
-
-Analyze orders with Pandas, build Flask pages, and work with MongoDB. Use FastAPI to build and test a bookmark API.
+Robust code, type hints and dataclasses, testing, performance, async, design, and packaging, ending in a tested capstone.
 
 </details>
 
 <details>
-<summary><strong>Days 31–36 · Python for AI</strong></summary>
+<summary><strong>Specialization · Computer Science &amp; Backend Foundations</strong> (28 lessons)</summary>
 
-Build model inputs with NumPy, check data quality, chart the results with Matplotlib, and use SciPy to explore patterns. Train and evaluate a scikit-learn model.
-
-</details>
-
-<details>
-<summary><strong>Days 37–42 · Advanced Python</strong></summary>
-
-Master iterators and generators, closures and decorators, and context managers. Then go deeper into object-oriented design, dataclasses, enums and type hints, and the standard library toolbox.
+Operating systems, networking, HTTP and HTTPS, databases and SQL, web scraping, coding tests, Linux, Git, and data formats.
 
 </details>
 
-<details>
-<summary><strong>Days 43–48 · Professional Python</strong></summary>
-
-Write tests with unittest, handle errors and logging, run concurrent work with asyncio, and measure performance and algorithms. Apply design patterns and clean architecture, then build a tested event-ticketing engine as the capstone.
-
-</details>
+More paths are planned in [curriculum/PLAN.md](curriculum/PLAN.md).
 
 ## Accounts and progress
 
-Days 1–3 are open to guests. Create an account to keep learning and save progress across sessions. **My account** shows progress, streaks, and achievements, with settings for your profile picture, display name, optional date of birth, and password.
+The first two chapters are open to guests. Create an account to keep learning and save progress across sessions. A daily goal, streaks, and spaced review help you keep what you learn. **My account** shows progress and achievements, with settings for your profile picture, display name, optional date of birth, and password.
 
-Complete both daily exercises and the project for each day, including the capstone project on Day 48, to claim a printable course completion certificate.
+Finish every required exercise in the three core paths, including the capstone project, to claim a printable certificate. Bonus exercises and specializations are optional.
 
 <details>
 <summary>Open the owner dashboard locally</summary>
@@ -149,7 +123,11 @@ The owner dashboard shows account and progress summaries. A date of birth is vis
 - Browser checks · `python -B browser_check.py` with Chrome and Playwright
 - Sites Worker · `node build_site.mjs` and `node --test test_site.mjs` with Node 22 or later
 - Vercel checks · `npm run test:vercel`
-- Verify authored advanced lessons, challenges, and quizzes · `python -B curriculum/author/compile.py` (runs every solution and quiz snippet)
-- Rebuild lesson data after curriculum edits · `npm run build:curriculum`
+- Verify and rebuild the course · `npm run build:curriculum` (needs Matplotlib and Beautiful Soup)
+- Check the free resource links · `python -B curriculum/author/check_links.py`
+
+Lessons live in `curriculum/author/content/`. The build runs every example, solution, and quiz snippet, and writes the JSON files the site serves. Do not edit those by hand.
+
+Saved progress refers to the permanent IDs in `curriculum/author/ids.json`. New lessons get a new ID automatically, wherever you insert them. If you rename a lesson or chapter, rename it in that file too.
 
 </details>

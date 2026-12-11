@@ -1,20 +1,18 @@
-import { reviewIds, showBook } from './lesson-reader.js';
-import { showQuiz } from './quiz.js';
+import { createCourse } from './course.js';
 
 const main = document.querySelector('#main');
-const localKey = 'python-practice-lab-guest-v1';
+const localKey = 'python-practice-lab-guest-v2';
 const channel = 'python-practice-lab';
 const number = day => String(day).padStart(2, '0');
 const key = (day, task) => `${day.day}:${task.id}`;
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
-const link = (url, name) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${name} ↗</a>`;
+let catalog;
 let course = [];
+let learning;
 let user;
 let work = {};
 let guest = {};
 let renderId = 0;
-let traceTimer;
-let stopBookTrace;
 let frame;
 let frameReady;
 let activeRun;
@@ -84,249 +82,19 @@ async function save(day, task, fields) {
   }
 }
 
-function complete(day) {
-  return !locked(day.day) && reviewIds.every(id => work[day.day + ':' + id]?.status);
-}
-
-const freeDays = 3;
-const locked = day => !user && day > freeDays;
-const courseActivityDay = activity => Number(activity.split(':', 1)[0]);
-const reviewCount = () => course.reduce((total, day) => total + reviewIds.filter(id => work[day.day + ':' + id]?.status).length, 0);
-
-const stages = ['First steps', 'Control flow', 'Work with data', 'Tools and projects', 'Build for the web', 'Python for AI', 'Advanced Python', 'Professional Python'];
-const stageLevels = ['Beginner', 'Beginner', 'Intermediate', 'Intermediate', 'Applied', 'Applied', 'Advanced', 'Advanced'];
-const stageFor = day => Math.floor((day - 1) / 6);
-const passedChallenge = day => !locked(day.day) && (work[day.day + ':practice']?.status === 'passed'
-  || reviewIds.slice(0, 2).every(id => work[day.day + ':' + id]?.status));
-const points = () => Object.entries(work).filter(([activity, record]) => !locked(courseActivityDay(activity)) && record?.status).length * 10;
-
-function dayTabs(day, current) {
-  return `<nav class="day-tabs" aria-label="Day ${day.day} pages">
-    <a href="#day/${day.day}/learn" ${current === 'learn' ? 'aria-current="page"' : ''}>Learn</a>
-    <a href="#day/${day.day}/practice" ${current === 'practice' ? 'aria-current="page"' : ''}>Practice</a>
-  </nav>`;
-}
-
-function gallery() {
-  const done = course.filter(day => complete(day)).length;
-  const cleared = course.filter(passedChallenge).length;
-  const next = (course.find(day => !complete(day)) ?? course.at(-1)).day;
-  show(`<div class="home-workspace"><section class="hero" data-enter>
-    <div><div class="eyebrow">${course.length} interactive lessons</div><h1>Learn Python<span>by writing it.</span></h1>
-    <p>Go from your first print() to tested, professional Python: short lessons, instant feedback, and a project every day. Four levels, from Beginner to Advanced.</p>
-    ${user ? '' : '<p class="hero-access">Try the first 3 days before creating an account.</p>'}
-    <div class="hero-actions"><a class="action" href="#day/${next}/learn">${locked(next) ? 'Sign in to continue' : next === 1 ? 'Start day 1' : `Continue to day ${next}`} <span aria-hidden="true">→</span></a></div></div>
-    <div class="terminal" aria-label="Animated example of a Python loop">
-    <div class="terminal-head"><span>running_total.py</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
-    <pre>readings = [2, 4, 6]\ntotal = 0\n\n<span>for</span> reading <span>in</span> readings:\n    total += reading\n\n<span>print</span>(total)</pre>
-    <div class="trace-line"><span id="hero-state" aria-live="polite">total = 0</span><button id="hero-step" type="button">Step →</button></div></div>
-  </section>
-  <aside class="home-explorer" aria-labelledby="finder-title"><div class="panel">
-    <h2 id="finder-title">Find a lesson</h2>
-    <input type="search" class="finder-search" id="lesson-finder" aria-label="Search lessons" placeholder="Try slicing or loops" maxlength="80">
-    <p class="finder-status" id="finder-status" role="status"></p><ul class="finder-results" id="finder-results"></ul>
-  </div></aside>
-  <section class="home-curriculum" aria-labelledby="curriculum"><div class="course-head"><h2 id="curriculum">Course map</h2><span class="progress-label">${done} / ${course.length} days complete</span></div>
-  <div class="course-progress"><strong>${points()} XP</strong><span>${cleared} / ${course.length} coding challenges passed</span><progress value="${cleared}" max="${course.length}" aria-label="Coding challenges passed"></progress></div>
-  ${stages.map((name, index) => {
-    const days = course.filter(day => stageFor(day.day) === index);
-    const wins = days.filter(passedChallenge).length;
-    return `<section class="stage" data-stage="${index}" aria-labelledby="stage-${index}">
-      <div class="stage-head"><h3 id="stage-${index}">${name} <span class="level-badge" data-level="${stageLevels[index]}">${stageLevels[index]}</span></h3><span>${wins} / ${days.length} challenges passed</span></div>
-      <div class="path">${days.map(day => {
-        const finished = complete(day);
-        const cleared = passedChallenge(day);
-        return `<a class="day${finished ? ' done' : ''}${locked(day.day) ? ' day-locked' : ''}" href="#day/${day.day}/learn">
-          <span class="day-top"><span class="day-node">${number(day.day)}</span><span>${locked(day.day) ? 'Sign in to unlock' : finished ? '✓ Complete' : cleared ? '✓ Challenge passed' : '↗'}</span></span><strong>${escape(day.title)}</strong>${day.minutes ? `<small class="day-meta">${day.minutes} min${day.challenges ? ` · ${day.challenges} bonus` : ''}</small>` : ''}</a>`;
-      }).join('')}</div></section>`;
-  }).join('')}</section></div>`);
-  setupLessonFinder(next);
-  const states = ['total = 0', 'reading = 2 → total = 2', 'reading = 4 → total = 6', 'reading = 6 → total = 12', 'output → 12'];
-  let index = 0;
-  bind('#hero-step', 'click', () => {
-    index = (index + 1) % states.length;
-    flash(main.querySelector('#hero-state'), states[index]);
-    main.querySelector('#hero-step').textContent = index === states.length - 1 ? 'Restart ↻' : 'Step →';
-  });
-}
+const freeActivity = activity => {
+  const day = Number(activity.split(':', 1)[0]);
+  return day === 0 || Boolean(course.find(lesson => lesson.day === day)?.free);
+};
+const corePaths = () => catalog.paths.filter(path => path.kind === 'core');
+const coreLessons = () => corePaths().flatMap(path => learning.lessonsOf(path));
+const points = () => learning.totalXp();
 
 function flash(element, text) {
   element.textContent = text;
   element.classList.remove('flash');
   void element.offsetWidth;
   element.classList.add('flash');
-}
-
-function setupLessonFinder(next) {
-  const input = main.querySelector('#lesson-finder');
-  const list = main.querySelector('#finder-results');
-  const status = main.querySelector('#finder-status');
-  const searchData = course.map(day => {
-    const topics = day.topicTitles ?? [];
-    return { day, topics, search: [day.day, day.title, day.summary, ...(day.guide?.ideas ?? []), ...topics].join(' ').toLowerCase() };
-  });
-  const showResults = () => {
-    const query = input.value.trim().toLowerCase();
-    const words = query ? query.split(/\s+/) : [];
-    const matches = query ? searchData.filter(item => words.every(word => item.search.includes(word)))
-      : searchData.slice(next - 1, next + 3);
-    const shown = matches.slice(0, 6);
-    status.textContent = query ? (matches.length > shown.length
-      ? 'Showing ' + shown.length + ' of ' + matches.length + ' matches.'
-      : matches.length ? matches.length + (matches.length === 1 ? ' lesson found.' : ' lessons found.') : 'No matches. Try a different topic.')
-      : 'Pick up from Day ' + next + '.';
-    list.innerHTML = shown.map(({ day, topics }) => {
-      const topic = query ? topics.find(title => words.every(word => title.toLowerCase().includes(word))) : '';
-      const index = topic ? topics.indexOf(topic) : -1;
-      const destination = '#day/' + day.day + '/learn' + (topic ? '/topic-' + (index + 1) : '');
-      return `<li><a href="${destination}"><span>${number(day.day)}</span>${escape(day.title)}
-        ${locked(day.day) ? '<small>Sign in to unlock</small>' : ''}
-        ${topic && topic.toLowerCase() !== day.title.toLowerCase() ? `<small>${escape(topic)}</small>` : ''}</a></li>`;
-    }).join('');
-  };
-  input.addEventListener('input', showResults);
-  showResults();
-}
-
-function setupTrace(day) {
-  if (!day.trace) return;
-  let step = 0;
-  const play = main.querySelector('#trace-play');
-  const display = () => {
-    const [code, state] = day.trace[step];
-    flash(main.querySelector('#trace-state'), `${step + 1}/${day.trace.length}  ${code}  →  ${state}`);
-  };
-  const advance = () => { step = (step + 1) % day.trace.length; display(); };
-  bind('#trace-step', 'click', advance);
-  bind('#trace-play', 'click', () => {
-    if (traceTimer) {
-      clearInterval(traceTimer);
-      traceTimer = null;
-      play.textContent = 'Play';
-    } else {
-      advance();
-      traceTimer = setInterval(advance, 1100);
-      play.textContent = 'Pause';
-    }
-  });
-  display();
-}
-
-function traceMarkup(day) {
-  return `<div class="trace"><h3>${escape(day.traceTitle)}</h3><code id="trace-state" aria-live="polite"></code><div class="controls"><button class="button" id="trace-step">Step →</button><button class="button" id="trace-play">Play</button></div></div>`;
-}
-
-function showPractice(day, taskId) {
-  const task = day.tasks.find(item => item.id === taskId) || day.tasks[0];
-  const current = work[key(day, task)] || {};
-  const hasEditor = task.kind !== 'local';
-  const sourceWork = task.kind === 'source';
-  const status = item => work[key(day, item)]?.status ? '✓' : '';
-  const completed = () => day.tasks.filter(item => work[key(day, item)]?.status).length;
-  show(`<a class="back" href="#course">← Course map</a>
-    <header class="lesson-header" data-enter><div class="eyebrow">Day ${number(day.day)} / ${course.length}</div>
-    <h1 class="lesson-title">${escape(day.title)}</h1>${dayTabs(day, 'practice')}</header>
-    <div class="workbench" data-stage="${stageFor(day.day)}"><aside class="panel tasks"><h2>Activities</h2><p class="activity-progress" id="activity-progress">${completed()} / ${day.tasks.length} done · ${points()} XP</p>
-    ${day.tasks.length > 6 ? '<input type="search" id="activity-filter" class="activity-filter" aria-label="Filter activities" placeholder="Find an activity" maxlength="80"><p id="activity-filter-result" role="status"></p>' : ''}
-    <div class="task-list">${day.tasks.map(item => `<button type="button" data-task="${escape(item.id)}" aria-current="${item.id === task.id}"><span>${escape(item.title)}${item.optional ? ' · optional' : ''}</span><span class="status" data-status="${escape(item.id)}">${status(item)}</span></button>`).join('')}</div>
-    <div class="links">${link(day.source, 'Official documentation')}</div></aside>
-    <section class="panel practice">${task.focus ? `<div class="eyebrow activity-label">${escape(task.title)}</div>` : ''}<h2>${escape(task.focus || task.title)}</h2><p>${escape(task.prompt)}</p>
-    ${task.id === 'practice' ? `<p class="links"><a href="#day/${day.day}/learn">Review the example in Learn →</a></p>` : ''}
-    ${task.verify ? `<p><strong>Verify your work</strong><br>${escape(task.verify)}</p>` : ''}
-    ${sourceWork && !task.verify ? `<p><strong>What to record</strong><br>Write down one input or example you tried and what happened. ${escape(day.guide.check)}</p>` : ''}
-    ${day.trace && task.id === 'practice' ? traceMarkup(day) : ''}
-    ${hasEditor ? `<div class="workspace"><div class="terminal-head"><span>solution.py</span><span>Python</span></div><textarea class="editor" id="code" aria-label="Python code" maxlength="22000" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">${escape(current.draft ?? task.starter ?? '')}</textarea></div>
-      ${sourceWork ? '<details class="hint"><summary>Program input</summary><textarea id="stdin" class="notes" aria-label="Program input, one value per line" placeholder="One input value per line"></textarea></details>' : ''}
-      <div class="controls"><button class="button primary" id="run">Run</button>${task.expected !== undefined ? '<button class="button" id="check">Check answer</button>' : ''}<button class="button" id="stop" hidden>Stop</button><button class="button" id="reset">Reset editor</button></div>
-      <pre class="output" id="output" role="status">${current.status === 'passed' ? 'Passed on a previous run.' : 'Output appears here.'}</pre>` : ''}
-    ${task.hint ? `<details class="hint"><summary>Show a hint</summary><p>${escape(task.hint)}</p><details><summary>Expected output</summary><pre class="output">${escape(task.expected)}</pre></details></details>` : ''}
-    ${task.kind !== 'python' ? `<label class="field" for="verification">Verification notes</label><textarea class="notes" id="verification" maxlength="1400" placeholder="What did you run and what result did you get?">${escape(hasEditor ? current.verification : current.draft)}</textarea><div class="controls"><button class="button primary" id="record">${current.status ? 'Update verification' : 'Record completion'}</button></div>` : ''}
-    <div class="controls"><button class="button" id="save">Save draft</button></div>
-    <div class="banner" id="message" role="status"></div></section></div>
-    <div class="day-nav"><span>${day.day > 1 ? `<a class="button" href="#day/${day.day - 1}">← Previous day</a>` : ''}</span><span>${day.day < course.length ? `<a class="button" href="#day/${day.day + 1}">Next day →</a>` : '<a class="button" href="#course">Back to course →</a>'}</span></div>`);
-
-  const taskButtons = [...main.querySelectorAll('[data-task]')];
-  for (const button of taskButtons) {
-    button.addEventListener('click', () => { location.hash = `day/${day.day}/practice/${button.dataset.task}`; });
-  }
-  bind('#activity-filter', 'input', ({ target }) => {
-    const query = target.value.trim().toLowerCase();
-    let matches = 0;
-    taskButtons.forEach((button, index) => {
-      const item = day.tasks[index];
-      const searchable = [item.title, item.focus, item.prompt].join(' ').toLowerCase();
-      button.hidden = !searchable.includes(query);
-      if (!button.hidden) matches++;
-    });
-    main.querySelector('#activity-filter-result').textContent = query ? `${matches} ${matches === 1 ? 'activity' : 'activities'} found.` : '';
-  });
-  const code = main.querySelector('#code');
-  const notes = main.querySelector('#verification');
-  const message = main.querySelector('#message');
-  const draft = () => {
-    if (sourceWork && notes.value.trim()) return `${code.value}\n\n# Verification\n${notes.value.trim().split('\n').map(line => `# ${line}`).join('\n')}`;
-    return code?.value ?? notes.value;
-  };
-  const showSaved = async fields => {
-    try {
-      const earned = fields.status && !work[key(day, task)]?.status;
-      await save(day, task, fields);
-      if (earned) flash(message, 'Activity complete · +10 XP');
-      else message.textContent = fields.status ? 'Completion recorded.' : 'Draft saved.';
-      const indicator = main.querySelector(`[data-status="${task.id}"]`);
-      if (fields.status && message.isConnected && indicator) {
-        indicator.textContent = '✓';
-        main.querySelector('#activity-progress').textContent = `${completed()} / ${day.tasks.length} done · ${points()} XP`;
-      }
-    } catch (error) { message.textContent = error.message; }
-  };
-  if (sourceWork && current.draft?.includes('\n\n# Verification\n')) {
-    const [savedCode, savedNotes] = current.draft.split('\n\n# Verification\n');
-    code.value = savedCode;
-    notes.value = savedNotes.split('\n').map(line => line.replace(/^# /, '')).join('\n');
-  }
-
-  const run = async check => {
-    const output = main.querySelector('#output');
-    const stop = main.querySelector('#stop');
-    const controls = ['#run', '#check'].map(id => main.querySelector(id)).filter(Boolean);
-    controls.forEach(button => { button.disabled = true; });
-    stop.hidden = false;
-    output.dataset.result = '';
-    output.textContent = 'Starting Python…';
-    const codeAtRun = code.value;
-    try {
-      const result = await execute({ code: codeAtRun, input: main.querySelector('#stdin')?.value || '', files: task.files, packages: task.packages });
-      if (!output.isConnected) return;
-      const actual = (result.output ?? '').trim();
-      if (result.startup) {
-        output.dataset.result = 'fail';
-        output.textContent = 'Python or its library could not load. Check your connection and try again.';
-        return;
-      }
-      output.textContent = result.success ? actual || 'Finished without printing anything.' : `${actual ? `${actual}\n` : ''}${result.error}`;
-      output.dataset.result = result.success ? '' : 'fail';
-      if (result.success && check) {
-        const passed = actual === task.expected.trim();
-        output.dataset.result = passed ? 'pass' : 'fail';
-        output.textContent = passed ? `${actual}\n\n✓ Passed` : `${actual || '(no output)'}\n\nCheck the expected output in the hint and try again.`;
-        if (passed) await showSaved({ draft: codeAtRun, status: 'passed' });
-      }
-    } catch (error) {
-      output.dataset.result = 'fail';
-      output.textContent = error.message;
-    } finally {
-      controls.forEach(button => { button.disabled = false; });
-      stop.hidden = true;
-    }
-  };
-  bind('#run', 'click', () => run(false));
-  bind('#check', 'click', () => run(true));
-  bind('#stop', 'click', () => cancel('Run stopped.'));
-  bind('#reset', 'click', () => { code.value = task.starter || ''; code.focus(); });
-  bind('#save', 'click', () => showSaved({ draft: draft() }));
-  bind('#record', 'click', () => notes.value.trim() ? showSaved({ draft: draft(), status: 'recorded' }) : notes.focus());
-  if (day.trace && task.id === 'practice') setupTrace(day);
 }
 
 function prepareFrame() {
@@ -417,13 +185,12 @@ function authForm(mode, notice = '') {
 }
 
 function showSignIn(destination, lesson, notice = '', mode = 'login') {
-  const title = lesson ? `Continue with Day ${number(lesson.day)}` : mode === 'signup' ? 'Create your account' : 'Sign in';
+  const title = lesson ? `Continue with “${lesson.title}”` : mode === 'signup' ? 'Create your account' : 'Sign in';
   show(`<section class="account-panel" aria-labelledby="sign-in-title">
-    <a class="back" href="#course">← Course map</a>
+    <a class="back" href="#home">← Home</a>
     <div class="account-lock panel">
       <div><p class="eyebrow">Python Practice Lab</p><h1 id="sign-in-title">${title}</h1>
-      ${lesson ? `<p class="account-lesson-title">${escape(lesson.title)}</p>` : ''}
-      <p>Days 1–3 are open to everyone. Sign in or create a free account to unlock the rest of the course and save your progress.</p>
+            <p>The first two chapters are open to everyone. Sign in or create a free account to unlock every path, project, quiz, and review, and to save your progress.</p>
       ${destination === '#owner' ? '<a class="back" href="#owner/setup">Set up the owner account</a>' : ''}</div>
       ${authForm(mode, notice)}
     </div>
@@ -526,26 +293,28 @@ async function preparePicture(file) {
 
 function guestRecords() {
   return Object.entries(guest)
-    .filter(([activity]) => courseActivityDay(activity) >= 1 && courseActivityDay(activity) <= freeDays && !work[activity])
+    .filter(([activity]) => freeActivity(activity) && !work[activity])
     .map(([activity, { draft, status }]) => ({ activity, draft, status }));
 }
 
 function account(message = '') {
   if (!user) { showSignIn(); return; }
-  const finished = course.filter(complete).length;
-  const next = course.find(day => !complete(day));
+  const finished = course.filter(learning.complete).length;
+  const core = coreLessons();
+  const coreDone = core.filter(learning.complete).length;
+  const pathDone = catalog.paths.filter(path => learning.lessonsOf(path).every(learning.complete));
   const achievements = [
     ['First lesson', finished >= 1],
     ['Three-day streak', (user.longestStreak ?? 0) >= 3],
-    ['Halfway there', finished >= Math.ceil(course.length / 2)],
-    ['Course complete', finished === course.length],
+    ['First path complete', pathDone.length >= 1],
+    ['Python Developer', coreDone === core.length],
   ];
-  const progress = next ? `<a class="button primary" href="#day/${next.day}/learn">Continue learning →</a>` : '<a class="button primary" href="#certificate">View certificate →</a>';
+  const progress = coreDone < core.length ? '<a class="button primary" href="#home">Continue learning →</a>' : '<a class="button primary" href="#certificate">View certificate →</a>';
   const records = guestRecords();
   show(`<section class="account-panel dashboard">
     ${dashboardHeading('My account', user.displayName || user.username, `Progress for @${user.username}`, progress, profilePicture(user))}
-    <dl class="account-metrics">${metric('Course progress', `${finished} / ${course.length}`, 'Lessons complete')}
-      ${metric('Experience', `${points()} XP`, '10 XP per completed activity')}
+    <dl class="account-metrics">${metric('Lessons complete', `${finished} / ${course.length}`, `${pathDone.length} of ${catalog.paths.length} paths finished`)}
+      ${metric('Experience', `${points()} XP`, '10 XP per exercise, plus quiz and review bonuses')}
       ${metric('Current streak', dayCount(user.currentStreak ?? 0), 'Complete an activity each day')}
       ${metric('Longest streak', dayCount(user.longestStreak ?? 0))}</dl>
     <section class="panel account-panel-section" aria-labelledby="achievements-title"><h2 id="achievements-title">Achievements</h2>
@@ -575,7 +344,7 @@ function account(message = '') {
       </section>
     </div>
     <section class="panel account-panel-section certificate-access" aria-labelledby="certificate-title">
-      <div><h2 id="certificate-title">Course certificate</h2><p>Complete both exercises and the project on every day, including the final project on Day ${course.at(-1).day}.</p></div>
+      <div><h2 id="certificate-title">Course certificate</h2><p>Finish every exercise in the three core paths — Python Fundamentals, Intermediate Python, and Professional Python — including the capstone project.</p></div>
       <a class="button" href="#certificate">View certificate progress →</a>
     </section>
     <div class="controls"><button class="button" id="logout">Sign out</button>${records.length ? '<button class="button" id="import">Import guest progress</button>' : ''}</div>
@@ -675,7 +444,7 @@ function certificateMarkup(certificate) {
       <div class="certificate-brand"><span class="certificate-mark" aria-hidden="true">&gt;_</span><p class="eyebrow">Python Practice Lab</p></div>
       <h2>Certificate of Completion</h2>
       <p class="certificate-award">Awarded to</p><p class="certificate-name">${escape(certificate.displayName)}</p>
-      <p class="certificate-description">For completing the Python Practice Lab course, hands-on exercises, and the final capstone project.</p>
+      <p class="certificate-description">For completing the Python Developer career path — Python Fundamentals, Intermediate Python, and Professional Python — and its capstone project.</p>
       <dl class="certificate-meta"><div><dt>Issued</dt><dd>${escape(formatDate(certificate.issuedAt))}</dd></div><div><dt>Certificate ID</dt><dd>${escape(certificate.code)}</dd></div></dl>
     </article>`;
 }
@@ -686,18 +455,19 @@ async function showCertificate(id) {
   try {
     const data = await api('certificate');
     if (id !== renderId) return;
-    const checked = reviewCount();
-    const total = course.length * reviewIds.length;
-    const finalDay = course.at(-1).day;
-    const finalProjectDone = Boolean(work[finalDay + ':project']?.status);
+    const requiredTasks = coreLessons().flatMap(lesson => learning.required(lesson).map(task => lesson.day + ':' + task.id));
+    const checked = requiredTasks.filter(activity => work[activity]?.status).length;
+    const total = requiredTasks.length;
+    const finalLesson = catalog.finalProject.split(':')[0];
+    const finalProjectDone = Boolean(work[catalog.finalProject]?.status);
     show(`<section class="account-panel dashboard">
       <a class="back" href="#account">← My account</a>
-      ${dashboardHeading('Course completion', 'Your certificate', 'Complete the course and its final project to earn your certificate.')}
+      ${dashboardHeading('Course completion', 'Your certificate', 'Complete the Python Developer career path and its capstone project to earn your certificate.')}
       ${data.certificate ? `<div class="controls"><button class="button primary" id="print-certificate">Print or save PDF</button></div>${certificateMarkup(data.certificate)}`
         : `<div class="panel account-panel-section"><h2>Certificate progress</h2><p>${checked} of ${total} required activities complete.</p>
           <progress value="${checked}" max="${total}" aria-label="Required activities complete"></progress>
-          <p><a href="#day/${finalDay}/practice/project">Final project</a> · ${finalProjectDone ? 'Complete' : 'Remaining'}</p>
-          <div class="controls">${data.eligible ? '<button class="button primary" id="issue-certificate">Get my certificate</button>' : '<a class="button primary" href="#course">Back to the course</a>'}</div>
+          <p><a href="#lesson/${finalLesson}">Capstone project</a> · ${finalProjectDone ? 'Complete' : 'Remaining'}</p>
+          <div class="controls">${data.eligible ? '<button class="button primary" id="issue-certificate">Get my certificate</button>' : '<a class="button primary" href="#home">Back to learning</a>'}</div>
           <p id="certificate-status" class="banner" role="status"></p></div>`}
     </section>`);
     bind('#print-certificate', 'click', () => window.print());
@@ -773,13 +543,14 @@ function ownerTrendMarkup(trend = [], metricName) {
 }
 
 function ownerLessonRows(lessons = [], stage) {
-  const visible = stage === 'all' ? lessons : lessons.filter(lesson => stageFor(lesson.day) === Number(stage));
+  const pathOf = new Map(course.map(lesson => [lesson.day, lesson.path]));
+  const visible = stage === 'all' ? lessons : lessons.filter(lesson => pathOf.get(lesson.day) === stage);
   if (!visible.length) return '<tr><td colspan="4">Lesson progress will appear here as learners finish reviews.</td></tr>';
-  const titles = new Map(course.map(lesson => [lesson.day, lesson.title]));
+  const info = new Map(course.map(lesson => [lesson.day, lesson]));
   return visible.map(({ day, started, completed }) => {
     const rate = started ? Math.round(completed / started * 100) : null;
-    return `<tr><th scope="row"><small>Day ${escape(day)}</small>${escape(titles.get(day))}</th><td>${escape(started)}</td><td>${escape(completed)}</td>
-      <td>${rate === null ? '—' : `<span class="owner-rate"><progress value="${rate}" max="100" aria-label="Completion rate for Day ${escape(day)}"></progress>${rate}%</span>`}</td></tr>`;
+    return `<tr><th scope="row"><small>Lesson ${escape(info.get(day).number)}</small>${escape(info.get(day).title)}</th><td>${escape(started)}</td><td>${escape(completed)}</td>
+      <td>${rate === null ? '—' : `<span class="owner-rate"><progress value="${rate}" max="100" aria-label="Completion rate for lesson ${escape(info.get(day).number)}"></progress>${rate}%</span>`}</td></tr>`;
   }).join('');
 }
 
@@ -792,7 +563,7 @@ function ownerLearnerRows(learners) {
     <td>${escape(formatDate(learner.lastLogin))}</td>
     <td><span class="owner-progress-count">${escape(learner.completedDays)} / ${course.length}</span>
       <progress value="${escape(learner.completedDays)}" max="${course.length}" aria-label="Lessons complete"></progress></td>
-    <td>${learner.certified ? 'Issued' : learner.finalProjectComplete ? 'Final project complete' : '—'}</td>
+    <td>${learner.certified ? 'Issued' : learner.finalProjectComplete ? 'Capstone complete' : '—'}</td>
   </tr>`).join('');
 }
 
@@ -821,7 +592,7 @@ function ownerLearnerDetails(learner) {
     <h3>Lesson-by-lesson progress</h3>
     <ol class="owner-day-list">${course.map(lesson => {
       const status = completed.has(lesson.day) ? 'Complete' : started.has(lesson.day) ? 'In progress' : 'No reviews complete';
-      return `<li data-complete="${completed.has(lesson.day)}"><span class="owner-day-number">${number(lesson.day)}</span>
+      return `<li data-complete="${completed.has(lesson.day)}"><span class="owner-day-number">${number(lesson.number)}</span>
         <strong>${escape(lesson.title)}</strong><span>${status}</span></li>`;
     }).join('')}</ol>`;
 }
@@ -829,7 +600,7 @@ function ownerLearnerDetails(learner) {
 function downloadOwnerCsv(learners) {
   const rows = [
     ['Username', 'Display name', 'Joined UTC', 'Last sign-in UTC', 'Last day studied UTC', 'Sign-ins', 'Signed in',
-      'Active this week', 'Activities complete', 'Lessons complete', 'Final project complete', 'Certificate issued UTC'],
+      'Active this week', 'Activities complete', 'Lessons complete', 'Capstone complete', 'Certificate issued UTC'],
     ...learners.map(learner => [
       learner.username, learner.displayName, learner.createdAt ? new Date(learner.createdAt * 1000).toISOString() : '',
       learner.lastLogin ? new Date(learner.lastLogin * 1000).toISOString() : '', learner.lastStudyDay,
@@ -928,8 +699,8 @@ async function showOwner(id) {
         </section>
         <section class="panel account-panel-section" aria-labelledby="owner-lesson-title">
           <div class="owner-section-heading"><div><h2 id="owner-lesson-title">Lesson progress</h2><p>See which lessons learners finish.</p></div>
-            <label>Course stage<select id="owner-lesson-stage"><option value="all">All lessons</option>
-              ${stages.map((stage, index) => `<option value="${index}">${escape(stage)}</option>`).join('')}</select></label></div>
+            <label>Path<select id="owner-lesson-stage"><option value="all">All lessons</option>
+              ${catalog.paths.map(path => `<option value="${path.id}">${escape(path.title)}</option>`).join('')}</select></label></div>
           <div class="owner-table-wrap owner-lessons-scroll" tabindex="0" role="region" aria-label="Lesson progress table">
             <table class="owner-table"><thead><tr><th scope="col">Lesson</th><th scope="col">Started</th><th scope="col">Complete</th><th scope="col">Rate</th></tr></thead>
             <tbody id="owner-lesson-rows">${ownerLessonRows(data.lessons, 'all')}</tbody></table>
@@ -962,62 +733,34 @@ async function showOwner(id) {
   }
 }
 
-async function loadLesson(id, entry, section, task, detail, destination) {
-  if (locked(entry.day)) { showSignIn(destination, entry); return; }
-  show('<p class="loading" role="status">Loading lesson…</p>');
-  try {
-    if (section === 'quiz') {
-      const path = 'quiz?day=' + entry.day;
-      const data = await api(path);
-      if (id === renderId) showQuiz({ main, show, escape, day: entry, data,
-        submit: answers => api(path, { answers }) });
-      return;
-    }
-    const { lesson, topics, worked, trace } = await api(`lesson?day=${entry.day}`);
-    if (id !== renderId) return;
-    const learning = !section || section === 'learn';
-    const activity = section === 'practice' ? task || reviewIds[0] : section;
-    if (learning || reviewIds.includes(activity)) {
-      const root = '#day/' + lesson.day;
-      const bookPage = learning ? root + '/learn/' + (task || '') + (detail ? '/' + detail : '') : root + '/practice/' + activity;
-      stopBookTrace = showBook({
-        main, show, escape, execute, cancel, save, work, username: user?.username, day: lesson,
-        topics, worked, trace, nextDay: course[entry.day]?.day, finalDay: course.at(-1).day,
-      }, bookPage);
-    } else showPractice(lesson, activity);
-  } catch (error) {
-    if (id !== renderId) return;
-    if (error.status === 401 && entry.day > freeDays) {
-      setAccount(null, guest);
-      showSignIn(destination, entry);
-      return;
-    }
-    show(`<a class="back" href="#course">← Course map</a><p role="alert">${escape(error.message)}</p>`);
-  }
-}
-
 function render() {
   const id = ++renderId;
-  clearInterval(traceTimer);
-  traceTimer = null;
-  stopBookTrace?.();
-  stopBookTrace = null;
-  cancel('Run stopped when you left the activity.');
+  cancel('Run stopped when you left the page.');
   const destination = location.hash;
-  const [page, day, section, task, detail] = destination.slice(1).split('/');
-  const entry = page === 'day' && /^[0-9]+$/.test(day) ? course.find(item => item.day === Number(day)) : null;
-  if (entry) void loadLesson(id, entry, section, task, detail, destination);
+  const [page, first, second] = destination.slice(1).split('/');
+  if (page === 'lesson' && /^[0-9]+$/.test(first)) void learning.showLesson(id, first, second);
+  else if (page === 'path') learning.showPath(first);
+  else if (page === 'quiz') void learning.showQuiz(id, first);
+  else if (page === 'cheatsheet') learning.showCheatsheet(first);
+  else if (page === 'review') void learning.showReview(id);
+  else if (page === 'placement') learning.showPlacement();
   else if (page === 'account') void showAccount(id);
   else if (page === 'certificate') void showCertificate(id);
-  else if (page === 'owner' && day === 'setup') ownerSetup();
+  else if (page === 'owner' && first === 'setup') ownerSetup();
   else if (page === 'owner') void showOwner(id);
-  else gallery();
+  else learning.home();
   window.scrollTo(0, 0);
 }
 
 async function start() {
   try {
-    course = await api('catalog');
+    catalog = await api('catalog');
+    course = catalog.lessons;
+    learning = createCourse({
+      main, show, escape, api, execute, cancel, bind, flash, catalog, save,
+      work: () => work, user: () => user, current: id => id === renderId,
+      signIn: (destination, lesson) => showSignIn(destination, lesson),
+    });
     try { await refreshAccount(); } catch { setAccount(null, guest); }
     addEventListener('hashchange', () => { render(); main.focus({ preventScroll: true }); });
     render();
