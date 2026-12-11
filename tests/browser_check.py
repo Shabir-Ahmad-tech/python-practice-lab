@@ -259,6 +259,39 @@ def check_owner(page, base, screenshots, skip_python):
     return page.locator('#owner-reset-link').input_value()
 
 
+def check_deletion(page, owner_page, base, screenshots):
+    """`page` is signed in as forgetful, who leaves. The owner then removes sample-learner."""
+    page.locator('#saved-code').check()
+    page.locator('#recovery-done').click()
+    page.goto(base + '/#account', wait_until='domcontentloaded')
+    page.get_by_text('Delete my account', exact=True).click()
+    page.locator('#delete-account [name=currentPassword]').fill('not-my-password')
+    page.get_by_role('button', name='Delete my account for good').click()
+    expect(page.locator('#delete-status')).to_contain_text('did not match')
+    if screenshots:
+        page.screenshot(path=str(screenshots / 'delete-account-mobile.png'), full_page=True)
+    page.locator('#delete-account [name=currentPassword]').fill('third-password')
+    page.get_by_role('button', name='Delete my account for good').click()
+    expect(page.get_by_role('heading', name='Everything is erased')).to_be_visible()
+    expect(page.get_by_role('link', name='Sign in')).to_be_visible()
+
+    owner_page.goto(base + '/#owner', wait_until='domcontentloaded')
+    owner_page.reload(wait_until='domcontentloaded')
+    expect(owner_page.locator('[data-owner-learner="forgetful"]')).to_have_count(0)
+    owner_page.locator('[data-owner-learner="sample-learner"]').click()
+    owner_page.get_by_text('Delete this learner').click()
+    button = owner_page.get_by_role('button', name='Delete for good')
+    owner_page.locator('#owner-delete [name=username]').fill('sample')
+    expect(button).to_be_disabled()
+    owner_page.locator('#owner-delete [name=username]').fill('sample-learner')
+    if screenshots:
+        owner_page.wait_for_timeout(500)
+        owner_page.screenshot(path=str(screenshots / 'owner-delete.png'))
+    button.click()
+    expect(owner_page.locator('#owner-notice')).to_contain_text('@sample-learner')
+    expect(owner_page.locator('[data-owner-learner]')).to_have_count(0)
+
+
 def check_stuck_note(page, base, text):
     """Guests and the owner see the button too, with an explanation instead of the form."""
     page.goto(base + '/#lesson/1/3', wait_until='domcontentloaded')
@@ -285,7 +318,9 @@ def main():
             owner_page = browser.new_page(viewport={'width': 1440, 'height': 900})
             link = check_owner(owner_page, base, args.screenshots, args.skip_python)
             check_stuck_note(owner_page, base, 'Learners can send you a note')
-            open_reset_link(browser.new_page(), link, args.screenshots)
+            reset_page = browser.new_page()
+            open_reset_link(reset_page, link, args.screenshots)
+            check_deletion(reset_page, owner_page, base, args.screenshots)
             browser.close()
             print('Browser checks passed.' + (' Python runtime skipped.' if args.skip_python else ''))
         finally:

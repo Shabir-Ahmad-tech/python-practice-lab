@@ -156,6 +156,29 @@ export async function recover(context) {
   return startSession(context, account, { ...ok, recoveryCode: nextCode }, [forgetFailures(await accountKey(name))]);
 }
 
+// ---------- deleting an account ----------
+// Every table that holds something about a person. A test fails if a new one is missing here.
+const personalTables = ['sessions', 'work', 'learner_profiles', 'learning_days', 'certificates', 'account_details',
+  'account_events', 'quiz_results', 'account_recovery', 'exercise_failures', 'help_requests'];
+
+// Erases a learner and everything about them, all at once. The owner account is never touched.
+export async function eraseLearner(db, { id, username }) {
+  const learner = '(SELECT id FROM users WHERE id = ? AND admin = 0)';
+  const results = await db.batch([
+    ...personalTables.map(table => statement(`DELETE FROM ${table} WHERE user_id = ${learner}`, id)),
+    forgetFailures(await accountKey(username)), forgetFailures('password:' + id),
+    statement('DELETE FROM users WHERE id = ? AND admin = 0', id),
+  ]);
+  if (!results.at(-1).rowsAffected) throw notFound('Learner not found.');
+}
+
+export async function deleteAccount(context) {
+  if (context.user.admin) throw notFound();
+  await confirmPassword(context, context.data.currentPassword);
+  await eraseLearner(context.db, context.user);
+  return json(ok, 200, sessionCookie(''));
+}
+
 // ---------- profile ----------
 export async function readProfile(db, user) {
   // Sent together, so a distant database costs one wait instead of four.

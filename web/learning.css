@@ -749,6 +749,31 @@ footer > div {
   color: var(--muted);
   font-size: 0.92rem;
 }
+.danger-zone {
+  margin: 1.4rem 0 0;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid #e6cabb;
+  border-radius: 14px;
+}
+.danger-zone summary {
+  color: #8a3a1f;
+  font-weight: 700;
+  cursor: pointer;
+}
+.danger-zone p {
+  max-width: 62ch;
+}
+.danger-zone form {
+  max-width: 26rem;
+}
+.danger-zone .banner {
+  color: #8a3a1f;
+}
+.button.danger {
+  border-color: #a5432a;
+  background: #a5432a;
+  color: white;
+}
 .owner-dialog-header {
   display: flex;
   justify-content: space-between;

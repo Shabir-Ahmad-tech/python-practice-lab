@@ -28,6 +28,9 @@ STATE_ACTIVITY = '0:state'   # one JSON record per learner: daily goal, XP histo
 MAX_PASSWORD = 128
 MAX_CODE = 24000
 HELP_REQUESTS_PER_DAY = 20
+# Every table that holds something about a person. A test fails if a new one is missing here.
+PERSONAL_TABLES = ('sessions', 'work', 'learner_profiles', 'learning_days', 'certificates', 'account_details',
+                   'account_events', 'quiz_results', 'account_recovery', 'exercise_failures', 'help_requests')
 
 STATIC = {'/' if file.name == 'index.html' else f'/{file.name}': file for file in (ROOT / 'web').iterdir() if file.is_file()}
 PAGE_HEADERS = {   # vercel.json sets the sandbox policy for the hosted site
@@ -505,6 +508,23 @@ class Handler(BaseHTTPRequestHandler):
         self.start_session(account)
         return result
 
+    # ---------- deleting an account ----------
+    def erase_learner(self, learner):
+        """Erases a learner and everything about them. Callers make sure it is not the owner."""
+        for table in PERSONAL_TABLES:
+            self.db.execute(f'DELETE FROM {table} WHERE user_id = ?', (learner['id'],))
+        self.db.execute('DELETE FROM users WHERE id = ? AND admin = 0', (learner['id'],))
+        self.server.account_failures.clear(f"account:{learner['username'].lower()}")
+        self.server.account_failures.clear(f"password:{learner['id']}")
+        return {'ok': True}
+
+    def delete_account(self):
+        if self.user['admin']:
+            raise RequestError(404, 'Page not found.')
+        self.confirm_password()
+        self.cookie = ''
+        return self.erase_learner(self.user)
+
     # ---------- the learner's account ----------
     def get_account(self):
         user = self.user
@@ -768,12 +788,19 @@ class Handler(BaseHTTPRequestHandler):
             raise RequestError(404, 'Profile picture not found.')
         return base64.b64decode(row['avatar'].split(',', 1)[1])
 
-    def create_reset_link(self):
-        """A reset link works once, for a day. Making another one cancels the first."""
+    def find_learner(self):
         username = self.data.get('username')
         learner = isinstance(username, str) and self.row('SELECT id,username FROM users WHERE username = ? AND admin = 0', username)
         if not learner:
             raise RequestError(404, 'Learner not found.')
+        return learner
+
+    def delete_learner(self):
+        return self.erase_learner(self.find_learner())
+
+    def create_reset_link(self):
+        """A reset link works once, for a day. Making another one cancels the first."""
+        learner = self.find_learner()
         expires = int(time.time()) + 86400
         return {'username': learner['username'], 'code': save_recovery(self.db, learner['id'], 'reset', expires), 'expires': expires}
 
@@ -799,6 +826,7 @@ class Handler(BaseHTTPRequestHandler):
         'POST /api/avatar': ('member', save_avatar),
         'POST /api/password': ('member', change_password),
         'POST /api/recovery-code': ('member', new_recovery_code),
+        'POST /api/delete-account': ('member', delete_account),
         'POST /api/save': ('member', save_work),
         'POST /api/import': ('member', import_work),
         'POST /api/attempt': ('member', count_failure),
@@ -808,6 +836,7 @@ class Handler(BaseHTTPRequestHandler):
         'GET /api/owner': ('owner', get_report),
         'GET /api/owner-picture': ('owner', get_picture),
         'POST /api/owner-reset': ('owner', create_reset_link),
+        'POST /api/owner-delete': ('owner', delete_learner),
         'POST /api/owner-resolve': ('owner', resolve_help),
     }
 

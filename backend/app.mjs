@@ -23,6 +23,7 @@ const routes = {
   'POST avatar': ['member', accounts.saveAvatar],
   'POST password': ['member', accounts.changePassword],
   'POST recovery-code': ['member', accounts.newRecoveryCode],
+  'POST delete-account': ['member', accounts.deleteAccount],
   'POST save': ['member', learning.saveWork],
   'POST import': ['member', learning.importWork],
   'POST attempt': ['member', learning.countFailure],
@@ -33,6 +34,7 @@ const routes = {
   'GET owner': ['owner', owner.getReport],
   'GET owner-picture': ['owner', owner.getPicture],
   'POST owner-reset': ['owner', owner.createResetLink],
+  'POST owner-delete': ['owner', owner.deleteLearner],
   'POST owner-resolve': ['owner', owner.resolveHelp],
 };
 

@@ -81,3 +81,10 @@ export const keepDraft = (activity, code) => remember(draftKey(activity), code);
 export function forgetDraft(activity) {
   try { localStorage.removeItem(draftKey(activity)); } catch { /* storage is off */ }
 }
+// After an account is deleted, nothing of it stays in this browser.
+export function forgetAllDrafts() {
+  try {
+    const prefix = draftKey('');
+    Object.keys(localStorage).filter(key => key.startsWith(prefix)).forEach(key => localStorage.removeItem(key));
+  } catch { /* storage is off */ }
+}

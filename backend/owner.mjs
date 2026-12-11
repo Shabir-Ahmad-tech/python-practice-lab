@@ -1,5 +1,5 @@
 // The owner dashboard. Learners get "Page not found" for everything here.
-import { saveRecovery } from './accounts.mjs';
+import { eraseLearner, saveRecovery } from './accounts.mjs';
 import { finalProject, isExercise, lessonPlan } from './course.mjs';
 import { daySeconds, epoch, image, json, notFound, RequestError, utcDay } from './http.mjs';
 
@@ -90,11 +90,22 @@ export async function getPicture({ db, params }) {
   return image(Uint8Array.from(atob(row.avatar.split(',')[1]), character => character.charCodeAt(0)), 'image/jpeg');
 }
 
-// A reset link works once, for a day. Making another one cancels the first.
-export async function createResetLink({ db, data }) {
+async function findLearner({ db, data }) {
   const learner = typeof data.username === 'string'
     ? await db.get('SELECT id, username FROM users WHERE username = ? AND admin = 0', data.username) : null;
   if (!learner) throw notFound('Learner not found.');
+  return learner;
+}
+
+export async function deleteLearner(context) {
+  await eraseLearner(context.db, await findLearner(context));
+  return json({ ok: true });
+}
+
+// A reset link works once, for a day. Making another one cancels the first.
+export async function createResetLink(context) {
+  const { db } = context;
+  const learner = await findLearner(context);
   const expires = epoch() + daySeconds;
   return json({ username: learner.username, code: await saveRecovery(db, learner.id, 'reset', expires), expires });
 }

@@ -116,6 +116,8 @@ For an existing shared database, run `npm run db:setup` **before** redeploying a
 
 Learners get a one-time recovery code when they sign up and can use it under **Forgot your password?** If they lose the code too, open the learner in the owner dashboard and create a reset link. It works once, for 24 hours.
 
+Learners can delete their account at the bottom of **My account**, and you can delete a learner from their entry in the owner dashboard. Either way, everything about them is erased and cannot be brought back. The owner account cannot be deleted from the website.
+
 The owner dashboard shows account and progress summaries. A date of birth is visible only in the learner’s own profile.
 
 </details>

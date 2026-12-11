@@ -22,22 +22,23 @@ function takeReport() {
   return report;
 }
 
-export async function showOwner() {
+export async function showOwner(notice = '') {
   const page = currentPage();
   showLoading('Loading owner dashboard…');
   try {
     const report = await takeReport();
-    if (isCurrent(page)) drawReport(report);
+    if (isCurrent(page)) drawReport(report, notice);
   } catch (error) {
     if (isCurrent(page)) showError(error);
   }
 }
 
-function drawReport(data) {
+function drawReport(data, notice) {
   const average = data.totalAccounts
     ? Math.round(data.learners.reduce((sum, learner) => sum + learner.completedDays, 0) / data.totalAccounts / catalog.lessons.length * 100) : 0;
   show(`<section class="account-panel dashboard owner-dashboard">
     ${dashboardHeading('Owner dashboard', 'Learner activity', 'Track sign-ins and see how learners move through the course.', '<button id="refresh-owner" class="button">Refresh</button>')}
+    <p class="banner" role="status" id="owner-notice">${escape(notice)}</p>
     <dl class="account-metrics owner-metrics">${metric('Learner accounts', data.totalAccounts)}
       ${metric('Signed-in learners', data.signedInAccounts, 'Accounts with a valid session')}
       ${metric('Active this week', data.activeThisWeek, 'Signed in or studied in the past 7 days')}
@@ -82,7 +83,7 @@ function drawReport(data) {
     <dialog id="owner-learner-dialog" aria-labelledby="owner-learner-title"></dialog>
   </section>`);
   bindReport(data);
-  bind('#refresh-owner', 'click', showOwner);
+  bind('#refresh-owner', 'click', () => showOwner());
 }
 
 function bindReport(data) {
@@ -136,6 +137,7 @@ function bindReport(data) {
     if (!learner) return;
     dialog.innerHTML = learnerDetails(learner);
     bindReset(learner.username);
+    bindDelete(learner.username);
     dialog.showModal();
   });
   updateLearners();
@@ -227,6 +229,12 @@ function learnerDetails(learner) {
       <div id="owner-reset-result" hidden><label class="field">Reset link<input id="owner-reset-link" readonly></label>
         <button type="button" class="button" id="owner-reset-copy">Copy link</button></div>
       <p class="banner" role="status" id="owner-reset-status"></p></div>
+    <details class="danger-zone"><summary>Delete this learner</summary>
+      <p>This erases the account and all of its progress, results, and notes for good. It can’t be undone.</p>
+      <form id="owner-delete">
+        <label class="field">Type ${escape(learner.username)} to confirm<input name="username" required maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <button class="button danger" disabled>Delete for good</button><p class="banner" role="alert" id="owner-delete-status"></p>
+      </form></details>
     <h3>Lesson-by-lesson progress</h3>
     <ol class="owner-day-list">${catalog.lessons.map(lesson => {
       const status = completed.has(lesson.day) ? 'Complete' : started.has(lesson.day) ? 'In progress' : 'No reviews complete';
@@ -249,6 +257,22 @@ function bindReset(username) {
     });
   });
   bind('#owner-reset-copy', 'click', () => { link.select(); void copyText(link.value, status); });
+}
+
+// The button works only once the exact username is typed, so nobody is deleted by a stray click.
+function bindDelete(username) {
+  const form = main.querySelector('#owner-delete');
+  const button = form.querySelector('button');
+  form.addEventListener('input', () => { button.disabled = form.elements.username.value.trim() !== username; });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    void busy(button, form.querySelector('#owner-delete-status'), async () => {
+      await api('owner-delete', { username });
+      if (!form.isConnected) return;
+      main.querySelector('#owner-learner-dialog').close();
+      await showOwner(`@${username} and everything about them was deleted.`);
+    });
+  });
 }
 
 function downloadCsv(learners) {

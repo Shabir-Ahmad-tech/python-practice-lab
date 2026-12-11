@@ -13,7 +13,7 @@ from urllib.request import HTTPCookieProcessor, Request, build_opener
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from server import backup_database, configure_owner_login, make_server, provision_admin  # noqa: E402
+from server import PERSONAL_TABLES, backup_database, configure_owner_login, make_server, provision_admin  # noqa: E402
 
 CATALOG = json.loads((ROOT / 'curriculum/catalog.json').read_text(encoding='utf-8'))
 LESSONS = json.loads((ROOT / 'curriculum/lessons.json').read_text(encoding='utf-8'))
@@ -380,6 +380,31 @@ class LearningApiTest(unittest.TestCase):
         fresh = self.api(self.owner, 'owner-reset', {'username': 'learner'})[1]['code']
         self.assertEqual(self.recover(self.peer, fresh)[0], 200)
         self.assertEqual(self.recover(self.peer, fresh)[0], 401)
+
+    def test_deleting_an_account_erases_everything_about_that_person(self):
+        self.sign_in(self.owner)
+        for client, username in ((self.learner, 'learner'), (self.peer, 'peer')):
+            self.sign_up(client, username)
+            self.api(client, 'save', {'activity': '1:ex-1', 'draft': 'x', 'status': 'passed'})
+            self.api(client, 'help', {'activity': '1:ex-1', 'message': 'Help'})
+        with closing(sqlite3.connect(self.database)) as db:
+            tables = {name for name, in db.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND sql LIKE '%user_id%'")}
+        self.assertEqual(tables, set(PERSONAL_TABLES))
+
+        self.assertEqual(self.api(self.learner, 'delete-account', {'currentPassword': 'not-my-password'})[0], 401)
+        self.assertEqual(self.api(self.owner, 'delete-account', {'currentPassword': self.password})[0], 404)
+        self.assertEqual(self.api(self.learner, 'delete-account', {'currentPassword': self.password})[0], 200)
+        self.assertIsNone(self.api(self.learner, 'me')[1]['user'])
+        self.assertEqual(self.sign_in(self.learner, 'learner'), 401)
+
+        self.assertEqual(self.api(self.peer, 'owner-delete', {'username': 'peer'})[0], 404)
+        self.assertEqual(self.api(self.owner, 'owner-delete', {'username': 'owner'})[0], 404)
+        self.assertEqual([learner['username'] for learner in self.api(self.owner, 'owner')[1]['learners']], ['peer'])
+        self.assertEqual(self.api(self.owner, 'owner-delete', {'username': 'peer'})[0], 200)
+        with closing(sqlite3.connect(self.database)) as db:
+            self.assertEqual([name for name, in db.execute('SELECT username FROM users')], ['owner'])
+            for table in tables:
+                self.assertEqual(db.execute(f'SELECT count(*) FROM {table} WHERE user_id <> (SELECT id FROM users)').fetchone()[0], 0, table)
 
     def test_help_requests_and_hard_exercises_reach_the_owner_only(self):
         self.assertEqual(self.api(self.learner, 'help', {'activity': '1:ex-1', 'message': 'hi'})[0], 401)

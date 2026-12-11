@@ -3,7 +3,7 @@
 import { activityOf, catalog, coreLessons, findExercise, lessonsOf, required } from './catalog.js';
 import { dashboardHeading, metric, profilePicture } from './dashboard.js';
 import { complete, totalXp } from './progress.js';
-import { api, guest, refreshAccount, setAccount, signOut, user, work } from './session.js';
+import { api, forgetAllDrafts, guest, refreshAccount, setAccount, signOut, user, work } from './session.js';
 import { showRecoveryCode, showSignIn } from './sign-in.js';
 import { bind, busy, count, currentPage, escape, formatDate, isCurrent, main, redraw, show, showError, showLoading } from './ui.js';
 
@@ -77,6 +77,12 @@ function drawAccount(message = '') {
     </section>
     <div class="controls"><button class="button" id="logout">Sign out</button>${records.length ? '<button class="button" id="import">Import guest progress</button>' : ''}</div>
     <p class="banner" role="status" id="message">${escape(message)}</p>
+    ${user.admin ? '' : `<details class="danger-zone"><summary>Delete my account</summary>
+      <p>This erases your profile, picture, progress, XP, quiz results, certificate, and notes for good. Nobody can bring them back, not even the person who runs this course.</p>
+      <form id="delete-account">
+        <label class="field">Enter your password to confirm<input name="currentPassword" required type="password" maxlength="128" autocomplete="current-password"></label>
+        <button class="button danger">Delete my account for good</button><p id="delete-status" class="banner" role="alert"></p>
+      </form></details>`}
   </section>`);
 
   bind('#avatar-form [type=file]', 'change', event => {
@@ -101,6 +107,13 @@ function drawAccount(message = '') {
     const { recoveryCode } = await api('recovery-code', fields);
     form.reset();
     if (form.isConnected) showRecoveryCode(recoveryCode, '#account');
+  });
+  bindForm('#delete-account', '#delete-status', async (form, fields) => {
+    await api('delete-account', fields);
+    forgetAllDrafts();
+    setAccount(null, guest);
+    if (form.isConnected) show(`<section class="panel lesson-done"><p class="eyebrow">Account deleted</p><h1>Everything is erased</h1>
+      <p>Thank you for learning here. You’re always welcome back with a new account.</p><a class="action" href="#home">Back home →</a></section>`);
   });
   const notice = main.querySelector('#message');
   bind('#logout', 'click', event => void busy(event.currentTarget, notice, async () => {

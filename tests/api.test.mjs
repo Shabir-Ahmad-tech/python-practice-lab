@@ -322,3 +322,54 @@ test('Taking ownership back keeps progress and locks out the old owner', async t
   assert.equal((await api('owner', undefined, taken.cookie)).status, 200);
   assert.equal((await api('me', undefined, taken.cookie)).data.work['1:ex-1'].status, 'passed');
 });
+
+test('Deleting an account erases everything about that person and nobody else', async t => {
+  const { database, api } = await site(t);
+  const owner = await addOwner({ database, api });
+  const { rows: tables } = await database.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND sql LIKE '%user_id%'");
+  assert.ok(tables.length >= 11);
+  const traces = async id => {
+    const found = [];
+    for (const { name } of tables) {
+      if ((await database.execute({ sql: `SELECT COUNT(*) AS total FROM ${name} WHERE user_id = ?`, args: [id] })).rows[0].total) found.push(name);
+    }
+    return found;
+  };
+  const idOf = async username => (await database.execute({ sql: 'SELECT id FROM users WHERE username = ?', args: [username] })).rows[0]?.id;
+  const join = async username => {
+    const learner = await api('signup', { username, password });
+    await api('attempt', { activity: '1:ex-1' }, learner.cookie);
+    await api('save', { activity: '1:ex-1', draft: 'x', status: 'passed' }, learner.cookie);
+    await api('help', { activity: '1:ex-1', message: 'Help' }, learner.cookie);
+    await api('avatar', { avatar: '' }, learner.cookie);
+    await api(`quiz?day=${freeQuiz}`, { answers: Array(quizLength).fill(0) }, learner.cookie);
+    const id = await idOf(username);
+    await database.execute({ sql: 'INSERT INTO certificates(user_id,code,display_name,issued_at) VALUES (?,?,?,1)', args: [id, username, username] });
+    assert.equal((await traces(id)).length, tables.length, 'the test covers every table');
+    return { ...learner, id };
+  };
+  const leaver = await join('leaver');
+  const removed = await join('removed');
+  const stays = await join('stays');
+
+  assert.equal((await api('delete-account', { currentPassword: password })).status, 401);
+  assert.equal((await api('delete-account', { currentPassword: 'wrong-password' }, leaver.cookie)).status, 401);
+  assert.equal((await api('delete-account', { currentPassword: password }, owner.cookie)).status, 404);
+  assert.ok(await idOf('leaver'));
+  const left = await api('delete-account', { currentPassword: password }, leaver.cookie);
+  assert.deepEqual([left.status, left.cookie], [200, 'pythonlab=']);
+  assert.deepEqual([await idOf('leaver'), await traces(leaver.id)], [undefined, []]);
+  assert.equal((await api('me', undefined, leaver.cookie)).data.user, null);
+  assert.equal((await api('login', { username: 'leaver', password })).status, 401);
+
+  assert.equal((await api('owner-delete', { username: 'removed' }, stays.cookie)).status, 404);
+  for (const username of ['owner', 'nobody', null]) assert.equal((await api('owner-delete', { username }, owner.cookie)).status, 404);
+  assert.equal((await api('owner-delete', { username: 'removed' }, owner.cookie)).status, 200);
+  assert.deepEqual([await idOf('removed'), await traces(removed.id)], [undefined, []]);
+
+  assert.equal((await traces(stays.id)).length, tables.length);
+  assert.deepEqual((await api('owner', undefined, owner.cookie)).data.learners.map(learner => learner.username), ['stays']);
+  // The username is free again, and the new account starts empty.
+  const again = await api('signup', { username: 'leaver', password });
+  assert.deepEqual((await api('me', undefined, again.cookie)).data.work, {});
+});
