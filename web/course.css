@@ -462,6 +462,7 @@
   position: sticky;
   top: 12px;
 }
+.code-panel .cm-editor,
 .code-panel textarea.editor {
   min-height: 260px;
 }

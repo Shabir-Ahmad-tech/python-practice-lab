@@ -1,7 +1,7 @@
 // Every kind of exercise. Review pages reuse the question parts without the rest of the lesson.
 
 import { activityOf } from './catalog.js';
-import { bindStuck, codeKeys, editor, missed, runInto, stuckForm } from './editor.js';
+import { bindStuck, codeBox, editor, missed, runInto, stuckForm } from './editor.js';
 import { celebrate, glide } from './motion.js';
 import { pass, passed, schedule, XP_PER_TASK } from './progress.js';
 import { forgetDraft, keepDraft, readDraft, work } from './session.js';
@@ -68,16 +68,14 @@ export function codingCard(summary, card, frame) {
       <pre class="output" id="output" role="status">${record.status ? 'You passed this exercise. Feel free to experiment.' : 'Run your code, then press Check my work.'}</pre>
       <p class="banner" id="message" role="status"></p></section></div>
     ${frame.nav(Boolean(record.status || card.optional))}`);
-  const area = main.querySelector('#code');
+  const box = codeBox(code => keepDraft(activity, code));
   const output = main.querySelector('#output');
   const message = main.querySelector('#message');
-  codeKeys(area);
   bindStuck(summary, card);
-  area.addEventListener('input', () => keepDraft(activity, area.value));
-  const request = withChecks => ({ code: area.value, packages: card.packages, files: card.files, checks: withChecks ? checks : undefined });
-  bind('#run', 'click', () => runInto(output, request(false)));
+  const request = withChecks => ({ code: box.value, packages: card.packages, files: card.files, checks: withChecks ? checks : undefined });
+  bind('#run', 'click', () => runInto(output, request(false), box));
   bind('#steps', 'click', event => stepThrough(main.querySelector('.code-panel'), event.currentTarget, request(false)));
-  bind('#reset', 'click', () => { area.value = card.starter; forgetDraft(activity); });
+  bind('#reset', 'click', () => { box.value = card.starter; forgetDraft(activity); });
   // Marks each step, and shows why the first failing check in it failed. Returns whether all passed.
   const markSteps = results => {
     let offset = 0;
@@ -96,13 +94,13 @@ export function codingCard(summary, card, frame) {
     if (++failures >= 2) main.querySelector('#solution').hidden = false;
   };
   bind('#check', 'click', event => void busy(event.currentTarget, message, async () => {
-    if (card.type === 'blanks' && area.value.includes('____')) {
+    if (card.type === 'blanks' && box.value.includes('____')) {
       output.dataset.result = 'fail';
       output.textContent = 'Replace every ____ with code first.';
       return;
     }
-    const result = await runInto(output, request(true));
-    if (!result || !area.isConnected) return;
+    const result = await runInto(output, request(true), box);
+    if (!result || !output.isConnected) return;
     if (!result.success) {
       main.querySelectorAll('[data-step]').forEach(item => { item.dataset.state = ''; });
       wrong('Your code stopped with an error. Fix it, then check again.');
@@ -110,8 +108,8 @@ export function codingCard(summary, card, frame) {
       wrong('Not quite yet. Look at the steps marked with a cross.');
     } else {
       output.dataset.result = 'pass';
-      const first = await pass(summary, card, { draft: area.value });
-      if (!area.isConnected) return;
+      const first = await pass(summary, card, { draft: box.value });
+      if (!output.isConnected) return;
       flash(message, first ? `Great work! +${XP_PER_TASK} XP` : 'All steps pass.');
       if (first) celebrate(message, `+${XP_PER_TASK} XP`);
       main.querySelector('#solution').hidden = false;

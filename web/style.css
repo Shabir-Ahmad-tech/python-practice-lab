@@ -210,6 +210,13 @@ footer > div {
 .workspace .terminal-head {
   padding-block: 8px;
 }
+textarea.editor[hidden] {
+  display: none;
+}
+.cm-editor {
+  min-height: 180px;
+  max-height: max(260px, 62vh);
+}
 textarea.editor {
   display: block;
   width: 100%;

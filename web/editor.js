@@ -12,21 +12,38 @@ export function editor(id, value, label) {
     <textarea class="editor" id="${id}" aria-label="${escape(label)}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" maxlength="22000">${escape(value)}</textarea></div>`;
 }
 
-// Tab inserts four spaces and Enter keeps the indentation, as in a code editor.
-export function codeKeys(area) {
-  area.addEventListener('keydown', event => {
-    const { selectionStart: start, selectionEnd: end, value } = area;
-    if (event.key === 'Tab' && !event.shiftKey) {
-      event.preventDefault();
-      area.setRangeText('    ', start, end, 'end');
-    } else if (event.key === 'Enter') {
-      const line = value.slice(value.lastIndexOf('\n', start - 1) + 1, start);
-      const indent = line.match(/^\s*/)[0] + (line.trimEnd().endsWith(':') ? '    ' : '');
-      if (!indent) return;
-      event.preventDefault();
-      area.setRangeText('\n' + indent, start, end, 'end');
-    }
-  });
+// The code box on this page. It starts as a plain text box, so it works at once, and becomes the
+// coloured editor when that has loaded. If it cannot load, the plain box simply stays.
+export function codeBox(changed = () => {}) {
+  const area = main.querySelector('#code');
+  let rich;
+  area.addEventListener('keydown', event => plainKeys(area, event));
+  area.addEventListener('input', () => changed(area.value));
+  import('./code-editor.js').then(({ mountEditor }) => {
+    if (area.isConnected) rich = mountEditor(area, changed);
+  }).catch(() => {});
+  return {
+    get value() { return area.value; },
+    set value(code) { if (rich) rich.set(code); else area.value = code; },
+    markLine: line => rich?.markLine(line),
+    selectLine: line => rich ? rich.selectLine(line) : selectLine(area, line),
+  };
+}
+
+// In the plain box, Tab inserts four spaces and Enter keeps the indentation.
+function plainKeys(area, event) {
+  const { selectionStart: start, selectionEnd: end, value } = area;
+  if (event.key === 'Tab' && !event.shiftKey) {
+    event.preventDefault();
+    area.setRangeText('    ', start, end, 'end');
+  } else if (event.key === 'Enter') {
+    const line = value.slice(value.lastIndexOf('\n', start - 1) + 1, start);
+    const indent = line.match(/^\s*/)[0] + (line.trimEnd().endsWith(':') ? '    ' : '');
+    if (!indent) return;
+    event.preventDefault();
+    area.setRangeText('\n' + indent, start, end, 'end');
+  } else return;
+  area.dispatchEvent(new Event('input'));
 }
 
 // A plain-English explanation to show under Python's own message.
@@ -46,10 +63,11 @@ function selectLine(area, line) {
   area.scrollTop = Math.max(0, (line - 3) * height);
 }
 
-// Runs code and shows what it printed. Returns the result, or null if Python could not run it.
-export async function runInto(output, request) {
+// Runs the code in `box` and shows what it printed. Returns the result, or null if Python could not run it.
+export async function runInto(output, request, box) {
   output.dataset.result = 'running';
   output.textContent = 'Running…';
+  box.markLine(null);
   output.parentElement.querySelectorAll('.chart, .error-help').forEach(item => item.remove());
   try {
     const result = await execute(request);
@@ -64,10 +82,10 @@ export async function runInto(output, request) {
     output.dataset.result = result.success ? '' : 'fail';
     if (!result.success) {
       output.insertAdjacentHTML('afterend', errorHelp(result.error, request.code));
-      const area = output.parentElement.querySelector('textarea.editor');
       const show = output.parentElement.querySelector('.error-help [data-line]');
-      if (area) show?.addEventListener('click', () => selectLine(area, Number(show.dataset.line)));
-      else show?.remove();
+      const line = Number(show?.dataset.line);
+      if (line && box.value === request.code) box.markLine(line);
+      show?.addEventListener('click', () => box.selectLine(line));
     }
     if (result.plot) output.insertAdjacentHTML('afterend', `<img class="chart" alt="Chart drawn by your code" src="data:image/png;base64,${result.plot}">`);
     return result;

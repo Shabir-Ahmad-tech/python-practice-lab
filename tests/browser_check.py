@@ -173,24 +173,24 @@ def check(page, base, skip_python, screenshots):
         for index, item in enumerate(record['lesson']['cards']) if item['type'] == 'code')
     page.goto(base + f'/#lesson/{lesson}/{card}', wait_until='domcontentloaded')
     if not skip_python:
-        page.locator('#code').fill('total = 5\nprint(totl)\n')
+        code_editor(page).fill('total = 5\nprint(totl)\n')
         page.get_by_role('button', name='Check my work').click()
         expect(page.locator('.error-help')).to_contain_text('Did you mean total?', timeout=90000)
         expect(page.locator('#output')).not_to_contain_text('_pyodide')
         page.get_by_role('button', name='Show me line 2').click()
-        assert page.evaluate("getSelection().toString() || document.querySelector('#code').value.slice("
-                             "document.querySelector('#code').selectionStart, document.querySelector('#code').selectionEnd)") == 'print(totl)'
+        assert page.evaluate('getSelection().toString()') == 'print(totl)'
+        expect(page.locator('.cm-error-line')).to_have_text('print(totl)')
         page.get_by_text('I’m stuck').click()
         page.locator('#stuck-form textarea').fill('What is <b>totl</b>?')
         page.get_by_role('button', name='Send note').click()
         expect(page.locator('#stuck-status')).to_contain_text('Sent')
         if screenshots:
             page.screenshot(path=str(screenshots / 'error-help.png'), full_page=True)
-        page.locator('#code').fill('print("hi"')
+        code_editor(page).fill('print("hi"')
         page.locator('#steps').click()
         expect(page.locator('.stepper .error-help')).to_contain_text('never closed', timeout=30000)
         page.locator('.stepper').get_by_role('button', name='Back').click()
-    page.locator('#code').fill(solution)
+    code_editor(page).fill(solution)
     if not skip_python:
         page.get_by_role('button', name='Check my work').click()
         expect(page.locator('#output')).to_have_attribute('data-result', 'pass', timeout=90000)
@@ -292,6 +292,66 @@ def check_deletion(page, owner_page, base, screenshots):
     expect(owner_page.locator('[data-owner-learner]')).to_have_count(0)
 
 
+def code_editor(page):
+    return page.locator('.cm-content[aria-label="solution.py"]')
+
+
+def first_exercise():
+    return next(f'/#lesson/{day}/{index}' for day, record in LESSONS.items()
+                for index, item in enumerate(record['lesson']['cards']) if item['type'] == 'code')
+
+
+def check_code_editor(browser, base, screenshots):
+    """Typing feels like a real editor, work is kept, and a plain box remains if the editor can't load."""
+    page = browser.new_page(viewport={'width': 390, 'height': 844})
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    code = page.locator('#code')   # the hidden plain box always holds the same text
+    page.goto(base + first_exercise(), wait_until='domcontentloaded')
+    expect(page.locator('.cm-lineNumbers')).to_be_visible()
+    starter = code.input_value()
+    code_editor(page).press('Control+a')
+    page.keyboard.type('def add(a, b):\nreturn a + b\n')
+    page.keyboard.press('Shift+Tab')
+    page.keyboard.type('print(add(1, 2))')
+    expect(code).to_have_value('def add(a, b):\n    return a + b\nprint(add(1, 2))')
+    assert page.locator('.cm-line').first.locator('span').count() >= 2, 'The code must be coloured'
+    if screenshots:
+        page.screenshot(path=str(screenshots / 'code-editor-mobile.png'), full_page=True)
+    page.keyboard.press('Enter')
+    page.keyboard.type('x')
+    page.keyboard.press('Tab')
+    expect(code).to_have_value('def add(a, b):\n    return a + b\nprint(add(1, 2))\nx   ')
+    page.reload(wait_until='domcontentloaded')
+    expect(code).to_have_value('def add(a, b):\n    return a + b\nprint(add(1, 2))\nx   ')
+    expect(page.locator('.cm-lineNumbers')).to_be_visible()
+    page.get_by_role('button', name='Reset').click()
+    expect(code).to_have_value(starter)
+    page.reload(wait_until='domcontentloaded')
+    expect(code).to_have_value(starter)
+    expect(page.locator('.cm-lineNumbers')).to_be_visible()
+    code_editor(page).fill('y' * 22000)
+    page.keyboard.type('zz')
+    expect(code).to_have_value('y' * 22000)
+    code_editor(page).press('Escape')
+    page.keyboard.press('Tab')
+    expect(page.locator('#run')).to_be_focused()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    assert not errors, errors
+
+    plain = browser.new_page()
+    plain.route('**/codemirror.js', lambda route: route.abort())
+    plain.goto(base + first_exercise(), wait_until='domcontentloaded')
+    plain.wait_for_timeout(500)
+    expect(plain.locator('textarea#code')).to_be_visible()
+    plain.locator('#code').fill('if True:')
+    plain.locator('#code').press('End')
+    plain.keyboard.press('Enter')
+    plain.keyboard.type('print(1)')
+    plain.reload(wait_until='domcontentloaded')
+    expect(plain.locator('#code')).to_have_value('if True:\n    print(1)')
+
+
 def check_stuck_note(page, base, text):
     """Guests and the owner see the button too, with an explanation instead of the form."""
     page.goto(base + '/#lesson/1/3', wait_until='domcontentloaded')
@@ -313,6 +373,7 @@ def main():
             browser = playwright.chromium.launch(channel='chrome', headless=True)
             base = f'http://127.0.0.1:{server.server_port}'
             check(browser.new_page(viewport={'width': 1440, 'height': 900}), base, args.skip_python, args.screenshots)
+            check_code_editor(browser, base, args.screenshots)
             check_stuck_note(browser.new_page(), base, 'create a free account')
             check_recovery(browser.new_page(viewport={'width': 1440, 'height': 900}), base, server.database, args.screenshots)
             owner_page = browser.new_page(viewport={'width': 1440, 'height': 900})

@@ -1,7 +1,7 @@
 // Opening a lesson: its pages to read, its exercises, and the summary at the end.
 
 import { catalog, findChapter, findLesson, findPath, lessonUrl, loadLesson, required, taskUrl } from './catalog.js';
-import { codeKeys, editor, runInto } from './editor.js';
+import { codeBox, editor, runInto } from './editor.js';
 import { choiceCard, codingCard, orderCard, typeLabels } from './exercises.js';
 import { celebrate } from './motion.js';
 import { locked, passed } from './progress.js';
@@ -75,11 +75,11 @@ function conceptCard(summary, lesson, index, card, frame) {
       <div class="controls"><button class="button primary" id="run">Run</button><button class="button" id="steps">Step through</button><button class="button" id="reset">Reset</button></div>
       <pre class="output" id="output" role="status">Press Run to see the output, or Step through to watch each line work.</pre></section></div>
     ${frame.nav(true)}`);
-  const area = main.querySelector('#code');
-  codeKeys(area);
-  bind('#run', 'click', () => runInto(main.querySelector('#output'), { code: area.value, packages: card.packages }));
-  bind('#steps', 'click', event => stepThrough(main.querySelector('.code-panel'), event.currentTarget, { code: area.value, packages: card.packages }));
-  bind('#reset', 'click', () => { area.value = card.code; });
+  const box = codeBox();
+  const request = () => ({ code: box.value, packages: card.packages });
+  bind('#run', 'click', () => runInto(main.querySelector('#output'), request(), box));
+  bind('#steps', 'click', event => stepThrough(main.querySelector('.code-panel'), event.currentTarget, request()));
+  bind('#reset', 'click', () => { box.value = card.code; });
 }
 
 const resourceKinds = { video: 'Video', docs: 'Docs', article: 'Article', course: 'Course', practice: 'Practice' };
