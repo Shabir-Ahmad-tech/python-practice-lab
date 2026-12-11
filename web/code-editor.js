@@ -1,10 +1,12 @@
 // The coloured code editor. editor.js loads this file when a page has code to edit.
 
 import {
-  Annotation, bracketMatching, closeBrackets, closeBracketsKeymap, Decoration, defaultKeymap, drawSelection, EditorSelection,
-  EditorState, EditorView, highlightActiveLine, highlightActiveLineGutter, HighlightStyle, history, historyKeymap, indentLess,
-  indentMore, indentOnInput, indentUnit, keymap, lineNumbers, python, StateEffect, StateField, syntaxHighlighting, tags,
+  acceptCompletion, Annotation, autocompletion, bracketMatching, closeBrackets, closeBracketsKeymap, completionStatus, Decoration,
+  defaultKeymap, drawSelection, EditorSelection, EditorState, EditorView, highlightActiveLine, highlightActiveLineGutter, HighlightStyle,
+  history, historyKeymap, hoverTooltip, indentLess, indentMore, indentOnInput, indentUnit, keymap, lineNumbers, python, selectedCompletion,
+  setSelectedCompletion, showTooltip, StateEffect, StateField, syntaxHighlighting, syntaxTree, tags, tooltips,
 } from './codemirror.js';
+import { currentCall, explain, explanationCard, suggest } from './completions.js';
 
 const colours = HighlightStyle.define([
   { tag: [tags.keyword, tags.operatorKeyword, tags.controlKeyword, tags.definitionKeyword, tags.moduleKeyword], color: '#d5f484' },
@@ -31,6 +33,19 @@ const theme = EditorView.theme({
   '&.cm-focused .cm-matchingBracket': { backgroundColor: '#3f6b59', color: 'inherit' },
   '&.cm-focused .cm-nonmatchingBracket': { backgroundColor: '#7a3527', color: 'inherit' },
   '.cm-error-line, .cm-error-line.cm-activeLine': { backgroundColor: '#e0654640', boxShadow: 'inset 3px 0 #ff8a66' },
+  '.cm-tooltip': { border: '1px solid #3b5248', borderRadius: '10px', backgroundColor: '#1d322b', color: '#edf6e9', boxShadow: '0 12px 30px rgb(10 20 16 / 35%)', overflow: 'hidden' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--mono)', fontSize: '0.84rem', maxHeight: '13.5em', minWidth: '13em' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li': { padding: '4px 12px 4px 6px', lineHeight: '1.5' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected], .cm-tooltip-autocomplete > ul:not([aria-activedescendant]) > li:first-child': { backgroundColor: '#31584a', color: '#fff' },
+  '.cm-tooltip.cm-tooltip-autocomplete': { overflow: 'visible' },
+  '.cm-completionMatchedText': { textDecoration: 'none', color: '#d5f484' },
+  '.cm-completionDetail': { color: '#9fb5a8', fontStyle: 'normal' },
+  '.cm-completionIcon': { color: '#9fb5a8', opacity: 1, width: '1.2em' },
+  '.cm-tooltip.cm-completionInfo': { padding: 0, maxWidth: '20rem' },
+  '.cm-about': { padding: '9px 12px', maxWidth: '22rem', fontSize: '0.84rem', lineHeight: '1.45' },
+  '.cm-about code': { fontFamily: 'var(--mono)', color: '#8fd3ea', overflowWrap: 'anywhere' },
+  '.cm-about p': { margin: '3px 0 0' },
+  '.cm-about p:first-child': { margin: 0 },
 }, { dark: true });
 
 // The line Python stopped at. It stays marked until the code changes or runs again.
@@ -46,8 +61,13 @@ const errorLine = StateField.define({
   provide: field => EditorView.decorations.from(field),
 });
 
-// Tab fills up to the next four spaces, or pushes the selected lines in. Escape and then Tab leaves the editor.
+// Tab takes the suggestion if there is one. Otherwise it fills up to the next four spaces, or pushes
+// the selected lines in. Escape and then Tab leaves the editor.
 function tab(view) {
+  if (completionStatus(view.state) === 'active') {
+    if (!selectedCompletion(view.state)) view.dispatch({ effects: setSelectedCompletion(0) });
+    if (acceptCompletion(view)) return true;
+  }
   const { state } = view;
   if (state.readOnly) return false;
   if (state.selection.ranges.some(range => !range.empty)) return indentMore(view);
@@ -59,11 +79,38 @@ function tab(view) {
   return true;
 }
 
+// Suggestions. Enter always starts a new line unless the learner has moved to a suggestion with the arrow keys.
+const suggestions = autocompletion({ override: [suggest], selectOnOpen: false, interactionDelay: 0, maxRenderedOptions: 60 });
+
+// Rest the pointer on a name to read what it does.
+const hoverHelp = hoverTooltip((view, pos, side) => {
+  const node = syntaxTree(view.state).resolveInner(pos, side);
+  const about = explain(view.state, node);
+  const dom = about && explanationCard(about);
+  return dom ? { pos: node.from, end: node.to, above: true, create: () => ({ dom }) } : null;
+});
+
+// Inside the brackets of a call, a card above the line shows what can go there.
+const callTip = state => {
+  const call = state.selection.main.empty ? currentCall(state) : null;
+  return call && { pos: call.pos, above: true, strictSide: false, create: () => ({ dom: explanationCard(call.about) }) };
+};
+const callHelp = StateField.define({
+  create: () => null,
+  update: (tip, { docChanged, state }) => {
+    // It appears while typing, stays while moving inside the same call, and goes when the cursor leaves it.
+    if (!docChanged && !tip) return null;
+    const next = callTip(state);
+    return next && tip?.pos === next.pos && !docChanged ? tip : next;
+  },
+  provide: field => showTooltip.from(field),
+});
+
 const setByPage = Annotation.define();
 let current;
 
 // Puts the editor in place of a plain text box. `changed` hears every edit the learner makes.
-export function mountEditor(area, changed) {
+export function mountEditor(area, changed, run) {
   current?.destroy(); // the one from the page before
   const focused = document.activeElement === area;
   const { selectionStart: anchor, selectionEnd: head, maxLength } = area;
@@ -73,7 +120,8 @@ export function mountEditor(area, changed) {
       extensions: [
         lineNumbers(), history(), drawSelection(), indentOnInput(), bracketMatching(), closeBrackets(),
         highlightActiveLine(), highlightActiveLineGutter(), errorLine, python(), indentUnit.of('    '), EditorState.tabSize.of(4),
-        keymap.of([{ key: 'Tab', run: tab, shift: indentLess }, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap]),
+        suggestions, hoverHelp, callHelp, tooltips({ parent: document.body }),
+        keymap.of([{ key: 'Mod-Enter', run: () => { run(); return true; } }, { key: 'Tab', run: tab, shift: indentLess }, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap]),
         EditorState.changeFilter.of(transaction => !transaction.docChanged || transaction.newDoc.length <= maxLength || transaction.newDoc.length < transaction.startState.doc.length),
         EditorView.contentAttributes.of({ 'aria-label': area.getAttribute('aria-label'), spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
         EditorView.updateListener.of(update => {
@@ -87,6 +135,7 @@ export function mountEditor(area, changed) {
   });
   area.hidden = true;
   area.after(view.dom);
+  addEventListener('hashchange', () => view.destroy(), { once: true }); // takes its floating cards along
   if (focused) {
     view.dispatch({ selection: { anchor, head } });
     view.focus();

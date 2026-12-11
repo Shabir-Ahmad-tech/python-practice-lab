@@ -132,7 +132,7 @@ The owner dashboard shows account and progress summaries. A date of birth is vis
 | `server.py` | The same API for running the lab on your own computer with only Python. Change both together. |
 | `migrations/` | The database tables, used by both servers. Add a new numbered file to change them. |
 | `curriculum/` | The lessons in `author/`, and the JSON files built from them. |
-| `scripts/` | `npm run db:setup`, `npm run owner`, and the list of CodeMirror parts the code editor uses. |
+| `scripts/` | `npm run db:setup`, `npm run owner`, the list of CodeMirror parts the code editor uses, and `python_names.py`, which writes the names it suggests. |
 | `tests/` | Every test. |
 
 </details>
@@ -145,6 +145,7 @@ The owner dashboard shows account and progress summaries. A date of birth is vis
 - The whole site in Chrome · `python -B tests/browser_check.py` (needs Playwright)
 - Verify and rebuild the course · `npm run build:curriculum` (needs Matplotlib and Beautiful Soup)
 - Update the code editor’s library, CodeMirror · `npm run build:editor` (writes `web/codemirror.js`)
+- Update the names the editor suggests · `python -B scripts/python_names.py` (writes `web/python-names.js`)
 - Check the free resource links · `python -B curriculum/author/check_links.py`
 
 Lessons live in `curriculum/author/content/`. The build runs every example, solution, and quiz snippet, and writes the JSON files the site serves. Do not edit those by hand.

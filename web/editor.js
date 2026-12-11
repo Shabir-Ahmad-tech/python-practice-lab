@@ -8,7 +8,7 @@ import { api, user } from './session.js';
 import { bind, busy, escape, inline, main } from './ui.js';
 
 export function editor(id, value, label) {
-  return `<div class="workspace"><div class="terminal-head"><span>${escape(label)}</span><span>Python</span></div>
+  return `<div class="workspace"><div class="terminal-head"><span>${escape(label)}</span><span class="editor-keys">Python</span></div>
     <textarea class="editor" id="${id}" aria-label="${escape(label)}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" maxlength="22000">${escape(value)}</textarea></div>`;
 }
 
@@ -20,7 +20,9 @@ export function codeBox(changed = () => {}) {
   area.addEventListener('keydown', event => plainKeys(area, event));
   area.addEventListener('input', () => changed(area.value));
   import('./code-editor.js').then(({ mountEditor }) => {
-    if (area.isConnected) rich = mountEditor(area, changed);
+    if (!area.isConnected) return;
+    rich = mountEditor(area, changed, () => main.querySelector('#run')?.click());
+    if (matchMedia('(hover: hover)').matches) main.querySelector('.editor-keys').textContent = 'Tab completes · Ctrl + Enter runs';
   }).catch(() => {});
   return {
     get value() { return area.value; },
