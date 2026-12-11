@@ -3,7 +3,7 @@
 import { activityOf, catalog, coreLessons, findExercise, lessonsOf, required } from './catalog.js';
 import { dashboardHeading, metric, profilePicture } from './dashboard.js';
 import { complete, totalXp } from './progress.js';
-import { api, guest, refreshAccount, signOut, user, work } from './session.js';
+import { api, guest, refreshAccount, setAccount, signOut, user, work } from './session.js';
 import { showRecoveryCode, showSignIn } from './sign-in.js';
 import { bind, busy, count, currentPage, escape, formatDate, isCurrent, main, redraw, show, showError, showLoading } from './ui.js';
 
@@ -44,11 +44,11 @@ function drawAccount(message = '') {
     </section>
     <div class="account-settings">
       <section class="panel account-panel-section" aria-labelledby="profile-title"><h2 id="profile-title">Profile</h2>
-        <form id="avatar-form" class="avatar-form">
-          <label class="field">Profile picture<input name="picture" type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG, or WebP up to 8 MB.</small></label>
-          <div class="controls"><button class="button" value="save">Save picture</button>
-            ${user.avatar ? '<button class="button" value="remove">Remove picture</button>' : ''}</div>
-          <p id="avatar-status" class="banner" role="status"></p>
+        <form id="avatar-form" class="avatar-form">${profilePicture(user)}
+          <div><strong>Profile picture</strong><small>Choose any photo. It’s cropped to a circle and saved straight away.</small>
+            <div class="controls"><label class="button">Choose a picture<input class="sr-only" name="picture" type="file" accept="image/*"></label>
+              <button class="button" type="button" id="remove-picture"${user.avatar ? '' : ' hidden'}>Remove</button></div>
+            <p id="avatar-status" class="banner" role="status"></p></div>
         </form>
         <form id="profile">
           <label class="field">Display name<input name="displayName" maxlength="80" value="${escape(user.displayName)}" autocomplete="name"></label>
@@ -79,21 +79,17 @@ function drawAccount(message = '') {
     <p class="banner" role="status" id="message">${escape(message)}</p>
   </section>`);
 
-  bind('#avatar-form', 'submit', event => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const removing = event.submitter?.value === 'remove';
-    void busy([...form.querySelectorAll('button')], form.querySelector('#avatar-status'), async () => {
-      const avatar = removing ? '' : await preparePicture(form.elements.picture.files[0]);
-      await api('avatar', { avatar });
-      await refreshAccount();
-      if (form.isConnected) drawAccount(removing ? 'Profile picture removed.' : 'Profile picture saved.');
-    });
+  bind('#avatar-form [type=file]', 'change', event => {
+    const [file] = event.currentTarget.files;
+    if (file) void changePicture(() => preparePicture(file), 'Profile picture saved.');
   });
+  bind('#remove-picture', 'click', () => void changePicture(() => '', 'Profile picture removed.'));
   bindForm('#profile', '#profile-status', async (form, fields) => {
     await api('profile', fields);
     await refreshAccount();
-    if (form.isConnected) drawAccount('Profile saved.');
+    if (!form.isConnected) return;
+    drawAccount();
+    main.querySelector('#profile-status').textContent = 'Profile saved.';
   });
   bindForm('#password', '#password-status', async (form, fields, status) => {
     const { recoveryCode } = await api('password', fields);
@@ -118,6 +114,26 @@ function drawAccount(message = '') {
   }));
 }
 
+// Saves the picture and swaps it in place, so anything typed in the other forms stays.
+async function changePicture(prepare, message) {
+  const form = main.querySelector('#avatar-form');
+  const status = form.querySelector('#avatar-status');
+  const { picture } = form.elements;
+  const remove = form.querySelector('#remove-picture');
+  form.toggleAttribute('data-busy', true);
+  await busy([picture, remove], status, async () => {
+    const avatar = await prepare();
+    await api('avatar', { avatar });
+    setAccount({ ...user, avatar }, work);
+    if (!form.isConnected) return;
+    main.querySelectorAll('.account-avatar').forEach(item => { item.outerHTML = profilePicture(user); });
+    remove.hidden = !avatar;
+    status.textContent = message;
+  });
+  form.removeAttribute('data-busy');
+  picture.value = '';   // so the same file can be chosen again
+}
+
 // Sends a form's fields, with its button switched off until the answer arrives.
 function bindForm(selector, statusSelector, action) {
   bind(selector, 'submit', event => {
@@ -128,15 +144,16 @@ function bindForm(selector, statusSelector, action) {
   });
 }
 
+// Turns any picture the browser can open into a small square JPEG.
 async function preparePicture(file) {
-  if (!file?.size || file.size > 8 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-    throw new Error('Choose a JPEG, PNG, or WebP image up to 8 MB.');
-  }
+  if (file.size > 40 * 1024 * 1024) throw new Error('That file is too big. Choose a picture up to 40 MB.');
   const url = URL.createObjectURL(file);
   try {
     const source = new Image();
     source.src = url;
-    try { await source.decode(); } catch { throw new Error('The image could not be opened.'); }
+    try { await source.decode(); } catch {
+      throw new Error('This browser can’t open that file. iPhone HEIC photos often cause this: choose a JPEG or PNG, or a screenshot of the photo.');
+    }
     const size = Math.min(source.naturalWidth, source.naturalHeight);
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 256;

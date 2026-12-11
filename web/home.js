@@ -5,7 +5,7 @@ import {
   complete, dueReviews, earnedToday, GOALS, locked, nextIn, nextLesson, passed, placedChapters, started, state, totalXp, updateState,
 } from './progress.js';
 import { user } from './session.js';
-import { bind, count, escape, percent, show } from './ui.js';
+import { bind, count, escape, main, percent, show } from './ui.js';
 
 export function showHome() {
   const next = nextLesson();
@@ -34,9 +34,15 @@ export function showHome() {
   ${specials.length ? `<section aria-labelledby="special-title"><div class="section-head"><h2 id="special-title">Specializations</h2>
     <p>Apply your Python to a field you care about.</p></div>
     <div class="path-grid">${specials.map(path => pathCard(path)).join('')}</div></section>` : ''}`);
+  bindGoal();
+}
+
+function bindGoal() {
   bind('#goal-select', 'change', event => {
     updateState(next => { next.goal = Number(event.target.value); });
-    showHome();
+    main.querySelector('.goal-card').outerHTML = goalRing();
+    bindGoal();
+    main.querySelector('#goal-select').focus();
   });
 }
 

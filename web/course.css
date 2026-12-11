@@ -1,5 +1,4 @@
 /* Home, paths, lessons, exercises, quizzes, and the step-by-step viewer. */
-/* Paths, lessons, exercises, quizzes, review, and the daily goal. Builds on style.css variables. */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -12,14 +11,8 @@
   color: var(--muted);
 }
 .action {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 7px;
   padding: 11px 17px;
-  font-weight: 700;
-  text-decoration: none;
-  border: 1px solid #b8d36a;
+  border-color: #b8d36a;
 }
 .action[data-pending] {
   background: #eef3e3;
@@ -56,9 +49,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
   gap: 28px;
-  align-items: start;
-  padding: 40px;
-  border-radius: 16px;
+  align-items: center;
+  padding: 44px;
+  border-radius: 26px;
   background: var(--dark);
   color: #f6faf3;
 }
@@ -119,11 +112,11 @@
 }
 .goal-ring span {
   display: grid;
-  place-items: center;
+  place-content: center;
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: #fafbf7;
+  background: var(--card);
   font: 600 1.1rem var(--mono);
   line-height: 1.05;
   text-align: center;
@@ -156,7 +149,7 @@
   font-size: 0.88rem;
 }
 .review-card:hover {
-  border-color: #73977e;
+  border-color: #a9c8a7;
 }
 .section-head {
   margin: 38px 0 14px;
@@ -180,17 +173,14 @@
   flex-direction: column;
   gap: 7px;
   padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fafbf7;
+  border: 1px solid rgb(39 94 67 / 11%);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow);
   text-decoration: none;
-  transition:
-    transform 0.18s,
-    border-color 0.18s;
 }
 .path-card:hover {
-  border-color: #73977e;
-  transform: translateY(-2px);
+  border-color: #a9c8a7;
 }
 .path-card strong {
   font-size: 1.28rem;
@@ -239,6 +229,9 @@
   align-items: end;
   margin-bottom: 22px;
 }
+.path-header .level-badge {
+  margin-left: 0;
+}
 .path-header h1 {
   font-size: clamp(2.2rem, 5vw, 3.6rem);
   letter-spacing: -0.045em;
@@ -254,9 +247,10 @@
   display: grid;
   gap: 4px;
   padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fafbf7;
+  border: 1px solid rgb(39 94 67 / 11%);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow);
 }
 .path-progress strong {
   font: 600 2rem var(--mono);
@@ -316,7 +310,7 @@
   align-items: center;
   gap: 12px;
   padding: 9px 10px;
-  border-radius: 8px;
+  border-radius: 12px;
   text-decoration: none;
 }
 .lesson-row:hover {
@@ -489,9 +483,9 @@
   grid-template-columns: 30px minmax(0, 1fr);
   gap: 10px;
   align-items: start;
-  padding: 10px;
+  padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: white;
 }
 .task-steps li p {
@@ -570,7 +564,7 @@
 .code-view {
   margin: 10px 0;
   padding: 13px 15px;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--dark);
   color: #edf6e9;
   overflow: auto;
@@ -647,7 +641,7 @@
   max-height: 300px;
   overflow: auto;
   padding: 8px 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--dark);
   color: #edf6e9;
   font: 0.84rem/1.65 var(--mono);
@@ -691,9 +685,9 @@
   gap: 8px;
 }
 .step-frame {
-  padding: 10px 12px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: white;
   overflow: auto;
 }
@@ -823,9 +817,9 @@
   align-items: center;
   gap: 10px;
   text-align: left;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: white;
   color: var(--ink);
 }
@@ -928,22 +922,7 @@
   background: var(--green);
   color: white;
   font-size: 2rem;
-  animation: pop 0.45s ease-out;
 }
-@keyframes pop {
-  0% {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-  70% {
-    transform: scale(1.12);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
 /* free resources */
 .resources {
   margin-top: 18px;
@@ -1045,8 +1024,17 @@
 }
 .quiz-choices label {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: baseline;
+  padding: 7px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.quiz-choices label:hover {
+  background: #f1f5ee;
+}
+.quiz-choices label:has(:checked) {
+  background: var(--soft);
 }
 .quiz-explanation {
   margin: 0.6rem 0 0;

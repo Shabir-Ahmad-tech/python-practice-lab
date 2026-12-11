@@ -48,7 +48,7 @@ function selectLine(area, line) {
 
 // Runs code and shows what it printed. Returns the result, or null if Python could not run it.
 export async function runInto(output, request) {
-  output.dataset.result = '';
+  output.dataset.result = 'running';
   output.textContent = 'Running…';
   output.parentElement.querySelectorAll('.chart, .error-help').forEach(item => item.remove());
   try {

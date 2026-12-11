@@ -82,12 +82,30 @@ footer > div {
   font-weight: 750;
 }
 .avatar-form {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
   border-bottom: 1px solid var(--line);
   margin-bottom: 0.9rem;
-  padding-bottom: 0.3rem;
+  padding-bottom: 0.9rem;
 }
-.avatar-form input[type="file"] {
-  min-width: 0;
+.avatar-form .controls {
+  margin: 0.5rem 0 0;
+}
+.avatar-form small {
+  display: block;
+  color: var(--muted);
+}
+.avatar-form .banner {
+  margin: 0.5rem 0 0;
+}
+.avatar-form label {
+  position: relative;
+  cursor: pointer;
+}
+.avatar-form label:focus-within {
+  outline: 3px solid #468261;
+  outline-offset: 3px;
 }
 .dashboard-heading h1,
 .account-lock h1 {
@@ -202,9 +220,10 @@ footer > div {
 }
 .account-metric {
   background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 0.95rem 1rem;
+  border: 1px solid rgb(39 94 67 / 11%);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 0.95rem 1.1rem;
   overflow-wrap: anywhere;
 }
 .account-metric dt {

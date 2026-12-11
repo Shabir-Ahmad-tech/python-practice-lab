@@ -1,0 +1,273 @@
+/* Every movement on the site, in one place: short, soft, and switched off for people who ask for less motion. */
+
+:root {
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+@property --share {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+/* ---------- opening a page ---------- */
+.shell > *,
+.dashboard > * {
+  animation: rise 0.5s var(--ease) backwards;
+}
+.shell > .dashboard {
+  animation: none;
+}
+.shell > :nth-child(2),
+.dashboard > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+.shell > :nth-child(3),
+.dashboard > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+.shell > :nth-child(n + 4),
+.dashboard > :nth-child(n + 4) {
+  animation-delay: 0.15s;
+}
+/* Only appears when loading takes long enough to notice. */
+.shell > .loading {
+  animation: appear 0.4s 0.3s backwards;
+}
+details[open] > :not(summary),
+.error-help,
+.stepper,
+.chart,
+.quiz-results,
+.quiz-explanation,
+dialog[open] {
+  animation: rise 0.3s var(--ease);
+}
+
+/* ---------- the home page ---------- */
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.home-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40%;
+  background:
+    radial-gradient(closest-side, rgb(87 148 109 / 45%), transparent) 12% 20% / 55% 60% no-repeat,
+    radial-gradient(closest-side, rgb(213 244 132 / 16%), transparent) 75% 85% / 50% 55% no-repeat,
+    radial-gradient(closest-side, rgb(92 143 160 / 28%), transparent) 85% 15% / 45% 50% no-repeat;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.goal-ring {
+  animation: fill-ring 1.1s var(--ease);
+}
+progress::-webkit-progress-value {
+  animation: fill-bar 0.9s var(--ease);
+}
+progress::-moz-progress-bar {
+  animation: fill-bar 0.9s var(--ease);
+}
+
+/* ---------- touching things ---------- */
+.action,
+.button,
+.icon-button {
+  transition:
+    transform 0.2s var(--ease),
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.25s;
+}
+.action:hover,
+.button:hover:enabled,
+a.button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgb(39 94 67 / 14%);
+}
+.action:active,
+.button:active,
+.icon-button:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+.path-card,
+.review-card,
+.choice,
+.lesson-row,
+.quiz-choices label,
+.order-list li,
+.task-steps li,
+.lesson-steps a,
+.output,
+input,
+select,
+textarea,
+.workspace {
+  transition:
+    transform 0.25s var(--ease),
+    background-color 0.25s,
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+.path-card:hover,
+a.review-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgb(39 94 67 / 12%);
+}
+.lesson-row:hover,
+.choice:hover:enabled {
+  transform: translateX(4px);
+}
+.lesson-steps a:hover {
+  transform: scaleY(1.5);
+}
+.brand .mark {
+  transition: transform 0.35s var(--ease);
+}
+.brand:hover .mark {
+  transform: rotate(-6deg) scale(1.06);
+}
+.top nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -5px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--green);
+  transform: scaleX(0);
+  transition: transform 0.28s var(--ease);
+}
+.top nav a:hover::after,
+.top nav a[aria-current]::after {
+  transform: none;
+}
+
+/* ---------- answers ---------- */
+.output[data-result="running"] {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+[data-state="pass"] > .step-mark,
+.choice[data-state="pass"] > span,
+.done-mark {
+  animation: pop 0.45s var(--ease);
+}
+.task-steps li[data-state="fail"],
+.choice[data-state="fail"] {
+  animation: nudge 0.36s ease-out;
+}
+.action.ready {
+  animation: glow 1.3s ease-out 2;
+}
+.flash {
+  animation: rise 0.43s ease-out;
+}
+.celebration {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+}
+.celebration i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.celebration b {
+  position: absolute;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+/* ---------- account and owner pages ---------- */
+.account-avatar {
+  transition: transform 0.3s var(--ease);
+}
+.avatar-form .account-avatar {
+  animation: pop 0.45s var(--ease);
+}
+.avatar-form[data-busy] .account-avatar {
+  animation: breathe 1.2s ease-in-out infinite;
+}
+.owner-trend-column span {
+  transform-origin: bottom;
+  animation: grow 0.6s var(--ease) backwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes drift {
+  to {
+    transform: translate(7%, 5%) rotate(8deg) scale(1.08);
+  }
+}
+@keyframes fill-ring {
+  from {
+    --share: 0%;
+  }
+}
+@keyframes fill-bar {
+  from {
+    width: 0;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  65% {
+    transform: scale(1.1);
+  }
+}
+@keyframes nudge {
+  25% {
+    transform: translateX(-4px);
+  }
+  60% {
+    transform: translateX(3px);
+  }
+}
+@keyframes glow {
+  from {
+    box-shadow: 0 0 0 0 rgb(143 190 80 / 55%);
+  }
+  to {
+    box-shadow: 0 0 0 14px rgb(143 190 80 / 0%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  *::-webkit-progress-value {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

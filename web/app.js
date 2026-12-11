@@ -3,6 +3,7 @@
 import { showAccount, showCertificate } from './account.js';
 import { countPage } from './analytics.js';
 import { loadCatalog } from './catalog.js';
+import { profilePicture } from './dashboard.js';
 import { showHome, showPath } from './home.js';
 import { showLesson } from './lesson.js';
 import { cancel } from './python.js';
@@ -31,16 +32,25 @@ function render() {
   cancel('Run stopped when you left the page.');
   countPage();
   const [page, ...details] = location.hash.slice(1).split('/');
+  markLink(page);
   const draw = Object.hasOwn(pages, page) ? pages[page] : showHome;
   Promise.resolve(draw(...details)).catch(showError);
   window.scrollTo(0, 0);
 }
 
+// Shows which part of the site is open.
+const sections = { review: '#review', account: '#account', certificate: '#account', recover: '#account', owner: '#owner' };
+function markLink(page) {
+  const current = sections[page] ?? '#home';
+  for (const link of document.querySelectorAll('.top nav a')) link.toggleAttribute('aria-current', link.getAttribute('href') === current);
+}
+
 function drawAccountLinks() {
   const link = document.querySelector('#account-link');
-  link.textContent = user ? 'My account' : 'Sign in';
+  link.innerHTML = user ? `${profilePicture(user)}<span>My account</span>` : 'Sign in';
   document.querySelector('#owner-link')?.remove();
   if (user?.admin) link.insertAdjacentHTML('afterend', '<a href="#owner" id="owner-link">Owner dashboard</a>');
+  markLink(location.hash.slice(1).split('/')[0]);
 }
 
 addEventListener('account-changed', drawAccountLinks);

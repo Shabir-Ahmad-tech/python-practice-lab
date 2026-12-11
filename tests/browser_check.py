@@ -1,6 +1,7 @@
 """Browser smoke check. Requires Playwright and Chrome."""
 
 import argparse
+import base64
 import json
 import sqlite3
 import sys
@@ -152,6 +153,14 @@ def check(page, base, skip_python, screenshots):
 
     page.goto(base + '/#account', wait_until='domcontentloaded')
     page.get_by_label('Display name').fill('Sample Learner')
+    # Choosing a picture saves it at once, shows it everywhere, and keeps what was typed.
+    gif = base64.b64decode('R0lGODlhAQABAIAAAP8AAP///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==')
+    page.locator('[name=picture]').set_input_files({'name': 'me.gif', 'mimeType': 'image/gif', 'buffer': gif})
+    expect(page.locator('#avatar-status')).to_have_text('Profile picture saved.')
+    expect(page.locator('img.account-avatar')).to_have_count(3)
+    expect(page.get_by_label('Display name')).to_have_value('Sample Learner')
+    page.locator('[name=picture]').set_input_files({'name': 'me.heic', 'mimeType': 'image/heic', 'buffer': b'not a picture'})
+    expect(page.locator('#avatar-status')).to_contain_text('can’t open that file')
     page.locator('[name=birthDate]').fill('2001-02-03')
     page.get_by_role('button', name='Save profile').click()
     expect(page.get_by_role('heading', name='Sample Learner')).to_be_visible()

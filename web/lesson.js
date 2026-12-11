@@ -3,6 +3,7 @@
 import { catalog, findChapter, findLesson, findPath, lessonUrl, loadLesson, required, taskUrl } from './catalog.js';
 import { codeKeys, editor, runInto } from './editor.js';
 import { choiceCard, codingCard, orderCard, typeLabels } from './exercises.js';
+import { celebrate } from './motion.js';
 import { locked, passed } from './progress.js';
 import { warm } from './python.js';
 import { showSignIn } from './sign-in.js';
@@ -106,4 +107,5 @@ function lessonDone(summary, lesson) {
       ${next && !lastInChapter ? `<a class="action" href="${lessonUrl(next)}">Next lesson: ${escape(next.title)} →</a>` : ''}
       <a class="button" href="#path/${summary.path}">Back to the path</a></div>
     ${resourceList(lesson, 'Keep learning: free videos and reading')}</section>`);
+  celebrate(main.querySelector('.done-mark'));
 }

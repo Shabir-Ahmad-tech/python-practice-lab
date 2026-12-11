@@ -10,6 +10,9 @@
   --dark: #152621;
   --accent: #d5f484;
   --green: #275e43;
+  --card: #fdfefb;
+  --soft: #e9f0e4;
+  --shadow: 0 1px 2px rgb(23 39 36 / 4%), 0 8px 24px rgb(23 39 36 / 5%);
   --mono: "DM Mono", Consolas, monospace;
   --sans: "Instrument Sans", system-ui, sans-serif;
 }
@@ -18,7 +21,8 @@
 }
 body {
   margin: 0;
-  background: var(--paper);
+  min-height: 100vh;
+  background: linear-gradient(#eef4ec, var(--paper) 340px) no-repeat var(--paper);
   color: var(--ink);
   font: 16px/1.55 var(--sans);
 }
@@ -66,8 +70,7 @@ summary:focus-visible {
   top: 12px;
 }
 .top {
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid rgb(39 94 67 / 10%);
 }
 .top-inner,
 .shell,
@@ -107,13 +110,21 @@ footer > div {
   white-space: nowrap;
 }
 .top nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   text-decoration: none;
   font-weight: 600;
   font-size: 0.9rem;
 }
-.top nav a:hover {
+.top nav a:hover,
+.top nav a[aria-current] {
   color: var(--green);
-  text-decoration: underline;
+}
+.top nav .account-avatar {
+  width: 26px;
+  font-size: 0.8rem;
 }
 .shell {
   padding-block: 35px 70px;
@@ -137,14 +148,11 @@ footer > div {
   justify-content: center;
   gap: 8px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 10px;
   padding: 10px 16px;
   font-weight: 700;
   text-decoration: none;
   line-height: 1.25;
-  transition:
-    transform 0.18s,
-    background 0.18s;
 }
 .action {
   color: var(--ink);
@@ -160,14 +168,6 @@ footer > div {
   color: white;
   border-color: var(--green);
 }
-.action:hover,
-.button:hover {
-  transform: translateY(-2px);
-}
-.action:active,
-.button:active {
-  transform: translateY(1px);
-}
 .terminal-head {
   display: flex;
   justify-content: space-between;
@@ -177,32 +177,6 @@ footer > div {
   padding: 12px 16px;
   color: #c5d4c8;
   font: 0.78rem var(--mono);
-}
-.flash {
-  animation: flash 0.43s ease-out;
-}
-@keyframes flash {
-  from {
-    opacity: 0.35;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-[data-enter] {
-  animation: enter 0.5s ease-out;
-}
-@keyframes enter {
-  from {
-    opacity: 0.5;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 .done {
   background: #e8f2df;
@@ -216,18 +190,28 @@ footer > div {
   text-decoration: none;
 }
 .panel {
-  padding: 22px;
-  background: #fafbf7;
-  border: 1px solid var(--line);
-  border-radius: 11px;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid rgb(39 94 67 / 11%);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
   min-width: 0;
 }
 .workspace {
   margin-top: 17px;
-  border-radius: 8px;
+  border-radius: 14px;
   background: #152621;
   overflow: hidden;
   color: #eff7ed;
+}
+.code-panel > .workspace:first-child {
+  margin-top: 0;
+}
+.workspace:focus-within {
+  box-shadow: 0 0 0 4px rgb(143 199 154 / 35%);
+}
+.workspace textarea:focus-visible {
+  outline: none;
 }
 .workspace .terminal-head {
   padding-block: 8px;
@@ -255,8 +239,8 @@ textarea.editor {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   background: #e9eee6;
-  padding: 11px 13px;
-  border-radius: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
   margin: 8px 0 0;
   min-height: 44px;
   font: 0.82rem/1.5 var(--mono);
@@ -283,9 +267,15 @@ input {
   width: 100%;
   background: white;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 9px 11px;
+  border-radius: 10px;
+  padding: 10px 12px;
   color: var(--ink);
+}
+input:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px rgb(143 199 154 / 35%);
 }
 .field {
   display: grid;
@@ -351,15 +341,6 @@ footer > div {
   footer > div {
     align-items: start;
     flex-direction: column;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
   }
 }
 main:focus {
@@ -440,4 +421,24 @@ main:focus {
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
+}
+
+/* progress bars look the same in every browser */
+progress {
+  appearance: none;
+  border: 0;
+  border-radius: 99px;
+  overflow: hidden;
+  background: #e1e9dc;
+}
+progress::-webkit-progress-bar {
+  background: #e1e9dc;
+}
+progress::-webkit-progress-value {
+  border-radius: 99px;
+  background: linear-gradient(90deg, #4f9169, var(--green));
+}
+progress::-moz-progress-bar {
+  border-radius: 99px;
+  background: linear-gradient(90deg, #4f9169, var(--green));
 }

@@ -2,6 +2,7 @@
 
 import { activityOf } from './catalog.js';
 import { bindStuck, codeKeys, editor, missed, runInto, stuckForm } from './editor.js';
+import { celebrate, glide } from './motion.js';
 import { pass, passed, schedule, XP_PER_TASK } from './progress.js';
 import { forgetDraft, keepDraft, readDraft, work } from './session.js';
 import { stepThrough } from './stepper.js';
@@ -26,13 +27,20 @@ function answered(summary, card, onPass = () => {}) {
     onPass();
     if (!passed(summary, card)) {
       await pass(summary, card);
+      celebrate(rightAnswer(), `+${XP_PER_TASK} XP`);
       if (firstTry) schedule(activity, true);
     }
     allowNext();
   };
 }
 
-const allowNext = () => main.querySelector('#next-card')?.removeAttribute('data-pending');
+export const rightAnswer = () => main.querySelector('.choice[data-state="pass"], #output');
+
+function allowNext() {
+  const next = main.querySelector('#next-card[data-pending]');
+  next?.removeAttribute('data-pending');
+  next?.classList.add('ready');
+}
 
 // ---------- writing code ----------
 export function codingCard(summary, card, frame) {
@@ -105,6 +113,7 @@ export function codingCard(summary, card, frame) {
       const first = await pass(summary, card, { draft: area.value });
       if (!area.isConnected) return;
       flash(message, first ? `Great work! +${XP_PER_TASK} XP` : 'All steps pass.');
+      if (first) celebrate(message, `+${XP_PER_TASK} XP`);
       main.querySelector('#solution').hidden = false;
       main.querySelector('.lesson-steps [aria-current]').dataset.state = 'done';
       allowNext();
@@ -181,7 +190,7 @@ export function bindOrder(card, onAnswer) {
     const item = button.closest('li');
     const sibling = button.dataset.move === '-1' ? item.previousElementSibling : item.nextElementSibling;
     if (!sibling) return;
-    if (button.dataset.move === '-1') sibling.before(item); else sibling.after(item);
+    glide(list, () => { if (button.dataset.move === '-1') sibling.before(item); else sibling.after(item); });
     item.querySelector(`[data-move="${button.dataset.move}"]`).focus();
   });
   list.addEventListener('dragstart', event => { dragged = event.target.closest('li'); });

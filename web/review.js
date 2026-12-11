@@ -1,7 +1,8 @@
 // Spaced review of finished exercises, and the placement test.
 
 import { catalog, findExercise, lessonUrl, loadLesson } from './catalog.js';
-import { bindChoices, bindOrder, choiceMarkup, orderMarkup } from './exercises.js';
+import { bindChoices, bindOrder, choiceMarkup, orderMarkup, rightAnswer } from './exercises.js';
+import { celebrate } from './motion.js';
 import { addXp, dueReviews, locked, nextLesson, schedule, updateState } from './progress.js';
 import { choiceInputs } from './quiz.js';
 import { bind, codeBlock, count, currentPage, escape, inline, isCurrent, main, show, showLoading } from './ui.js';
@@ -36,7 +37,7 @@ export async function showReview() {
       if (answered) return;
       answered = true;
       schedule(activity, correct);
-      if (correct) { correctCount++; addXp(2, true); }
+      if (correct) { correctCount++; addXp(2, true); celebrate(rightAnswer(), '+2 XP'); }
       main.querySelector('#review-next').hidden = false;
     };
     if (isOrder) bindOrder(card, onAnswer); else bindChoices(card, onAnswer);
