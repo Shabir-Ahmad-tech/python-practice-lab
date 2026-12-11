@@ -22,6 +22,15 @@ LESSONS = json.loads((CURRICULUM / 'lessons.json').read_text(encoding='utf-8'))
 PASSWORD = 'browser-test-password'
 
 
+blocked = []   # anything the safety headers in vercel.json stopped a page from doing
+
+
+def open_page(browser, **options):
+    page = browser.new_page(**options)
+    page.on('console', lambda message: 'Content Security Policy' in message.text and blocked.append(message.text))
+    return page
+
+
 def auth(page, username, create=False):
     if create:
         page.locator('#auth').get_by_role('button', name='Create an account', exact=True).click()
@@ -303,7 +312,7 @@ def first_exercise():
 
 def check_code_editor(browser, base, screenshots):
     """Typing feels like a real editor, work is kept, and a plain box remains if the editor can't load."""
-    page = browser.new_page(viewport={'width': 390, 'height': 844})
+    page = open_page(browser, viewport={'width': 390, 'height': 844})
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     code = page.locator('#code')   # the hidden plain box always holds the same text
@@ -361,7 +370,7 @@ def check_code_editor(browser, base, screenshots):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     assert not errors, errors
 
-    plain = browser.new_page()
+    plain = open_page(browser)
     plain.route('**/codemirror.js', lambda route: route.abort())
     plain.goto(base + first_exercise(), wait_until='domcontentloaded')
     plain.wait_for_timeout(500)
@@ -388,6 +397,42 @@ def check_privacy(page, base, screenshots):
     expect(page.locator('#auth')).to_be_visible()
 
 
+def check_phone(page, base, owner=False):
+    """Nothing runs off the side of a small phone."""
+    ordering = next(f'#lesson/{day}/{index}' for day, record in LESSONS.items() for index, item in enumerate(record['lesson']['cards'])
+                    if item['type'] == 'order' and day != '1')
+    page.set_viewport_size({'width': 320, 'height': 700})
+    for address in ['#owner'] if owner else ['#home', '#path/fundamentals', '#account', '#certificate', '#quiz/1', '#cheatsheet/1', ordering]:
+        page.goto(f'{base}/{address}', wait_until='domcontentloaded')
+        page.wait_for_timeout(600)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'{address} is too wide for a phone'
+
+
+def check_error_alert(browser, owner_page, base, screenshots):
+    """A mistake in a page reaches the owner, and a browser that got a mix of old and new files recovers by itself."""
+    visitor = open_page(browser)
+    visitor.goto(base + '/#quiz/1', wait_until='domcontentloaded')
+    expect(visitor.locator('.quiz-choices').first).to_be_visible()
+    with visitor.expect_response('**/api/problem'):
+        visitor.evaluate("dispatchEvent(new ErrorEvent('error', { message: 'the test broke this page', filename: location.origin + '/quiz.js' }))")
+    owner_page.goto(base + '/#owner', wait_until='domcontentloaded')
+    owner_page.reload(wait_until='domcontentloaded')
+    problem = owner_page.locator('.owner-problems li')
+    expect(problem).to_contain_text('the test broke this page')
+    expect(problem).to_contain_text('/quiz/1')
+    if screenshots:
+        owner_page.wait_for_timeout(700)
+        owner_page.screenshot(path=str(screenshots / 'owner-problems.png'))
+    owner_page.get_by_role('button', name='Mark as fixed').click()
+    expect(owner_page.locator('.owner-problems')).to_have_count(0)
+
+    mixed = open_page(browser)
+    old_files = iter(['export const nothing = 1;'])
+    mixed.route('**/progress.js', lambda route: route.fulfill(body=body, content_type='text/javascript') if (body := next(old_files, None)) else route.continue_())
+    mixed.goto(base + '/', wait_until='domcontentloaded')
+    expect(mixed.locator('.home-hero')).to_be_visible(timeout=15000)
+
+
 def check_stuck_note(page, base, text):
     """Guests and the owner see the button too, with an explanation instead of the form."""
     page.goto(base + '/#lesson/1/3', wait_until='domcontentloaded')
@@ -408,19 +453,26 @@ def main():
         try:
             browser = playwright.chromium.launch(channel='chrome', headless=True)
             base = f'http://127.0.0.1:{server.server_port}'
-            check(browser.new_page(viewport={'width': 1440, 'height': 900}), base, args.skip_python, args.screenshots)
+            check(open_page(browser, viewport={'width': 1440, 'height': 900}), base, args.skip_python, args.screenshots)
             check_code_editor(browser, base, args.screenshots)
             for width in (390, 1280):
-                check_privacy(browser.new_page(viewport={'width': width, 'height': 844}), base, args.screenshots)
-            check_stuck_note(browser.new_page(), base, 'create a free account')
-            check_recovery(browser.new_page(viewport={'width': 1440, 'height': 900}), base, server.database, args.screenshots)
-            owner_page = browser.new_page(viewport={'width': 1440, 'height': 900})
+                check_privacy(open_page(browser, viewport={'width': width, 'height': 844}), base, args.screenshots)
+            check_stuck_note(open_page(browser), base, 'create a free account')
+            check_recovery(open_page(browser, viewport={'width': 1440, 'height': 900}), base, server.database, args.screenshots)
+            owner_page = open_page(browser, viewport={'width': 1440, 'height': 900})
             link = check_owner(owner_page, base, args.screenshots, args.skip_python)
             check_stuck_note(owner_page, base, 'Learners can send you a note')
-            reset_page = browser.new_page()
+            check_error_alert(browser, owner_page, base, args.screenshots)
+            reset_page = open_page(browser)
             open_reset_link(reset_page, link, args.screenshots)
             check_deletion(reset_page, owner_page, base, args.screenshots)
+            phone = open_page(browser, has_touch=True)
+            phone.goto(base + '/#account', wait_until='domcontentloaded')
+            auth(phone, 'a-long-username-for-a-phone', create=True)
+            check_phone(phone, base)
+            check_phone(owner_page, base, owner=True)
             browser.close()
+            assert not blocked, blocked
             print('Browser checks passed.' + (' Python runtime skipped.' if args.skip_python else ''))
         finally:
             server.shutdown()

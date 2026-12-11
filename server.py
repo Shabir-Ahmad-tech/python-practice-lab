@@ -28,16 +28,19 @@ STATE_ACTIVITY = '0:state'   # one JSON record per learner: daily goal, XP histo
 MAX_PASSWORD = 128
 MAX_CODE = 24000
 HELP_REQUESTS_PER_DAY = 20
+MAX_PROBLEMS = 200   # different ones; the same problem only adds to its count
 # Every table that holds something about a person. A test fails if a new one is missing here.
 PERSONAL_TABLES = ('sessions', 'work', 'learner_profiles', 'learning_days', 'certificates', 'account_details',
                    'account_events', 'quiz_results', 'account_recovery', 'exercise_failures', 'help_requests')
 
 STATIC = {'/' if file.name == 'index.html' else f'/{file.name}': file for file in (ROOT / 'web').iterdir() if file.is_file()}
-PAGE_HEADERS = {   # vercel.json sets the sandbox policy for the hosted site
-    '/': {'X-Frame-Options': 'DENY'},
-    '/runner.html': {'Content-Security-Policy': "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; "
-                                                "worker-src blob:; connect-src https://cdn.jsdelivr.net; base-uri 'none'"},
-}
+# The same safety headers as the hosted site, so a setting that breaks a page is noticed here first.
+PAGE_HEADERS = [(re.compile(rule['source']), {header['key']: header['value'] for header in rule['headers']})
+                for rule in json.loads((ROOT / 'vercel.json').read_text(encoding='utf-8'))['headers']]
+
+
+def page_headers(path):
+    return {key: value for source, headers in PAGE_HEADERS if source.fullmatch(path) for key, value in headers.items()}
 
 
 class RequestError(Exception):
@@ -294,10 +297,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(body)))
-        self.send_header('X-Content-Type-Options', 'nosniff')
-        self.send_header('Referrer-Policy', 'no-referrer')
-        self.send_header('Cache-Control', 'no-store')
-        for name, value in (headers or {}).items():
+        defaults = {'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store'}
+        for name, value in {**defaults, **(headers or {})}.items():
             self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
@@ -333,7 +334,7 @@ class Handler(BaseHTTPRequestHandler):
         if path in STATIC:
             asset = STATIC[path]
             content_type = mimetypes.guess_type(asset.name)[0] or 'application/octet-stream'
-            self.respond(200, asset.read_bytes(), content_type + '; charset=utf-8', PAGE_HEADERS.get(path))
+            self.respond(200, asset.read_bytes(), content_type + '; charset=utf-8', page_headers(path))
         else:
             self.handle_api()
 
@@ -757,12 +758,15 @@ class Handler(BaseHTTPRequestHandler):
             FROM help_requests h JOIN users ON users.id = h.user_id
             WHERE h.resolved = 0 AND users.admin = 0 ORDER BY h.created_at DESC, h.id DESC LIMIT 50
         """)
+        problems = self.db.execute('SELECT id, page, message, browser, total, last_seen AS lastSeen FROM site_problems '
+                                   'ORDER BY last_seen DESC, id DESC LIMIT 30')
         return {'totalAccounts': len(learners), 'signedInAccounts': sum(learner['signedIn'] for learner in learners),
                 'activeThisWeek': sum(learner['active'] for learner in learners),
                 'totalSignIns': sum(learner['signIns'] for learner in learners),
                 'certificatesIssued': sum(learner['certified'] for learner in learners),
                 'learners': learners, 'lessons': lessons, 'trend': self.trend(today),
-                'struggles': [dict(row) for row in struggles], 'helpRequests': [dict(row) for row in help_requests]}
+                'struggles': [dict(row) for row in struggles], 'helpRequests': [dict(row) for row in help_requests],
+                'problems': [dict(row) for row in problems]}
 
     def trend(self, today):
         days = [(today - timedelta(days=offset)).isoformat() for offset in reversed(range(14))]
@@ -810,6 +814,29 @@ class Handler(BaseHTTPRequestHandler):
         self.db.execute('UPDATE help_requests SET resolved = 1 WHERE id = ?', (self.data['id'],))
         return {'ok': True}
 
+    # ---------- pages that broke ----------
+    def report_problem(self):
+        page, message, browser = (value.strip()[:length] if isinstance(value := self.data.get(name), str) else ''
+                                  for name, length in (('page', 60), ('message', 300), ('browser', 60)))
+        if not message or not re.fullmatch(r'/[a-z0-9/-]*', page):
+            raise RequestError(400, 'Describe the problem.')
+        client = f'report:{self.client_address[0]}'
+        if not self.server.client_reports.retry_after(client):
+            self.server.client_reports.hit(client)
+            self.db.execute(f"""
+                INSERT INTO site_problems(page,message,browser,last_seen) SELECT ?,?,?,?
+                WHERE (SELECT COUNT(*) FROM site_problems) < {MAX_PROBLEMS} OR EXISTS (SELECT 1 FROM site_problems WHERE page = ? AND message = ?)
+                ON CONFLICT(page,message) DO UPDATE SET total = total + 1, browser = excluded.browser, last_seen = excluded.last_seen
+            """, (page, message, browser, int(time.time()), page, message))
+        return {'ok': True}
+
+    def resolve_problem(self):
+        """A fixed problem is deleted. If it happens again, it comes back."""
+        if type(self.data.get('id')) is not int:
+            raise RequestError(400, 'Choose a problem.')
+        self.db.execute('DELETE FROM site_problems WHERE id = ?', (self.data['id'],))
+        return {'ok': True}
+
     # Every address of the API, who may use it, and the method that answers it.
     # None: everyone, though a locked lesson or quiz still asks for an account.
     ROUTES = {
@@ -838,6 +865,8 @@ class Handler(BaseHTTPRequestHandler):
         'POST /api/owner-reset': ('owner', create_reset_link),
         'POST /api/owner-delete': ('owner', delete_learner),
         'POST /api/owner-resolve': ('owner', resolve_help),
+        'POST /api/problem': (None, report_problem),
+        'POST /api/owner-problem': ('owner', resolve_problem),
     }
 
 
@@ -869,6 +898,7 @@ def make_server(database, host='127.0.0.1', port=0, secure=False):
     server = ThreadingHTTPServer((host, port), Handler)
     server.database, server.secure, server.course = database, secure, Course()
     server.client_attempts = AttemptLimiter(limit=40, window=600)   # any auth request, per address
+    server.client_reports = AttemptLimiter(limit=20, window=600)    # error reports, per address
     server.account_failures = AttemptLimiter(limit=8, window=900)   # failed passwords, per account
     return server
 

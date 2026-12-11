@@ -80,6 +80,14 @@ export async function limitAddress(db, request) {
   if (attempts > addressLimit.attempts) throw new RequestError(429, addressLimit.message);
 }
 
+// Error reports are limited separately, so a broken page cannot use up someone's sign-in attempts.
+const reportLimit = { seconds: addressLimit.seconds, attempts: 20 };
+export async function mayReport(db, request) {
+  const address = request.headers.get('X-Forwarded-For')?.split(',')[0].trim() || 'unknown';
+  const { attempts } = await countAttempt(db, 'report:' + await digest(address), reportLimit);
+  return attempts <= reportLimit.attempts;
+}
+
 // Wrong passwords also count per account, so one account cannot be guessed at from many addresses.
 export const accountKey = async username => 'account:' + await digest(username.toLowerCase());
 export const recordFailure = (db, key) => countAttempt(db, key, accountLimit);

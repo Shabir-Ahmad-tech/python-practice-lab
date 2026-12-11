@@ -114,6 +114,10 @@ The owner account cannot be created from the website. `npm run owner` needs the 
 
 For an existing shared database, run `npm run db:setup` **before** redeploying a newer version. It adds any new tables and keeps existing data.
 
+**Back up regularly.** `npm run backup` copies the live database to a checked file in `backups/`, which Git ignores because it holds private information. `npm run restore -- backups/<file>` puts a copy into a new, empty database; it refuses to touch one that already has data. Copy the file somewhere other than this computer too.
+
+If a page breaks for a visitor, the owner dashboard lists the error under **Pages with errors**.
+
 Learners get a one-time recovery code when they sign up and can use it under **Forgot your password?** If they lose the code too, open the learner in the owner dashboard and create a reset link. It works once, for 24 hours.
 
 Learners can delete their account at the bottom of **My account**, and you can delete a learner from their entry in the owner dashboard. Either way, everything about them is erased and cannot be brought back. The owner account cannot be deleted from the website.
@@ -134,7 +138,7 @@ The owner dashboard shows account and progress summaries. A date of birth is vis
 | `server.py` | The same API for running the lab on your own computer with only Python. Change both together. |
 | `migrations/` | The database tables, used by both servers. Add a new numbered file to change them. |
 | `curriculum/` | The lessons in `author/`, and the JSON files built from them. |
-| `scripts/` | `npm run db:setup`, `npm run owner`, the list of CodeMirror parts the code editor uses, and `python_names.py`, which writes the names it suggests. |
+| `scripts/` | `npm run db:setup`, `npm run owner`, `npm run backup`, the list of CodeMirror parts the code editor uses, and `python_names.py`, which writes the names it suggests. |
 | `tests/` | Every test. |
 
 </details>
@@ -142,7 +146,9 @@ The owner dashboard shows account and progress summaries. A date of birth is vis
 <details>
 <summary>Tests and builds</summary>
 
-- Hosted server, error explanations, and page counting · `npm test`
+GitHub runs the first three on every change.
+
+- Hosted server, backups, and error explanations · `npm test`
 - Local server and course content · `python -B -m unittest discover -s tests`
 - The whole site in Chrome · `python -B tests/browser_check.py` (needs Playwright)
 - Verify and rebuild the course · `npm run build:curriculum` (needs Matplotlib and Beautiful Soup)

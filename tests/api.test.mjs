@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join as joinPath } from 'node:path';
 import test from 'node:test';
 import { createApi } from '../api/index.mjs';
 import { certificatePlan, lessonPlan } from '../backend/course.mjs';
 import { openDatabase, setupDatabase } from '../backend/database.mjs';
+import { backUp, restore } from '../scripts/backup.mjs';
 import { currentOwner, setOwner } from '../scripts/owner.mjs';
 
 const catalogData = JSON.parse(await readFile(new URL('../curriculum/catalog.json', import.meta.url), 'utf8'));
@@ -386,4 +389,66 @@ test('Counts of sign-in attempts are deleted once they are over', async t => {
   await database.execute('UPDATE attempt_windows SET period = period - 1');
   await api('login', { username: 'second', password }, '', { 'X-Forwarded-For': '198.51.100.9' });
   assert.equal(await total(), 1);
+});
+
+test('Broken pages are counted for the owner, without saying who saw them', async t => {
+  const { database, api } = await site(t);
+  const owner = await addOwner({ database, api });
+  const learner = await api('signup', { username: 'learner', password });
+  const problem = { page: '/lesson/3', message: 'TypeError: x is not a function', browser: 'Safari 26 on iPhone or iPad' };
+  for (const cookie of ['', learner.cookie]) assert.equal((await api('problem', problem, cookie)).status, 200);
+  for (const bad of [{}, { page: '/', message: ' ' }, { page: 'javascript:x', message: 'x' }, { page: 4, message: 'x' }]) assert.equal((await api('problem', bad)).status, 400);
+  const problems = async () => (await api('owner', undefined, owner.cookie)).data.problems;
+  const [{ id, lastSeen, ...found }, ...others] = await problems();
+  assert.deepEqual([found, others, lastSeen > 1e9], [{ ...problem, total: 2 }, [], true]);
+  assert.equal((await api('owner-problem', { id }, learner.cookie)).status, 404);
+  assert.equal((await api('owner-problem', { id }, owner.cookie)).status, 200);
+  assert.deepEqual(await problems(), []);
+  // One visitor cannot flood the list, and reports never use up sign-in attempts.
+  for (let sent = 0; sent < 40; sent++) assert.equal((await api('problem', { page: '/', message: `Problem ${sent}` })).status, 200);
+  assert.ok((await problems()).length <= 20);
+  assert.equal((await api('login', { username: 'learner', password })).status, 200);
+});
+
+test('The owner dashboard opens before the error table has been added', async t => {
+  const { database, api } = await site(t);
+  const owner = await addOwner({ database, api });
+  await database.execute('DROP TABLE site_problems');
+  const report = await api('owner', undefined, owner.cookie);
+  assert.deepEqual([report.status, report.data.problems], [200, null]);
+});
+
+test('A backup holds everything, and restores into an empty database only', async t => {
+  const { database, api } = await site(t);
+  const folder = await mkdtemp(joinPath(tmpdir(), 'lab-backup-'));
+  t.after(() => rm(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  await addOwner({ database, api });
+  const learner = await api('signup', { username: 'learner', password });
+  await api('profile', { displayName: 'Zoë 🐍', birthDate: '' }, learner.cookie);
+  await api('save', { activity: '1:ex-1', draft: 'print("hi")\n', status: 'passed' }, learner.cookie);
+  await api('help', { activity: '1:ex-1', message: 'Help' }, learner.cookie);
+  await database.batch(Array.from({ length: 450 }, (_, index) => ({ sql: "INSERT INTO account_events(user_id,kind,occurred_at) VALUES (2,'login',?)", args: [index] })), 'write');
+
+  const file = joinPath(folder, 'copies', 'copy.sqlite3');
+  const counts = await backUp(database, file);
+  assert.deepEqual([counts.users, counts.work, counts.help_requests, counts.sessions], [2, 1, 1, undefined]);
+  assert.ok(counts.account_events > 450);
+  await assert.rejects(backUp(database, file), /already exists/);
+  await assert.rejects(restore(file, database), /already has data/);
+  await assert.rejects(restore(joinPath(folder, 'missing.sqlite3'), database), /no file/);
+
+  const fresh = openDatabase(configured);
+  t.after(() => fresh.close());
+  assert.deepEqual(await restore(file, fresh), counts);
+  const restored = apiClient(createApi(configured, () => fresh));
+  const { cookie, status } = await restored('login', { username: 'learner', password });
+  assert.equal(status, 200, 'the same password still works');
+  const { user, work } = (await restored('me', undefined, cookie)).data;
+  assert.deepEqual([user.displayName, work['1:ex-1'].draft, work['1:ex-1'].status], ['Zoë 🐍', 'print("hi")\n', 'passed']);
+
+  // A copy that cannot be complete leaves no file behind.
+  await database.execute('CREATE TABLE from_the_future (id INTEGER PRIMARY KEY)');
+  const second = joinPath(folder, 'second.sqlite3');
+  await assert.rejects(backUp(database, second), /does not know: from_the_future/);
+  await assert.rejects(stat(second));
 });

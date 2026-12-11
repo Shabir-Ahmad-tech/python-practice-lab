@@ -773,6 +773,10 @@ footer > div {
   border-radius: 12px;
   background: #edf2e8;
 }
+.owner-problems {
+  margin-bottom: 1.1rem;
+  border-color: #e6cabb;
+}
 .danger-zone {
   margin: 1.4rem 0 0;
   padding: 0.9rem 1.1rem;

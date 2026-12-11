@@ -406,6 +406,26 @@ class LearningApiTest(unittest.TestCase):
             for table in tables:
                 self.assertEqual(db.execute(f'SELECT count(*) FROM {table} WHERE user_id <> (SELECT id FROM users)').fetchone()[0], 0, table)
 
+    def test_broken_pages_are_reported_to_the_owner(self):
+        self.sign_in(self.owner)
+        self.sign_up(self.learner)
+        problem = {'page': '/lesson/3', 'message': 'TypeError: x is not a function', 'browser': 'Safari 26 on Mac'}
+        for client in (self.learner, self.peer):
+            self.assertEqual(self.api(client, 'problem', problem)[0], 200)
+        self.assertEqual(self.api(self.peer, 'problem', {'page': 'x', 'message': 'x'})[0], 400)
+        found, = self.api(self.owner, 'owner')[1]['problems']
+        self.assertEqual({key: found[key] for key in problem} | {'total': found['total']}, problem | {'total': 2})
+        self.assertEqual(self.api(self.learner, 'owner-problem', {'id': found['id']})[0], 404)
+        self.assertEqual(self.api(self.owner, 'owner-problem', {'id': found['id']})[0], 200)
+        self.assertEqual(self.api(self.owner, 'owner')[1]['problems'], [])
+
+    def test_pages_carry_the_safety_headers_of_the_hosted_site(self):
+        with self.peer.open(self.base + '/') as page, self.peer.open(self.base + '/runner.html') as runner:
+            self.assertIn("frame-ancestors 'none'", page.headers['Content-Security-Policy'])
+            self.assertEqual(page.headers['X-Frame-Options'], 'DENY')
+            self.assertIn("worker-src blob:", runner.headers['Content-Security-Policy'])
+            self.assertIsNone(runner.headers['X-Frame-Options'])
+
     def test_help_requests_and_hard_exercises_reach_the_owner_only(self):
         self.assertEqual(self.api(self.learner, 'help', {'activity': '1:ex-1', 'message': 'hi'})[0], 401)
         self.sign_up(self.learner)

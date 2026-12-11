@@ -1,0 +1,32 @@
+# Runs every test on each change, so a broken version is noticed before learners see it.
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - name: Hosted server
+        run: npm test
+      - name: Local server and course
+        run: python -B -m unittest discover -s tests
+      - name: The whole site in Chrome
+        run: |
+          pip install playwright==1.*
+          python -B tests/browser_check.py

@@ -2,6 +2,7 @@
 
 import { activityOf } from './catalog.js';
 import { cleanError, explainError } from './errors.js';
+import { report } from './problems.js';
 import { passed } from './progress.js';
 import { execute } from './python.js';
 import { api, user } from './session.js';
@@ -75,6 +76,7 @@ export async function runInto(output, request, box) {
     const result = await execute(request);
     if (!output.isConnected) return null;
     if (result.startup) {
+      report('Python could not load');
       output.dataset.result = 'fail';
       output.textContent = 'Python could not load. Check your connection and try again.';
       return null;

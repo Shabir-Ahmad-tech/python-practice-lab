@@ -45,6 +45,7 @@ function drawReport(data, notice) {
       ${metric('Total sign-ins', data.totalSignIns)}
       ${metric('Average course progress', average + '%', 'Lessons complete per learner')}
       ${metric('Certificates issued', data.certificatesIssued)}</dl>
+    ${problemSection(data.problems)}
     ${helpSection(data)}
     <div class="owner-report-grid">
       <section class="panel account-panel-section" aria-labelledby="owner-activity-title">
@@ -84,6 +85,7 @@ function drawReport(data, notice) {
   </section>`);
   bindReport(data);
   bind('#refresh-owner', 'click', () => showOwner());
+  bindProblems();
 }
 
 function bindReport(data) {
@@ -311,6 +313,25 @@ function helpRequestMarkup(request) {
     <p class="owner-report-note">@${escape(request.username)} · ${escape(formatDate(request.createdAt))} · ${exerciseLink(request.activity, ' in ')}</p>
     ${request.code ? `<details class="hint"><summary>Show their code</summary><pre class="code-view"><code>${escape(request.code)}</code></pre></details>` : ''}
     <button type="button" class="button" data-resolve="${escape(request.id)}">Mark as done</button></li>`;
+}
+
+// Pages that broke for a visitor. Nothing is shown while everything works.
+function problemSection(problems) {
+  if (!problems) return '<p class="banner" role="status">Error alerts are not switched on yet. Run <code>npm run db:setup</code> once to add them.</p>';
+  if (!problems.length) return '';
+  return `<section class="panel account-panel-section owner-problems" aria-labelledby="owner-problems-title"><h2 id="owner-problems-title">Pages with errors</h2>
+    <p class="owner-report-note">Something on these pages broke for a visitor. Send the details to whoever looks after the code.</p>
+    <ul class="owner-help">${problems.map(problem => `<li data-problem="${escape(problem.id)}"><p class="help-message">${escape(problem.message)}</p>
+      <p class="owner-report-note">${problem.page === '/' ? 'Home page' : escape(problem.page)} · ${escape(problem.total)} ${problem.total === 1 ? 'time' : 'times'} · last on ${escape(formatDate(problem.lastSeen))} · ${escape(problem.browser)}</p>
+      <button type="button" class="button" data-fixed="${escape(problem.id)}">Mark as fixed</button></li>`).join('')}</ul><p class="banner" role="status" id="owner-problem-status"></p></section>`;
+}
+
+function bindProblems() {
+  main.querySelectorAll('[data-fixed]').forEach(button => button.addEventListener('click', () => void busy(button, main.querySelector('#owner-problem-status'), async () => {
+    await api('owner-problem', { id: Number(button.dataset.fixed) });
+    button.closest('li').remove();
+    if (!main.querySelector('[data-problem]')) main.querySelector('.owner-problems')?.remove();
+  })));
 }
 
 function helpSection(data) {

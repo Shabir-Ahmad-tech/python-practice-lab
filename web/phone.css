@@ -1,0 +1,128 @@
+/* Small and touch screens only (see the media query in index.html). Loaded last, so it wins. */
+
+/* Anything tapped is at least 40 pixels tall. */
+.top nav a {
+  min-height: 40px;
+}
+.hint summary,
+.danger-zone summary,
+.dashboard summary {
+  min-height: 40px;
+  padding-block: 8px;
+}
+.back,
+.auth-switch a,
+.text-button,
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+.icon-button {
+  width: 40px;
+  height: 40px;
+}
+
+/* An iPhone zooms the whole page when a field with smaller letters is tapped. */
+input:not([type="checkbox"], [type="radio"], [type="range"]),
+select,
+textarea,
+.code-panel textarea.editor,
+.code-panel .cm-editor,
+.goal-picker select,
+.dashboard select,
+.dashboard input {
+  font-size: 16px;
+}
+.goal-picker select,
+.dashboard select {
+  min-height: 40px;
+}
+
+@media (max-width: 660px) {
+  .top nav {
+    column-gap: 16px;
+  }
+  .home-hero,
+  .path-header,
+  .lesson-grid,
+  .home-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-hero {
+    gap: 22px;
+    border-radius: 20px;
+  }
+  .dashboard label,
+  .dashboard select,
+  .dashboard input,
+  .goal-picker select {
+    min-width: 0;
+    max-width: 100%;
+  }
+  h1,
+  h2 {
+    overflow-wrap: anywhere;
+  }
+  .home-hero h1 {
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+  .hero-actions > * {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .order-list,
+  .choice-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .order-list li > code {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding-block: 6px;
+  }
+  .code-panel .cm-editor,
+  .code-panel textarea.editor {
+    min-height: 220px;
+  }
+  /* The step counter sits beside the slider, where it has room. */
+  .step-bar .button {
+    flex: 1 1 auto;
+  }
+  .step-bar input {
+    flex: 1 1 60%;
+  }
+  .step-bar .step-count {
+    order: 2;
+    flex: none;
+  }
+}
+@media (max-width: 440px) {
+  .top-inner {
+    row-gap: 0;
+    padding-block: 0.5rem 0.2rem;
+  }
+  .top nav {
+    flex-wrap: wrap;
+    column-gap: 14px;
+  }
+  .top nav:has(#owner-link) {
+    column-gap: 9px;
+  }
+  /* The picture is enough next to the name of the page. */
+  .top nav:has(#owner-link) #account-link .account-avatar {
+    display: none;
+  }
+  .dashboard-identity {
+    align-items: flex-start;
+  }
+  .dashboard-identity h1,
+  .owner-dialog-header h2 {
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+  .owner-dialog-header .account-avatar {
+    display: none;
+  }
+}

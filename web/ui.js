@@ -1,5 +1,7 @@
 // Small helpers for drawing pages. Anything a person typed goes through escape() or inline().
 
+import { report } from './problems.js';
+
 export const main = document.querySelector('#main');
 
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -17,7 +19,11 @@ export function show(html) {
 }
 
 export const showLoading = text => show(`<p class="loading" role="status">${escape(text)}</p>`);
-export const showError = (error, back = '') => show(`${back}<p role="alert">${escape(error.message)}</p>`);
+// An error without a status is a mistake in the code, so the owner hears about it.
+export function showError(error, back = '') {
+  if (error.status === undefined) report(`${error.name}: ${error.message}`);
+  show(`${back}<p role="alert">${escape(error.message)}</p>`);
+}
 
 export function bind(selector, event, handler) {
   main.querySelector(selector)?.addEventListener(event, handler);

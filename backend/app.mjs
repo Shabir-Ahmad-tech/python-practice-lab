@@ -18,6 +18,7 @@ const routes = {
   'POST signup': ['visitor', accounts.signup],
   'POST recover': ['visitor', accounts.recover],
   'POST logout': ['visitor', accounts.logout],
+  'POST problem': ['visitor', learning.reportProblem],
 
   'POST profile': ['member', accounts.saveProfile],
   'POST avatar': ['member', accounts.saveAvatar],
@@ -36,6 +37,7 @@ const routes = {
   'POST owner-reset': ['owner', owner.createResetLink],
   'POST owner-delete': ['owner', owner.deleteLearner],
   'POST owner-resolve': ['owner', owner.resolveHelp],
+  'POST owner-problem': ['owner', owner.resolveProblem],
 };
 
 async function answer(action, request, params, db) {

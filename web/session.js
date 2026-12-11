@@ -1,5 +1,7 @@
 // Who is signed in, their saved work, and every request to the server.
 
+import { report } from './problems.js';
+
 const guestKey = 'python-practice-lab-guest-v2';
 const visitorKey = 'python-practice-lab-visitor';
 
@@ -39,6 +41,7 @@ export async function api(path, body) {
       setAccount(null, guest);
       dispatchEvent(new Event('session-ended'));
     }
+    if (response.status >= 500 && path !== 'problem') report(`The server answered ${path.split('?')[0]} with error ${response.status}`);
     throw error;
   }
   return data;

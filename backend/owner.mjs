@@ -9,8 +9,8 @@ const trendFields = { login: 'signIns', signup: 'newLearners', completion: 'comp
 export async function getReport({ db }) {
   const now = epoch();
   const start = (Math.floor(now / daySeconds) - trendDays + 1) * daySeconds;
-  // Sent together, so a distant database costs one wait instead of six.
-  const [accounts, passed, events, study, struggles, helpRequests] = await Promise.all([
+  // Sent together, so a distant database costs one wait instead of seven.
+  const [accounts, passed, events, study, struggles, helpRequests, problems] = await Promise.all([
     db.all(`SELECT users.id, users.username,
         COALESCE(p.display_name, '') AS displayName, COALESCE(p.last_login, 0) AS lastLogin, COALESCE(p.sign_ins, 0) AS signIns,
         EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = users.id AND s.expires > ?) AS signedIn,
@@ -34,13 +34,15 @@ export async function getReport({ db }) {
     db.all(`SELECT h.id, users.username, h.activity, h.message, h.code, h.created_at AS createdAt
       FROM help_requests h JOIN users ON users.id = h.user_id
       WHERE h.resolved = 0 AND users.admin = 0 ORDER BY h.created_at DESC, h.id DESC LIMIT 50`),
+    // null until `npm run db:setup` has added this table, so the rest of the dashboard still opens.
+    db.all('SELECT id, page, message, browser, total, last_seen AS lastSeen FROM site_problems ORDER BY last_seen DESC, id DESC LIMIT 30').catch(() => null),
   ]);
   const { learners, lessons } = progress(accounts, passed);
   const count = field => learners.filter(learner => learner[field]).length;
   return json({
     totalAccounts: learners.length, signedInAccounts: count('signedIn'), activeThisWeek: count('active'),
     totalSignIns: learners.reduce((total, learner) => total + learner.signIns, 0), certificatesIssued: count('certified'),
-    learners, lessons, trend: trend(start, events, study), struggles, helpRequests,
+    learners, lessons, trend: trend(start, events, study), struggles, helpRequests, problems,
   });
 }
 
@@ -113,5 +115,12 @@ export async function createResetLink(context) {
 export async function resolveHelp({ db, data }) {
   if (!Number.isInteger(data.id)) throw new RequestError(400, 'Choose a help request.');
   await db.run('UPDATE help_requests SET resolved = 1 WHERE id = ?', data.id);
+  return json({ ok: true });
+}
+
+// A fixed problem is deleted. If it happens again, it comes back.
+export async function resolveProblem({ db, data }) {
+  if (!Number.isInteger(data.id)) throw new RequestError(400, 'Choose a problem.');
+  await db.run('DELETE FROM site_problems WHERE id = ?', data.id);
   return json({ ok: true });
 }

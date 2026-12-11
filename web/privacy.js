@@ -29,7 +29,8 @@ const sections = [
     <li><strong>Google Fonts</strong> supplies the lettering, and <strong>jsDelivr</strong> supplies Python itself. Your browser fetches these directly, so those companies receive your internet address, as any website you visit does. They don’t receive your account or your code.</li></ul>
     <p>The website and its database are in South Korea and Japan, so your information may be kept outside your country. Your Python code runs inside your own browser.</p>`],
   ['Keeping accounts safe', `
-    <p>To stop people guessing passwords, we count sign-in attempts. For that we keep a scrambled form of your internet address for a short time. It is deleted the next time anyone signs in after the ten-minute count has ended.</p>`],
+    <p>To stop people guessing passwords, we count sign-in attempts. For that we keep a scrambled form of your internet address for a short time. It is deleted the next time anyone signs in after the ten-minute count has ended.</p>
+    <p>If a page breaks, the site records the error, the page, and the type of browser, so it can be fixed. It doesn’t record who you are. These reports are limited with the same short count.</p>`],
   ['How long we keep it, and how to delete it', `
     <p>We keep your account until you delete it. To do that, open <a href="#account">My account</a> and choose <strong>Delete my account</strong> at the bottom. Everything listed above is erased straight away. Copies in database backups can remain for a while until those backups expire.</p>
     <p>You can see and change your name, picture, and date of birth in <a href="#account">My account</a> at any time.</p>`],

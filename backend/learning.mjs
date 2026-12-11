@@ -5,7 +5,7 @@ import {
 } from './course.mjs';
 import { statement } from './database.mjs';
 import { daySeconds, epoch, json, notFound, publicJson, RequestError, sessionCookie, utcDay } from './http.mjs';
-import { randomToken } from './security.mjs';
+import { mayReport, randomToken } from './security.mjs';
 
 const ok = { ok: true };
 const helpRequestsPerDay = 20;
@@ -157,4 +157,19 @@ export async function issueCertificate({ db, user }) {
     SELECT id, ?, COALESCE(NULLIF(p.display_name,''), username), ? FROM users LEFT JOIN learner_profiles p ON p.user_id = id
     WHERE id = ? ON CONFLICT(user_id) DO NOTHING`, 'PPL-' + randomToken(8).toUpperCase(), epoch(), user.id);
   return json(await certificateStatus(db, user));
+}
+
+// ---------- pages that broke ----------
+const maxProblems = 200;   // different ones; the same problem only adds to its count
+export async function reportProblem({ db, request, data }) {
+  const text = (value, length) => typeof value === 'string' ? value.trim().slice(0, length) : '';
+  const [page, message, browser] = [text(data.page, 60), text(data.message, 300), text(data.browser, 60)];
+  if (!message || !/^\/[a-z0-9/-]*$/.test(page)) throw new RequestError(400, 'Describe the problem.');
+  if (await mayReport(db, request)) {
+    await db.run(`INSERT INTO site_problems(page,message,browser,last_seen) SELECT ?,?,?,?
+      WHERE (SELECT COUNT(*) FROM site_problems) < ${maxProblems} OR EXISTS (SELECT 1 FROM site_problems WHERE page = ? AND message = ?)
+      ON CONFLICT(page,message) DO UPDATE SET total = total + 1, browser = excluded.browser, last_seen = excluded.last_seen`,
+    page, message, browser, epoch(), page, message);
+  }
+  return json({ ok: true });
 }
