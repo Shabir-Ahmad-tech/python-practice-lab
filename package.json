@@ -7,7 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "build:curriculum": "node curriculum/build.mjs",
+    "build:curriculum": "python -B curriculum/author/build.py",
     "db:setup": "node --env-file-if-exists=.env.local vercel/init_db.mjs",
     "test:vercel": "node --test vercel/api.test.mjs"
   },

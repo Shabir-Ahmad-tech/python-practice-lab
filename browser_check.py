@@ -1,6 +1,7 @@
 ﻿"""Browser smoke check. Requires Playwright and Chrome."""
 
 import argparse
+import json
 import threading
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,6 +10,9 @@ from playwright.sync_api import expect, sync_playwright
 
 from server import make_server, provision_admin
 
+CURRICULUM = Path(__file__).resolve().parent / 'curriculum'
+CATALOG = json.loads((CURRICULUM / 'catalog.json').read_text(encoding='utf-8'))
+LESSONS = json.loads((CURRICULUM / 'lessons.json').read_text(encoding='utf-8'))
 PASSWORD = 'browser-test-password'
 
 
@@ -23,24 +27,46 @@ def auth(page, username, create=False):
     expect(page.get_by_role('link', name='My account', exact=True)).to_be_visible()
 
 
-def check(page, base, skip_python, screenshots):
-    page.goto(base + '/#course', wait_until='domcontentloaded')
-    expect(page.locator('.day')).to_have_count(48)
-    expect(page.locator('.day-locked')).to_have_count(45)
-    expect(page.locator('a[href^="#guided/"], a[href^="#sheets"]')).to_have_count(0)
-    page.get_by_role('button', name='Step').click()
-    expect(page.locator('#hero-state')).to_contain_text('total = 2')
-    page.get_by_role('link', name='Start day 1').click()
-    expect(page.locator('.book-reading')).to_be_visible()
-    expect(page.locator('.book-workbench')).to_be_visible()
-    page.get_by_role('link', name='Practice this topic').click()
-    expect(page.locator('#book-reading-title')).to_have_text('Your task')
+def answer_placement(page, base, known_chapters):
+    """Answer correctly for the first chapters only; the rest stay on “I don’t know”."""
+    page.goto(base + '/#home', wait_until='domcontentloaded')   # leave an earlier result first
+    page.goto(base + '/#placement', wait_until='domcontentloaded')
+    expect(page.locator('#placement-form fieldset')).to_have_count(len(CATALOG['placement']))
+    for index, question in enumerate(CATALOG['placement']):
+        if question['chapter'] <= known_chapters:
+            page.locator(f'[name=p{index}][value="{question["correct"]}"]').check()
+    page.get_by_role('button', name='See my result').click()
 
-    page.goto(base + '/#day/4/learn', wait_until='domcontentloaded')
+
+def check(page, base, skip_python, screenshots):
+    fundamentals = CATALOG['paths'][0]
+    lessons = {lesson['day']: lesson for lesson in CATALOG['lessons']}
+    first_of = {chapter['number']: lessons[chapter['lessons'][0]] for chapter in CATALOG['chapters']}
+    locked = next(lesson for lesson in CATALOG['lessons'] if not lesson['free'])
+
+    page.goto(base + '/#home', wait_until='domcontentloaded')
+    expect(page.locator('.path-card')).to_have_count(len(CATALOG['paths']))
+    page.goto(base + '/#path/fundamentals', wait_until='domcontentloaded')
+    expect(page.locator('.chapter-card')).to_have_count(len(fundamentals['chapters']) + 1)
+    expect(page.locator('.lesson-row.locked').first).to_be_visible()
+
+    page.goto(base + f'/#lesson/{locked["day"]}', wait_until='domcontentloaded')
     expect(page.locator('#auth')).to_be_visible()
-    expect(page.locator('.book-reading')).to_have_count(0)
+    expect(page.locator('.learn-panel')).to_have_count(0)
     auth(page, 'sample-learner', create=True)
-    expect(page.locator('.book .eyebrow')).to_contain_text('Day 04')
+
+    answer_placement(page, base, 0)
+    expect(page.get_by_role('heading', name='Start from the beginning')).to_be_visible()
+    answer_placement(page, base, 3)
+    expect(page.get_by_role('heading', name='You can skip 3 chapters')).to_be_visible()
+    if screenshots:
+        page.screenshot(path=str(screenshots / 'placement-result.png'))
+    expect(page.get_by_role('link', name='Start with')).to_have_attribute('href', f'#lesson/{first_of[4]["day"]}')
+    page.wait_for_timeout(1500)   # the learner record is saved in the background
+    page.goto(base + '/#path/fundamentals', wait_until='domcontentloaded')
+    page.reload(wait_until='domcontentloaded')
+    expect(page.locator('.tested-out')).to_have_count(3)
+
     page.goto(base + '/#account', wait_until='domcontentloaded')
     page.get_by_label('Display name').fill('Sample Learner')
     page.locator('[name=birthDate]').fill('2001-02-03')
@@ -50,28 +76,31 @@ def check(page, base, skip_python, screenshots):
     if screenshots:
         page.screenshot(path=str(screenshots / 'learner-dashboard.png'))
 
-    page.goto(base + '/#day/1/practice/practice', wait_until='domcontentloaded')
-    editor = page.get_by_role('textbox', name='Python code')
-    editor.fill('print(42)')
+    lesson, card, solution = next(
+        (day, index, item['solution']) for day, record in LESSONS.items()
+        for index, item in enumerate(record['lesson']['cards']) if item['type'] == 'code')
+    page.goto(base + f'/#lesson/{lesson}/{card}', wait_until='domcontentloaded')
+    page.locator('#code').fill(solution)
     if not skip_python:
-        page.get_by_role('button', name='Check answer').click()
-        expect(page.locator('#output')).to_contain_text('Passed', timeout=90000)
-    else:
-        page.get_by_role('button', name='Save draft').click()
-        expect(page.locator('#message')).to_have_text('Draft saved.')
-    page.reload(wait_until='domcontentloaded')
-    expect(editor).to_have_value('print(42)')
+        page.get_by_role('button', name='Check my work').click()
+        expect(page.locator('#output')).to_have_attribute('data-result', 'pass', timeout=90000)
+        page.goto(base + '/#lesson/1/0', wait_until='domcontentloaded')
+        page.locator('#steps').click()
+        expect(page.locator('.step-count')).to_be_visible(timeout=30000)
 
     page.goto(base + '/#certificate', wait_until='domcontentloaded')
     expect(page.get_by_role('heading', name='Certificate progress')).to_be_visible()
     expect(page.get_by_role('button', name='Get my certificate')).to_have_count(0)
-    page.goto(base + '/#day/48/practice/project', wait_until='domcontentloaded')
-    expect(page.locator('.book-position')).to_have_text('Final project')
     for width in (1024, 768, 390):
         page.set_viewport_size({'width': width, 'height': 844})
-        page.goto(base + '/#account', wait_until='domcontentloaded')
-        expect(page.locator('#profile')).to_be_visible()
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Horizontal overflow at {width}px'
+        for route in ('home', 'path/fundamentals', f'lesson/{lesson}/{card}', 'quiz/1', 'cheatsheet/1', 'placement', 'account'):
+            page.goto(base + '/#' + route, wait_until='domcontentloaded')
+            expect(page.locator('main h1, main h2').first).to_be_visible()
+            page.wait_for_timeout(200)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Horizontal overflow at {width}px on {route}'
+            if screenshots and width != 768:
+                page.screenshot(path=str(screenshots / f'{width}-{route.replace("/", "-")}.png'), full_page=True)
+    expect(page.locator('#profile')).to_be_visible()
     page.get_by_role('button', name='Sign out').click()
     expect(page.locator('#auth')).to_be_visible()
 
@@ -84,8 +113,9 @@ def check_owner(page, base):
     expect(page.get_by_text('2001-02-03')).to_have_count(0)
     page.locator('#owner-trend-metric').select_option('signIns')
     expect(page.locator('.owner-trend-summary')).to_contain_text('Sign-ins')
-    page.locator('#owner-lesson-stage').select_option('0')
-    expect(page.locator('#owner-lesson-rows tr')).to_have_count(6)
+    page.locator('#owner-lesson-stage').select_option('fundamentals')
+    expect(page.locator('#owner-lesson-rows tr')).to_have_count(
+        sum(lesson['path'] == 'fundamentals' for lesson in CATALOG['lessons']))
     page.locator('#owner-learner-search').fill('sample-learner')
     page.locator('[data-owner-learner="sample-learner"]').click()
     expect(page.get_by_role('dialog')).to_contain_text('Lesson-by-lesson progress')

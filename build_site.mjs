@@ -4,8 +4,8 @@ const assets = {};
 const files = {
   '/': ['index.html', 'text/html'], '/style.css': ['style.css', 'text/css'],
   '/app.js': ['app.js', 'application/javascript'],
-  '/learning.css': ['learning.css', 'text/css'], '/lesson-reader.js': ['lesson-reader.js', 'application/javascript'],
-  '/quiz.js': ['quiz.js', 'application/javascript'],
+  '/learning.css': ['learning.css', 'text/css'], '/course.css': ['course.css', 'text/css'],
+  '/course.js': ['course.js', 'application/javascript'], '/stepper.js': ['stepper.js', 'application/javascript'],
   '/runner.html': ['runner.html', 'text/html'], '/runner.js': ['runner.js', 'application/javascript'],
   '/python-worker.js': ['python-worker.js', 'application/javascript'],
 };
@@ -17,9 +17,7 @@ const workerSource = await readFile(new URL('./site_worker.mjs', import.meta.url
 const worker = workerSource.replace(/^export function createSiteWorker\(/m, 'function createSiteWorker(');
 const catalog = JSON.parse(await readFile(new URL('./curriculum/catalog.json', import.meta.url), 'utf8'));
 const lessons = JSON.parse(await readFile(new URL('./curriculum/lessons.json', import.meta.url), 'utf8'));
-const quizParts = await Promise.all([1, 2, 3, 4].map(async part =>
-  JSON.parse(await readFile(new URL(`./curriculum/quizzes-${part}.json`, import.meta.url), 'utf8'))));
-const quizzes = Object.assign({}, ...quizParts);
+const quizzes = JSON.parse(await readFile(new URL('./curriculum/quizzes.json', import.meta.url), 'utf8'));
 await mkdir(output, { recursive: true });
 await writeFile(new URL('index.js', output), `const ASSETS = ${JSON.stringify(assets)};\n${worker}\nexport default createSiteWorker(${JSON.stringify(catalog)}, ASSETS, 'CF-Connecting-IP', ${JSON.stringify(lessons)}, ${JSON.stringify(quizzes)});\n`);
 console.log(`Packaged ${Object.keys(assets).length} public assets and the learning API.`);

@@ -1,0 +1,3337 @@
+{
+ "101": {
+  "free": true,
+  "questions": [
+   {
+    "question": "Which line prints the text Hi?",
+    "choices": [
+     "print(Hi)",
+     "Print(\"Hi\")",
+     "print(\"Hi\")",
+     "print \"Hi\""
+    ],
+    "correct": 2,
+    "explanation": "Text needs quotes, and print is lower case with parentheses."
+   },
+   {
+    "question": "What does a line starting with # do?",
+    "choices": [
+     "Nothing; it is a comment for readers",
+     "Prints a heading",
+     "Stops the program",
+     "Creates a variable"
+    ],
+    "correct": 0,
+    "explanation": "Python ignores comments."
+   },
+   {
+    "question": "What is the value of 7 // 2?",
+    "choices": [
+     "1",
+     "4",
+     "3.5",
+     "3"
+    ],
+    "correct": 3,
+    "explanation": "// divides and drops the remainder."
+   },
+   {
+    "question": "What does this code print?\n\nprint(15 / 2)",
+    "choices": [
+     "8",
+     "7.5",
+     "7.0",
+     "7"
+    ],
+    "correct": 1,
+    "explanation": "/ always produces a float."
+   },
+   {
+    "question": "What does this code print?\n\nx = 5\nx += 6\nprint(x)",
+    "choices": [
+     "5",
+     "11",
+     "10",
+     "12"
+    ],
+    "correct": 1,
+    "explanation": "x is 5, then 5 + 6 is 11."
+   },
+   {
+    "question": "Which expression is 9?",
+    "choices": [
+     "3 ^ 2",
+     "3 // 2",
+     "3 * 2",
+     "3 ** 2"
+    ],
+    "correct": 3,
+    "explanation": "** raises to a power."
+   },
+   {
+    "question": "What does this code print?\n\ntotal = 12\nprint(f\"Total: {total}\")",
+    "choices": [
+     "Total: {total}",
+     "f\"Total: 12\"",
+     "Total: 12",
+     "Total: total"
+    ],
+    "correct": 2,
+    "explanation": "An f-string fills each brace with its value."
+   },
+   {
+    "question": "Why does \"Age: \" + 30 fail?",
+    "choices": [
+     "A string and an int cannot be joined with +",
+     "print is missing",
+     "Ages must be floats",
+     "The colon is not allowed"
+    ],
+    "correct": 0,
+    "explanation": "Convert with str(30) or use an f-string."
+   },
+   {
+    "question": "What does this code print?\n\nprint(20 % 6)",
+    "choices": [
+     "2",
+     "6",
+     "1",
+     "0"
+    ],
+    "correct": 0,
+    "explanation": "20 % 6 is the remainder of 20 divided by 6: 20 = 3 * 6 + 2."
+   },
+   {
+    "question": "What does this code print?\n\nprint(int(\"5\") + 10)",
+    "choices": [
+     "510",
+     "TypeError",
+     "15",
+     "5 10"
+    ],
+    "correct": 2,
+    "explanation": "int() converts the text to a number before adding."
+   }
+  ]
+ },
+ "102": {
+  "free": true,
+  "questions": [
+   {
+    "question": "What is \"python\"[0]?",
+    "choices": [
+     "\"python\"",
+     "\"p\"",
+     "\"y\"",
+     "An error"
+    ],
+    "correct": 1,
+    "explanation": "Indexing starts at 0."
+   },
+   {
+    "question": "What is \"python\"[-1]?",
+    "choices": [
+     "\"n\"",
+     "\"p\"",
+     "\"o\"",
+     "An error"
+    ],
+    "correct": 0,
+    "explanation": "Negative indexes count from the end."
+   },
+   {
+    "question": "What does this code print?\n\nprint(\"  ada \".strip().title())",
+    "choices": [
+     "ADA",
+     "ada",
+     " ada ",
+     "Ada"
+    ],
+    "correct": 3,
+    "explanation": "strip removes spaces; title capitalizes the first letter of each word."
+   },
+   {
+    "question": "What does this code print?\n\nprint(\"a,b,c\".split(\",\"))",
+    "choices": [
+     "a b c",
+     "abc",
+     "['a', 'b', 'c']",
+     "['a,b,c']"
+    ],
+    "correct": 2,
+    "explanation": "split(\",\") returns a list of the pieces."
+   },
+   {
+    "question": "What does this code print?\n\nprint(\"-\".join([\"a\", \"b\", \"c\"]))",
+    "choices": [
+     "['a', 'b', 'c']",
+     "a-b-c",
+     "abc",
+     "-a-b-c"
+    ],
+    "correct": 1,
+    "explanation": "join puts the separator between items."
+   },
+   {
+    "question": "What does \"abc\".find(\"z\") return?",
+    "choices": [
+     "None",
+     "0",
+     "An error",
+     "-1"
+    ],
+    "correct": 3,
+    "explanation": "find returns -1 when the text is missing."
+   },
+   {
+    "question": "What does this code print?\n\nprint(\"banana\".count(\"a\"))",
+    "choices": [
+     "3",
+     "1",
+     "4",
+     "2"
+    ],
+    "correct": 0,
+    "explanation": "count finds three non-overlapping \"a\" characters."
+   },
+   {
+    "question": "Strings are immutable. What does that mean?",
+    "choices": [
+     "Strings cannot be sliced",
+     "Strings cannot contain numbers",
+     "Methods return new strings instead of changing the original",
+     "Strings cannot be printed"
+    ],
+    "correct": 2,
+    "explanation": "Assign the result to keep it."
+   },
+   {
+    "question": "What does this code print?\n\nprint(f\"{0.4567:.1%}\")",
+    "choices": [
+     "45.7%",
+     "45.70%",
+     "46%",
+     "0.457"
+    ],
+    "correct": 0,
+    "explanation": ":.1% multiplies by 100 and keeps one decimal."
+   },
+   {
+    "question": "What does this code print?\n\nprint(\"hello\"[::-1])",
+    "choices": [
+     "hello",
+     "ohell",
+     "h",
+     "olleh"
+    ],
+    "correct": 3,
+    "explanation": "A step of -1 walks the string backwards."
+   }
+  ]
+ },
+ "103": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What does 5 == 5.0 evaluate to?",
+    "choices": [
+     "True",
+     "5",
+     "False",
+     "An error"
+    ],
+    "correct": 0,
+    "explanation": "Equal numbers compare equal even when one is a float."
+   },
+   {
+    "question": "Which operator means \"not equal\"?",
+    "choices": [
+     "<>",
+     "!=",
+     "=!",
+     "=/="
+    ],
+    "correct": 1,
+    "explanation": "Python uses !=."
+   },
+   {
+    "question": "What does this code print?\n\nscore = 85\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelse:\n    print(\"C\")",
+    "choices": [
+     "A",
+     "A\nB",
+     "C",
+     "B"
+    ],
+    "correct": 3,
+    "explanation": "Only the first true branch runs: 85 >= 80."
+   },
+   {
+    "question": "What does this code print?\n\nprint(3 > 2 and 2 > 3)",
+    "choices": [
+     "True",
+     "None",
+     "False",
+     "An error"
+    ],
+    "correct": 2,
+    "explanation": "and needs both sides to be true."
+   },
+   {
+    "question": "Which value is falsy?",
+    "choices": [
+     "\" \"",
+     "\"False\"",
+     "\"\"",
+     "[0]"
+    ],
+    "correct": 2,
+    "explanation": "Only the empty string is falsy; the others contain something."
+   },
+   {
+    "question": "What does this code print?\n\nn = 7\nprint(\"even\" if n % 2 == 0 else \"odd\")",
+    "choices": [
+     "7",
+     "even",
+     "True",
+     "odd"
+    ],
+    "correct": 3,
+    "explanation": "A conditional expression picks the value after else when the condition is false."
+   },
+   {
+    "question": "Why must else-if branches be ordered carefully?",
+    "choices": [
+     "else must come first",
+     "Python runs only the first true branch",
+     "elif cannot use >=",
+     "Python runs every true branch"
+    ],
+    "correct": 1,
+    "explanation": "Put the most specific or highest threshold first."
+   },
+   {
+    "question": "What does this code print?\n\nx = 0\nprint(\"unsafe\" if x != 0 and 10 / x > 1 else \"safe\")",
+    "choices": [
+     "safe",
+     "False",
+     "ZeroDivisionError",
+     "unsafe"
+    ],
+    "correct": 0,
+    "explanation": "and short-circuits, so 10 / 0 never runs."
+   },
+   {
+    "question": "What does this code print?\n\nday = \"sat\"\nmatch day:\n    case \"sat\" | \"sun\":\n        print(\"weekend\")\n    case _:\n        print(\"weekday\")",
+    "choices": [
+     "unknown",
+     "weekend",
+     "weekday",
+     "sat"
+    ],
+    "correct": 1,
+    "explanation": "The | pattern matches either value."
+   },
+   {
+    "question": "What does not (True and False) evaluate to?",
+    "choices": [
+     "False",
+     "An error",
+     "None",
+     "True"
+    ],
+    "correct": 3,
+    "explanation": "True and False is False; not flips it."
+   }
+  ]
+ },
+ "104": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What is [\"a\", \"b\", \"c\"][1]?",
+    "choices": [
+     "\"c\"",
+     "\"b\"",
+     "An error",
+     "\"a\""
+    ],
+    "correct": 1,
+    "explanation": "Index 1 is the second item."
+   },
+   {
+    "question": "Which method adds an item to the end of a list?",
+    "choices": [
+     "push",
+     "insert",
+     "append",
+     "add"
+    ],
+    "correct": 2,
+    "explanation": "append adds to the end."
+   },
+   {
+    "question": "What does this code print?\n\nnums = [3, 1, 2]\nnew = sorted(nums)\nprint(nums)",
+    "choices": [
+     "[3, 1, 2]",
+     "[1, 2, 3]",
+     "None",
+     "[2, 1, 3]"
+    ],
+    "correct": 0,
+    "explanation": "sorted returns a new list; nums is unchanged."
+   },
+   {
+    "question": "What does this code print?\n\nprint([3, 1, 2].sort())",
+    "choices": [
+     "[1, 2, 3]",
+     "[3, 2, 1]",
+     "An error",
+     "None"
+    ],
+    "correct": 3,
+    "explanation": "sort() changes the list in place and returns None."
+   },
+   {
+    "question": "What does this code print?\n\na = [1, 2, 3]\nb = a\nb.append(99)\nprint(a)",
+    "choices": [
+     "[1, 2, 3]",
+     "[1, 2, 3, 99]",
+     "[99]",
+     "An error"
+    ],
+    "correct": 1,
+    "explanation": "Both names refer to the same list."
+   },
+   {
+    "question": "What does items.pop(0) do?",
+    "choices": [
+     "Empties the list",
+     "Returns the first item without removing it",
+     "Removes the last item",
+     "Removes and returns the first item"
+    ],
+    "correct": 3,
+    "explanation": "pop takes an optional index."
+   },
+   {
+    "question": "What does this code print?\n\nprint([5, 1, 5].count(5))",
+    "choices": [
+     "2",
+     "3",
+     "1",
+     "0"
+    ],
+    "correct": 0,
+    "explanation": "count finds two 5s."
+   },
+   {
+    "question": "Which expression is the average of the list values?",
+    "choices": [
+     "max(values) / 2",
+     "avg(values)",
+     "sum(values) / len(values)",
+     "values.mean()"
+    ],
+    "correct": 2,
+    "explanation": "Python has no built-in avg for lists."
+   },
+   {
+    "question": "What does this code print?\n\nprint([10, 20, 30, 40][1:3])",
+    "choices": [
+     "[10, 20]",
+     "[30, 40]",
+     "[20, 30, 40]",
+     "[20, 30]"
+    ],
+    "correct": 3,
+    "explanation": "The slice stops before index 3."
+   },
+   {
+    "question": "What does this code print?\n\ngrid = [[1, 2], [3, 4]]\nprint(grid[1][1])",
+    "choices": [
+     "4",
+     "2",
+     "6",
+     "3"
+    ],
+    "correct": 0,
+    "explanation": "grid[1] is [3, 4], and its item 1 is 4."
+   }
+  ]
+ },
+ "105": {
+  "free": false,
+  "questions": [
+   {
+    "question": "How many times does this loop body run: for i in range(4)?",
+    "choices": [
+     "5",
+     "3",
+     "0",
+     "4"
+    ],
+    "correct": 3,
+    "explanation": "range(4) is 0, 1, 2, 3."
+   },
+   {
+    "question": "What does this code print?\n\nprint(list(range(1, 7, 2)))",
+    "choices": [
+     "[1, 3, 5]",
+     "[1, 3, 5, 7]",
+     "[0, 2, 4, 6]",
+     "[1, 2, 3, 4, 5, 6]"
+    ],
+    "correct": 0,
+    "explanation": "Start 1, stop before 7, step 2."
+   },
+   {
+    "question": "What does this code print?\n\ntotal = 0\nfor n in [1, 2, 3]:\n    total += n\nprint(total)",
+    "choices": [
+     "123",
+     "0",
+     "6",
+     "3"
+    ],
+    "correct": 2,
+    "explanation": "The accumulator adds 1, 2, then 3."
+   },
+   {
+    "question": "What does continue do?",
+    "choices": [
+     "Repeats the same item",
+     "Skips to the next loop iteration",
+     "Restarts the program",
+     "Ends the loop"
+    ],
+    "correct": 1,
+    "explanation": "The rest of the body is skipped for this item."
+   },
+   {
+    "question": "What does this code print?\n\nfor n in [1, 2, 3, 4]:\n    if n == 3:\n        break\n    print(n)",
+    "choices": [
+     "3",
+     "1\n2\n3",
+     "1",
+     "1\n2"
+    ],
+    "correct": 3,
+    "explanation": "break stops the loop when n is 3, before printing it."
+   },
+   {
+    "question": "What does this code print?\n\nn = 1\nsteps = 0\nwhile n < 8:\n    n *= 2\n    steps += 1\nprint(steps)",
+    "choices": [
+     "3",
+     "4",
+     "An endless loop",
+     "2"
+    ],
+    "correct": 0,
+    "explanation": "n doubles: 1, 2, 4, 8 — three doublings until n >= 8."
+   },
+   {
+    "question": "When does a loop’s else block run?",
+    "choices": [
+     "After every iteration",
+     "Only when the list is empty",
+     "When the loop ends without break",
+     "When an error happens"
+    ],
+    "correct": 2,
+    "explanation": "It is a neat \"not found\" branch."
+   },
+   {
+    "question": "What does this code print?\n\nfor i, ch in enumerate(\"abcd\"):\n    if i % 2 == 0:\n        continue\n    print(ch)",
+    "choices": [
+     "a\nb\nc\nd",
+     "b\nd",
+     "b",
+     "a\nc"
+    ],
+    "correct": 1,
+    "explanation": "continue skips the odd positions."
+   },
+   {
+    "question": "Which loop counts down from 3 to 1?",
+    "choices": [
+     "for i in range(1, 3, -1):",
+     "for i in range(-3):",
+     "for i in range(3, 0, -1):",
+     "for i in range(3, 1):"
+    ],
+    "correct": 2,
+    "explanation": "A negative step counts down; stop before 0."
+   },
+   {
+    "question": "Why might a while loop never end?",
+    "choices": [
+     "Nothing in the body changes the condition",
+     "break is required in every while loop",
+     "The condition is checked only once",
+     "while loops always end after 100 passes"
+    ],
+    "correct": 0,
+    "explanation": "Update a variable used in the condition."
+   }
+  ]
+ },
+ "106": {
+  "free": false,
+  "questions": [
+   {
+    "question": "Which keyword defines a function?",
+    "choices": [
+     "function",
+     "def",
+     "define",
+     "fn"
+    ],
+    "correct": 1,
+    "explanation": "def name(parameters):"
+   },
+   {
+    "question": "What does a function return if it has no return statement?",
+    "choices": [
+     "0",
+     "An empty string",
+     "The last printed value",
+     "None"
+    ],
+    "correct": 3,
+    "explanation": "Python returns None by default."
+   },
+   {
+    "question": "What does this code print?\n\ndef add(a, b):\n    return a + b\nprint(add(3, 4))",
+    "choices": [
+     "None",
+     "34",
+     "7",
+     "3 4"
+    ],
+    "correct": 2,
+    "explanation": "add returns 3 + 4."
+   },
+   {
+    "question": "What does this code print?\n\ndef greet(name, word=\"Hello\"):\n    return f\"{word}, {name}\"\nprint(greet(\"Ada\", \"Hi\"))",
+    "choices": [
+     "Hi, Ada",
+     "Hello, Ada",
+     "Hi, name",
+     "An error"
+    ],
+    "correct": 0,
+    "explanation": "The argument replaces the default."
+   },
+   {
+    "question": "What does return do besides giving back a value?",
+    "choices": [
+     "Restarts the function",
+     "Ends the function immediately",
+     "Deletes local variables only",
+     "Prints the value"
+    ],
+    "correct": 1,
+    "explanation": "Code after a return that runs is skipped."
+   },
+   {
+    "question": "What does this code print?\n\nx = 5\ndef f():\n    x = 10\nf()\nprint(x)",
+    "choices": [
+     "10",
+     "None",
+     "An error",
+     "5"
+    ],
+    "correct": 3,
+    "explanation": "The local x inside f does not change the global."
+   },
+   {
+    "question": "Why is def f(items=[]) risky?",
+    "choices": [
+     "It is a syntax error",
+     "Lists cannot be parameters",
+     "The same list is shared by every call",
+     "The list is deleted after each call"
+    ],
+    "correct": 2,
+    "explanation": "Use None and create a new list inside."
+   },
+   {
+    "question": "What does this code print?\n\nprint(1, 2, 3, sep=\"-\")",
+    "choices": [
+     "1-2-3",
+     "123",
+     "1-2-3-",
+     "1 2 3"
+    ],
+    "correct": 0,
+    "explanation": "sep replaces the space between values."
+   },
+   {
+    "question": "What is a docstring?",
+    "choices": [
+     "A string that is returned",
+     "A string at the start of a function body that documents it",
+     "A comment starting with #",
+     "The function name"
+    ],
+    "correct": 1,
+    "explanation": "help() and editors show it."
+   },
+   {
+    "question": "What does this code print?\n\ndef calc(a, b):\n    return a * b\nprint(calc(b=4, a=3))",
+    "choices": [
+     "None",
+     "7",
+     "12",
+     "34"
+    ],
+    "correct": 2,
+    "explanation": "calc returns 3 * 4, using keyword arguments."
+   }
+  ]
+ },
+ "107": {
+  "free": false,
+  "questions": [
+   {
+    "question": "Which collection cannot be changed after creation?",
+    "choices": [
+     "set",
+     "tuple",
+     "list",
+     "dict"
+    ],
+    "correct": 1,
+    "explanation": "Tuples are immutable."
+   },
+   {
+    "question": "What does this code print?\n\na, b = 1, 2\na, b = b, a\nprint(a, b)",
+    "choices": [
+     "(1, 2)",
+     "1 2",
+     "An error",
+     "2 1"
+    ],
+    "correct": 3,
+    "explanation": "Tuple unpacking swaps the values."
+   },
+   {
+    "question": "What does d.get(\"x\", 0) return when \"x\" is missing?",
+    "choices": [
+     "0",
+     "KeyError",
+     "\"x\"",
+     "None"
+    ],
+    "correct": 0,
+    "explanation": "get returns the default you give it."
+   },
+   {
+    "question": "What does this code print?\n\nd = {\"a\": 1}\nd[\"a\"] = 2\nprint(d)",
+    "choices": [
+     "{'a': 1, 'a': 2}",
+     "{'a': 1}",
+     "{'a': 2}",
+     "An error"
+    ],
+    "correct": 2,
+    "explanation": "Assigning to an existing key replaces its value."
+   },
+   {
+    "question": "What does this code print?\n\nfor k, v in {\"a\": 1, \"b\": 2}.items():\n    print(k, v)",
+    "choices": [
+     "1\n2",
+     "('a', 1)\n('b', 2)",
+     "a\nb",
+     "a 1\nb 2"
+    ],
+    "correct": 3,
+    "explanation": "items() gives pairs, unpacked into k and v."
+   },
+   {
+    "question": "What does this code print?\n\ncounts = {}\nfor ch in \"aba\":\n    counts[ch] = counts.get(ch, 0) + 1\nprint(counts)",
+    "choices": [
+     "['a', 'b', 'a']",
+     "{'a': 2, 'b': 1}",
+     "{'a': 2}",
+     "{'a': 1, 'b': 1}"
+    ],
+    "correct": 1,
+    "explanation": "The counting pattern adds 1 per occurrence."
+   },
+   {
+    "question": "What does this code print?\n\nprint(len(set([1, 2, 2, 3, 3])))",
+    "choices": [
+     "1",
+     "5",
+     "3",
+     "2"
+    ],
+    "correct": 2,
+    "explanation": "A set keeps unique values: 1, 2, 3."
+   },
+   {
+    "question": "What does this code print?\n\nprint(sorted({1, 2} & {2, 3}))",
+    "choices": [
+     "[2]",
+     "[]",
+     "[1, 3]",
+     "[1, 2, 3]"
+    ],
+    "correct": 0,
+    "explanation": "& keeps values in both sets."
+   },
+   {
+    "question": "Why are sets good for membership tests?",
+    "choices": [
+     "Checking x in a set is fast regardless of size",
+     "Sets keep items sorted",
+     "Sets are always smaller than lists",
+     "Sets allow duplicates"
+    ],
+    "correct": 0,
+    "explanation": "Sets use hashing, like dictionary keys."
+   },
+   {
+    "question": "What does max(d, key=d.get) return?",
+    "choices": [
+     "The largest value",
+     "The last key",
+     "The largest key alphabetically",
+     "The key with the largest value"
+    ],
+    "correct": 3,
+    "explanation": "key=d.get compares keys by their values."
+   }
+  ]
+ },
+ "108": {
+  "free": false,
+  "questions": [
+   {
+    "question": "Which error does [1, 2][2] raise?",
+    "choices": [
+     "TypeError",
+     "KeyError",
+     "ValueError",
+     "IndexError"
+    ],
+    "correct": 3,
+    "explanation": "Index 2 is past the end of a two-item list."
+   },
+   {
+    "question": "Which error does \"a\" + 1 raise?",
+    "choices": [
+     "TypeError",
+     "SyntaxError",
+     "ValueError",
+     "NameError"
+    ],
+    "correct": 0,
+    "explanation": "A string and an int cannot be added."
+   },
+   {
+    "question": "What does this code print?\n\ntry:\n    print(int(\"x\"))\nexcept ValueError:\n    print(\"bad\")",
+    "choices": [
+     "0",
+     "bad",
+     "ValueError",
+     "bad\n0"
+    ],
+    "correct": 1,
+    "explanation": "int(\"x\") raises ValueError, caught by except."
+   },
+   {
+    "question": "When does the else block of a try statement run?",
+    "choices": [
+     "Never",
+     "Only after an exception",
+     "When the try block raised no exception",
+     "Always"
+    ],
+    "correct": 2,
+    "explanation": "Put success-only code there."
+   },
+   {
+    "question": "What does this code print?\n\ntry:\n    print(\"a\")\n    1 / 0\n    print(\"b\")\nexcept ZeroDivisionError:\n    pass\nfinally:\n    print(\"c\")",
+    "choices": [
+     "a",
+     "a\nb\nc",
+     "a\nc",
+     "c"
+    ],
+    "correct": 2,
+    "explanation": "The error skips \"b\"; finally always runs."
+   },
+   {
+    "question": "Why use with open(...) as f?",
+    "choices": [
+     "The file closes automatically, even after an error",
+     "It creates a backup",
+     "It reads faster",
+     "It is required for reading"
+    ],
+    "correct": 0,
+    "explanation": "The with block handles clean-up."
+   },
+   {
+    "question": "Which mode replaces a file’s contents?",
+    "choices": [
+     "\"+\"",
+     "\"w\"",
+     "\"a\"",
+     "\"r\""
+    ],
+    "correct": 1,
+    "explanation": "w creates or truncates the file."
+   },
+   {
+    "question": "What does this code print?\n\nwith open(\"t.txt\", \"w\") as f:\n    f.write(\"x\\ny\\n\")\nwith open(\"t.txt\") as f:\n    print(f.read().splitlines())",
+    "choices": [
+     "xy",
+     "x\ny",
+     "['x\\n', 'y\\n']",
+     "['x', 'y']"
+    ],
+    "correct": 3,
+    "explanation": "splitlines removes the newline characters."
+   },
+   {
+    "question": "What does json.loads(\"[1, true]\") return?",
+    "choices": [
+     "[1, True]",
+     "(1, True)",
+     "[1, \"true\"]",
+     "\"[1, true]\""
+    ],
+    "correct": 0,
+    "explanation": "JSON arrays become lists; true becomes True."
+   },
+   {
+    "question": "Why pass newline=\"\" when opening a CSV file?",
+    "choices": [
+     "To read faster",
+     "So the csv module controls line endings correctly",
+     "To remove blank values",
+     "It is required for JSON"
+    ],
+    "correct": 1,
+    "explanation": "Otherwise extra blank rows can appear on some systems."
+   }
+  ]
+ },
+ "109": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What does this code print?\n\nprint(list(enumerate(\"ab\")))",
+    "choices": [
+     "[(1, 'a'), (2, 'b')]",
+     "['a', 'b']",
+     "[(0, 'a'), (1, 'b')]",
+     "[0, 1]"
+    ],
+    "correct": 2,
+    "explanation": "enumerate yields (index, item) pairs from 0."
+   },
+   {
+    "question": "What does this code print?\n\nprint(list(zip([1, 2, 3], \"ab\")))",
+    "choices": [
+     "[(1, 'a'), (2, 'b'), (3, None)]",
+     "[(1, 'a'), (2, 'b')]",
+     "An error",
+     "[1, 'a', 2, 'b']"
+    ],
+    "correct": 1,
+    "explanation": "zip stops at the shortest input."
+   },
+   {
+    "question": "What does this code print?\n\nprint([n for n in range(6) if n % 3 == 0])",
+    "choices": [
+     "[0, 3]",
+     "[0, 3, 6]",
+     "[1, 2, 4, 5]",
+     "[3]"
+    ],
+    "correct": 0,
+    "explanation": "Only multiples of 3 below 6 pass the filter."
+   },
+   {
+    "question": "What does this code print?\n\nprint({k: v for k, v in [(\"a\", 1), (\"b\", 2)]})",
+    "choices": [
+     "{'a', 1, 'b', 2}",
+     "[('a', 1), ('b', 2)]",
+     "{1: 'a', 2: 'b'}",
+     "{'a': 1, 'b': 2}"
+    ],
+    "correct": 3,
+    "explanation": "key: value pairs make a dictionary."
+   },
+   {
+    "question": "What is lambda x: x * 2?",
+    "choices": [
+     "A small unnamed function",
+     "A variable holding 2",
+     "A loop",
+     "A list of doubled values"
+    ],
+    "correct": 0,
+    "explanation": "lambda creates a function in one expression."
+   },
+   {
+    "question": "What does this code print?\n\nprint(sorted([3, -5, 2], key=abs))",
+    "choices": [
+     "[3, 2, -5]",
+     "[-5, 2, 3]",
+     "[2, 3, -5]",
+     "[2, 3, 5]"
+    ],
+    "correct": 2,
+    "explanation": "key=abs compares 3, 5, and 2."
+   },
+   {
+    "question": "What does this code print?\n\nprint(any([0, \"\", None]), all([1, \"x\"]))",
+    "choices": [
+     "True True",
+     "False False",
+     "True False",
+     "False True"
+    ],
+    "correct": 3,
+    "explanation": "0, \"\", and None are all falsy; 1 and \"x\" are truthy."
+   },
+   {
+    "question": "Which of these is a set comprehension?",
+    "choices": [
+     "{x: x for x in items}",
+     "{x for x in items}",
+     "[x for x in items]",
+     "(x for x in items)"
+    ],
+    "correct": 1,
+    "explanation": "Braces without a colon build a set."
+   },
+   {
+    "question": "What does this code print?\n\nprint([\"hi\" if n > 1 else \"lo\" for n in [1, 2]])",
+    "choices": [
+     "['hi', 'lo']",
+     "['hi', 'hi']",
+     "['lo', 'hi']",
+     "['lo', 'lo']"
+    ],
+    "correct": 2,
+    "explanation": "The conditional expression picks a value for each n."
+   },
+   {
+    "question": "Why prefer enumerate(items) over range(len(items))?",
+    "choices": [
+     "It sorts the items",
+     "Python requires it",
+     "It copies the list first",
+     "It gives the index and the item together and reads more clearly"
+    ],
+    "correct": 3,
+    "explanation": "No indexing needed inside the loop."
+   }
+  ]
+ },
+ "110": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What does this code print?\n\nimport math\nprint(math.sqrt(49))",
+    "choices": [
+     "7.0",
+     "7",
+     "7.00",
+     "49"
+    ],
+    "correct": 0,
+    "explanation": "math.sqrt always returns a float."
+   },
+   {
+    "question": "Which import lets you write sqrt(9) without a prefix?",
+    "choices": [
+     "import math",
+     "from math import sqrt",
+     "from sqrt import math",
+     "import sqrt"
+    ],
+    "correct": 1,
+    "explanation": "from ... import brings the name in directly."
+   },
+   {
+    "question": "What does this code print?\n\nimport statistics\nprint(statistics.median([4, 1, 3, 2]))",
+    "choices": [
+     "2.0",
+     "3",
+     "2.5",
+     "2"
+    ],
+    "correct": 2,
+    "explanation": "The middle two of 1, 2, 3, 4 are 2 and 3."
+   },
+   {
+    "question": "What does random.seed(7) do?",
+    "choices": [
+     "Generates the number 7",
+     "Picks 7 random items",
+     "Stops random numbers",
+     "Makes the following random results repeatable"
+    ],
+    "correct": 3,
+    "explanation": "Same seed, same sequence."
+   },
+   {
+    "question": "What does this code print?\n\nfrom datetime import date\nprint((date(2026, 3, 10) - date(2026, 3, 1)).days)",
+    "choices": [
+     "10",
+     "1",
+     "9 days",
+     "9"
+    ],
+    "correct": 3,
+    "explanation": ".days is a plain integer."
+   },
+   {
+    "question": "What does this code print?\n\nfrom datetime import date, timedelta\nprint(date(2026, 12, 31) + timedelta(days=1))",
+    "choices": [
+     "2027-01-01",
+     "2026-01-01",
+     "An error",
+     "2026-12-32"
+    ],
+    "correct": 0,
+    "explanation": "timedelta rolls over into the next year."
+   },
+   {
+    "question": "What does this code print?\n\nfrom collections import Counter\nprint(Counter([1, 1, 2]))",
+    "choices": [
+     "Counter([1, 1, 2])",
+     "Counter({1: 2, 2: 1})",
+     "[2, 1]",
+     "{1: 2, 2: 1}"
+    ],
+    "correct": 1,
+    "explanation": "A Counter maps each item to its count."
+   },
+   {
+    "question": "What does this code print?\n\nfrom collections import namedtuple\nP = namedtuple(\"P\", \"x y\")\nprint(P(1, 2).y)",
+    "choices": [
+     "(1, 2)",
+     "y",
+     "2",
+     "1"
+    ],
+    "correct": 2,
+    "explanation": "Fields can be read by name."
+   },
+   {
+    "question": "What does this code print?\n\nfrom collections import deque\nd = deque([1, 2, 3], maxlen=3)\nd.append(4)\nprint(list(d))",
+    "choices": [
+     "[4, 1, 2]",
+     "[1, 2, 3, 4]",
+     "[1, 2, 3]",
+     "[2, 3, 4]"
+    ],
+    "correct": 3,
+    "explanation": "With maxlen=3 the oldest item drops off."
+   },
+   {
+    "question": "Where should import statements go?",
+    "choices": [
+     "Anywhere, as long as it is after the first use",
+     "At the bottom of the file",
+     "At the top of the file",
+     "Inside every function that uses them"
+    ],
+    "correct": 2,
+    "explanation": "Readers see your dependencies at a glance."
+   }
+  ]
+ },
+ "111": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What does __init__ do?",
+    "choices": [
+     "Deletes an object",
+     "Sets up a new instance when it is created",
+     "Imports a class",
+     "Prints an object"
+    ],
+    "correct": 1,
+    "explanation": "It runs automatically on creation."
+   },
+   {
+    "question": "What does this code print?\n\nclass Dog:\n    def __init__(self, name):\n        self.name = name\nprint(Dog(\"Rex\").name)",
+    "choices": [
+     "An error",
+     "name",
+     "Rex",
+     "None"
+    ],
+    "correct": 2,
+    "explanation": "The attribute was stored on self."
+   },
+   {
+    "question": "What does this code print?\n\nclass C:\n    def __init__(self):\n        self.n = 0\n    def up(self):\n        self.n += 1\na, b = C(), C()\na.up(); a.up(); b.up()\nprint(a.n, b.n)",
+    "choices": [
+     "1 1",
+     "2 2",
+     "1 2",
+     "2 1"
+    ],
+    "correct": 3,
+    "explanation": "Each instance has its own count."
+   },
+   {
+    "question": "Which method makes len(obj) work?",
+    "choices": [
+     "__len__",
+     "len",
+     "__size__",
+     "__count__"
+    ],
+    "correct": 0,
+    "explanation": "len() calls obj.__len__()."
+   },
+   {
+    "question": "What does this code print?\n\nclass P:\n    def __init__(self, v):\n        self.v = v\n    def __repr__(self):\n        return f\"P({self.v})\"\nprint(P(1))",
+    "choices": [
+     "<P object>",
+     "P(1)",
+     "1",
+     "P"
+    ],
+    "correct": 1,
+    "explanation": "__repr__ controls how the object appears."
+   },
+   {
+    "question": "What does super().__init__(name) do in a subclass?",
+    "choices": [
+     "Deletes the parent",
+     "Creates a second object",
+     "Runs the parent class’s __init__",
+     "Calls the subclass again"
+    ],
+    "correct": 2,
+    "explanation": "It reuses the parent’s setup."
+   },
+   {
+    "question": "What does this code print?\n\nclass Animal:\n    def sound(self):\n        return \"...\"\nclass Dog(Animal):\n    def sound(self):\n        return \"woof\"\nprint(Dog().sound())",
+    "choices": [
+     "woof",
+     "...",
+     "An error",
+     "None"
+    ],
+    "correct": 0,
+    "explanation": "Dog overrides sound."
+   },
+   {
+    "question": "What does this code print?\n\nclass Animal: pass\nclass Dog(Animal): pass\nprint(isinstance(Dog(), Animal), isinstance(Animal(), Dog))",
+    "choices": [
+     "True True",
+     "False False",
+     "False True",
+     "True False"
+    ],
+    "correct": 3,
+    "explanation": "A Dog is an Animal, but an Animal is not a Dog."
+   },
+   {
+    "question": "Without __eq__, when are two objects equal with ==?",
+    "choices": [
+     "When all attributes match",
+     "Always",
+     "Never",
+     "Only when they are the same object"
+    ],
+    "correct": 3,
+    "explanation": "The default compares identity."
+   },
+   {
+    "question": "A car has an engine. Which design fits best?",
+    "choices": [
+     "Use one class for both",
+     "Store an Engine object as an attribute of Car",
+     "Make Car inherit from Engine",
+     "Make Engine inherit from Car"
+    ],
+    "correct": 1,
+    "explanation": "\"Has a\" means composition, not inheritance."
+   }
+  ]
+ },
+ "112": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What does this code print?\n\ndef f(*args):\n    return args\nprint(f(1, 2, 3))",
+    "choices": [
+     "(1, 2, 3)",
+     "1 2 3",
+     "[1, 2, 3]",
+     "6"
+    ],
+    "correct": 0,
+    "explanation": "*args collects a tuple."
+   },
+   {
+    "question": "What does this code print?\n\ndef f(**kwargs):\n    return kwargs\nprint(f(a=1))",
+    "choices": [
+     "(a, 1)",
+     "['a', 1]",
+     "a=1",
+     "{'a': 1}"
+    ],
+    "correct": 3,
+    "explanation": "**kwargs collects a dictionary."
+   },
+   {
+    "question": "What does this code print?\n\ndef add(a, b, c):\n    return a + b + c\nprint(add(*[1, 2, 3]))",
+    "choices": [
+     "123",
+     "6",
+     "An error",
+     "[1, 2, 3]"
+    ],
+    "correct": 1,
+    "explanation": "The list is unpacked into three arguments."
+   },
+   {
+    "question": "What does this code print?\n\nprint(list(filter(lambda n: n % 2 == 0, [1, 2, 3, 4])))",
+    "choices": [
+     "[True, False]",
+     "[1, 3]",
+     "[2, 4]",
+     "[1, 2, 3, 4]"
+    ],
+    "correct": 2,
+    "explanation": "filter keeps items where the function returns true."
+   },
+   {
+    "question": "What does this code print?\n\nprint(list(map(str.upper, [\"a\", \"b\"])))",
+    "choices": [
+     "('A', 'B')",
+     "['A', 'B']",
+     "['a', 'b']",
+     "AB"
+    ],
+    "correct": 1,
+    "explanation": "map applies str.upper to each item."
+   },
+   {
+    "question": "What is a closure?",
+    "choices": [
+     "A function that closes files",
+     "A class method",
+     "A function with no return",
+     "An inner function that remembers variables from the function that created it"
+    ],
+    "correct": 3,
+    "explanation": "The returned function keeps access to outer variables."
+   },
+   {
+    "question": "What does this code print?\n\ndef adder(n):\n    return lambda x: x + n\nadd_ten = adder(10)\nprint(add_ten(5))",
+    "choices": [
+     "15",
+     "5",
+     "An error",
+     "10"
+    ],
+    "correct": 0,
+    "explanation": "add_ten remembers n = 10."
+   },
+   {
+    "question": "What does @functools.wraps(func) do?",
+    "choices": [
+     "Prevents errors",
+     "Makes the function faster",
+     "Copies the original function’s name and docstring onto the wrapper",
+     "Calls the function twice"
+    ],
+    "correct": 2,
+    "explanation": "Without it, the decorated function would be called \"wrapper\"."
+   },
+   {
+    "question": "What does this code print?\n\ndef deco(f):\n    def w():\n        print(\"before\")\n        f()\n    return w\n@deco\ndef g():\n    print(\"run\")\ng()",
+    "choices": [
+     "run\nbefore",
+     "before\nrun",
+     "run",
+     "before"
+    ],
+    "correct": 1,
+    "explanation": "The wrapper prints before calling the function."
+   },
+   {
+    "question": "Which keyword lets an inner function change an outer function’s variable?",
+    "choices": [
+     "nonlocal",
+     "outer",
+     "global",
+     "static"
+    ],
+    "correct": 0,
+    "explanation": "nonlocal refers to the nearest enclosing function scope."
+   }
+  ]
+ },
+ "113": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What does this code print?\n\nit = iter([1, 2, 3])\nprint(next(it), next(it))",
+    "choices": [
+     "[1] [2]",
+     "2 3",
+     "1 1",
+     "1 2"
+    ],
+    "correct": 3,
+    "explanation": "Each next() moves the same iterator on by one."
+   },
+   {
+    "question": "What signals that an iterator has no more values?",
+    "choices": [
+     "It returns False",
+     "It raises IndexError",
+     "It raises StopIteration",
+     "It returns None"
+    ],
+    "correct": 2,
+    "explanation": "next() raises StopIteration, which for loops catch."
+   },
+   {
+    "question": "What does this code print?\n\ng = (n for n in [1, 2])\nprint(list(g), list(g))",
+    "choices": [
+     "[1, 2] []",
+     "[1, 2] [1, 2]",
+     "[1, 2] None",
+     "[] []"
+    ],
+    "correct": 0,
+    "explanation": "A generator can only be gone through once."
+   },
+   {
+    "question": "What happens when you call a generator function?",
+    "choices": [
+     "It returns the first value",
+     "You get a generator; its body has not run yet",
+     "Its body runs to the end",
+     "Its body runs up to the first yield"
+    ],
+    "correct": 1,
+    "explanation": "The body only starts on the first next()."
+   },
+   {
+    "question": "What does this code print?\n\ndef doubles(k):\n    for n in range(k):\n        yield n * 2\nprint(list(doubles(3)))",
+    "choices": [
+     "0",
+     "[0, 2, 4]",
+     "[0, 1, 2]",
+     "[2, 4, 6]"
+    ],
+    "correct": 1,
+    "explanation": "It yields n * 2 for n = 0, 1, 2."
+   },
+   {
+    "question": "What does this code print?\n\nfrom itertools import count, islice\nprint(list(islice(count(5), 3)))",
+    "choices": [
+     "[5, 6, 7]",
+     "[0, 1, 2]",
+     "[5, 6]",
+     "[5, 8]"
+    ],
+    "correct": 0,
+    "explanation": "count(5) is endless; islice takes the first three values."
+   },
+   {
+    "question": "Why should you usually sort before using itertools.groupby?",
+    "choices": [
+     "Sorting makes it lazy",
+     "It raises an error on unsorted data",
+     "It removes duplicates otherwise",
+     "It only groups neighbouring items with the same key"
+    ],
+    "correct": 3,
+    "explanation": "A new group starts every time the key changes."
+   },
+   {
+    "question": "What does this code print?\n\nfrom itertools import chain\nprint(list(chain([\"a\", \"b\"], [\"c\"])))",
+    "choices": [
+     "['c', 'a', 'b']",
+     "['ab', 'c']",
+     "['a', 'b', 'c']",
+     "[['a', 'b'], ['c']]"
+    ],
+    "correct": 2,
+    "explanation": "chain joins the iterables one after the other."
+   },
+   {
+    "question": "In a @contextmanager function, where does the clean-up code go?",
+    "choices": [
+     "In a finally block after the yield",
+     "In a return statement",
+     "Before the yield",
+     "In __init__"
+    ],
+    "correct": 0,
+    "explanation": "finally makes sure it runs even when the with block fails."
+   },
+   {
+    "question": "What does this code print?\n\nclass C:\n    def __enter__(self):\n        print(\"in\")\n    def __exit__(self, *details):\n        print(\"out\")\nwith C():\n    print(\"body\")",
+    "choices": [
+     "in\nbody",
+     "in\nbody\nout",
+     "in\nout\nbody",
+     "body\nin\nout"
+    ],
+    "correct": 1,
+    "explanation": "__enter__ runs first and __exit__ runs last."
+   }
+  ]
+ },
+ "114": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What does this code print?\n\nimport re\nprint(re.findall(r\"\\d+\", \"12 cats, 7 dogs\"))",
+    "choices": [
+     "['12']",
+     "['1', '2', '7']",
+     "[12, 7]",
+     "['12', '7']"
+    ],
+    "correct": 3,
+    "explanation": "\\d+ takes whole runs of digits, and findall returns strings."
+   },
+   {
+    "question": "What does re.search return when nothing matches?",
+    "choices": [
+     "An empty string",
+     "False",
+     "None",
+     "It raises an error"
+    ],
+    "correct": 2,
+    "explanation": "Check the result before calling .group() on it."
+   },
+   {
+    "question": "What does this code print?\n\nimport re\nprint(bool(re.search(\"cat\", \"concat\")), bool(re.fullmatch(\"cat\", \"concat\")))",
+    "choices": [
+     "True False",
+     "False False",
+     "False True",
+     "True True"
+    ],
+    "correct": 0,
+    "explanation": "fullmatch needs the whole text to fit the pattern."
+   },
+   {
+    "question": "Why are patterns usually written as r\"...\" strings?",
+    "choices": [
+     "So that they run faster",
+     "So that Python leaves the backslashes alone",
+     "To ignore upper and lower case",
+     "Because re only accepts raw strings"
+    ],
+    "correct": 1,
+    "explanation": "In a raw string, \\d and \\b reach the regex engine unchanged."
+   },
+   {
+    "question": "What does this code print?\n\nimport re\nm = re.search(r\"(\\d{4})-(\\d{2})\", \"on 2025-03-14\")\nprint(m.group(1), m.group(2))",
+    "choices": [
+     "2025 03",
+     "('2025', '03')",
+     "03 2025",
+     "2025-03"
+    ],
+    "correct": 0,
+    "explanation": "group(1) and group(2) are the two bracketed parts."
+   },
+   {
+    "question": "What does this code print?\n\nimport re\nprint(re.sub(r\"\\s+\", \"-\", \"a  b   c\"))",
+    "choices": [
+     "a--b---c",
+     "a-b---c",
+     "abc",
+     "a-b-c"
+    ],
+    "correct": 3,
+    "explanation": "\\s+ treats each run of spaces as one match."
+   },
+   {
+    "question": "What does this code print?\n\nprint(\"x=1=2\".partition(\"=\"))",
+    "choices": [
+     "('x', '1=2')",
+     "('x=1', '=', '2')",
+     "('x', '=', '1=2')",
+     "['x', '1', '2']"
+    ],
+    "correct": 2,
+    "explanation": "partition splits at the first separator and keeps it as the middle part."
+   },
+   {
+    "question": "Which method turns a str into bytes?",
+    "choices": [
+     "bytes()",
+     "encode()",
+     "format()",
+     "decode()"
+    ],
+    "correct": 1,
+    "explanation": "Encode text to bytes; decode bytes to text."
+   },
+   {
+    "question": "What does this code print?\n\nprint(len(\"ü\"), len(\"ü\".encode(\"utf-8\")))",
+    "choices": [
+     "2 2",
+     "1 2",
+     "2 1",
+     "1 1"
+    ],
+    "correct": 1,
+    "explanation": "ü is one character but takes two bytes in UTF-8."
+   },
+   {
+    "question": "Which method is best for comparing text while ignoring case in any language?",
+    "choices": [
+     "lower()",
+     "upper()",
+     "title()",
+     "casefold()"
+    ],
+    "correct": 3,
+    "explanation": "casefold also handles special cases such as the German ß."
+   }
+  ]
+ },
+ "115": {
+  "free": false,
+  "questions": [
+   {
+    "question": "How do you define your own exception?",
+    "choices": [
+     "AppError = raise Exception",
+     "def AppError(): raise",
+     "exception AppError: pass",
+     "class AppError(Exception): pass"
+    ],
+    "correct": 3,
+    "explanation": "An exception is a class that inherits from Exception."
+   },
+   {
+    "question": "What does this code print?\n\nclass A(Exception): pass\nclass B(A): pass\ntry:\n    raise B(\"B\")\nexcept A as error:\n    print(\"caught\", error)",
+    "choices": [
+     "An error",
+     "caught B",
+     "B",
+     "caught A"
+    ],
+    "correct": 1,
+    "explanation": "B is a subclass of A, so except A catches it."
+   },
+   {
+    "question": "What does \"raise NewError() from error\" do?",
+    "choices": [
+     "Keeps the original error as the cause of the new one",
+     "Raises both errors at once",
+     "Runs the code again",
+     "Hides the original error"
+    ],
+    "correct": 0,
+    "explanation": "The original is stored in __cause__ and shown in the traceback."
+   },
+   {
+    "question": "What does this code print?\n\ntry:\n    try:\n        {}[\"x\"]\n    except KeyError as error:\n        raise ValueError(\"no x\") from error\nexcept ValueError as error:\n    print(type(error.__cause__).__name__)",
+    "choices": [
+     "None",
+     "LookupError",
+     "KeyError",
+     "ValueError"
+    ],
+    "correct": 2,
+    "explanation": "__cause__ holds the original exception."
+   },
+   {
+    "question": "Which messages are shown with level=logging.WARNING?",
+    "choices": [
+     "Only WARNING",
+     "All of them",
+     "DEBUG, INFO, and WARNING",
+     "WARNING, ERROR, and CRITICAL"
+    ],
+    "correct": 3,
+    "explanation": "The level is a minimum."
+   },
+   {
+    "question": "What does this code print?\n\nimport logging, sys\nlogging.basicConfig(level=logging.INFO, stream=sys.stdout, force=True, format=\"%(levelname)s %(message)s\")\nlogging.info(\"hi\")",
+    "choices": [
+     "hi",
+     "DEBUG hi",
+     "INFO hi",
+     "INFO"
+    ],
+    "correct": 2,
+    "explanation": "The format puts the level name in front of the message."
+   },
+   {
+    "question": "What does this code print?\n\nn = 3\nprint(f\"{n=}\")",
+    "choices": [
+     "n=3",
+     "{n=3}",
+     "3",
+     "n"
+    ],
+    "correct": 0,
+    "explanation": "The = inside an f-string shows the expression and its value."
+   },
+   {
+    "question": "What does this code print?\n\ndef add(x, items=[]):\n    items.append(x)\n    return items\nadd(1)\nprint(add(2))",
+    "choices": [
+     "[1] [2]",
+     "[1, 2]",
+     "[2]",
+     "[1]"
+    ],
+    "correct": 1,
+    "explanation": "The default list is created once and shared between calls."
+   },
+   {
+    "question": "Where in a traceback do you find what went wrong?",
+    "choices": [
+     "On the first line",
+     "In the middle",
+     "On the last line",
+     "In the file name"
+    ],
+    "correct": 2,
+    "explanation": "The last line has the error type and message. The lines above show the path to it."
+   },
+   {
+    "question": "Why is a bare \"except: pass\" dangerous?",
+    "choices": [
+     "It only works inside functions",
+     "It slows the program down",
+     "It is a syntax error",
+     "It hides every error, including bugs you did not expect"
+    ],
+    "correct": 3,
+    "explanation": "Catch the specific errors you can deal with, and log the rest."
+   }
+  ]
+ },
+ "116": {
+  "free": false,
+  "questions": [
+   {
+    "question": "Does Python check type hints while the program runs?",
+    "choices": [
+     "Only inside classes",
+     "Yes, it raises a TypeError",
+     "No, they are for people, editors, and tools such as mypy",
+     "Only for built-in types"
+    ],
+    "correct": 2,
+    "explanation": "Hints are stored but not enforced."
+   },
+   {
+    "question": "Which hint describes a dictionary from names to ages?",
+    "choices": [
+     "dict[int, str]",
+     "list[str, int]",
+     "dict(str, int)",
+     "dict[str, int]"
+    ],
+    "correct": 3,
+    "explanation": "The key type comes first, then the value type."
+   },
+   {
+    "question": "What does \"int | None\" mean?",
+    "choices": [
+     "An int, or None",
+     "An int that is never None",
+     "Zero",
+     "A list of ints"
+    ],
+    "correct": 0,
+    "explanation": "Use it for values that may be missing."
+   },
+   {
+    "question": "What does this code print?\n\nfrom dataclasses import dataclass\n@dataclass\nclass P:\n    x: int\n    y: int = 0\nprint(P(1))",
+    "choices": [
+     "P(1, 0)",
+     "P(x=1, y=0)",
+     "<P object>",
+     "P(x=1)"
+    ],
+    "correct": 1,
+    "explanation": "A dataclass generates a helpful repr, defaults included."
+   },
+   {
+    "question": "What does this code print?\n\nfrom dataclasses import dataclass\n@dataclass\nclass P:\n    x: int\na, b = P(1), P(1)\nprint(a == b, a is b)",
+    "choices": [
+     "True False",
+     "True True",
+     "False False",
+     "False True"
+    ],
+    "correct": 0,
+    "explanation": "A dataclass compares fields, but they are still two objects."
+   },
+   {
+    "question": "What does frozen=True do?",
+    "choices": [
+     "Methods cannot be called",
+     "Objects are stored on disk",
+     "The class cannot be subclassed",
+     "Fields cannot be changed after creation"
+    ],
+    "correct": 3,
+    "explanation": "Assigning to a field raises FrozenInstanceError."
+   },
+   {
+    "question": "Which method runs straight after a dataclass’s generated __init__?",
+    "choices": [
+     "__validate__",
+     "__new__",
+     "__post_init__",
+     "__after__"
+    ],
+    "correct": 2,
+    "explanation": "It is the place for checks."
+   },
+   {
+    "question": "What does this code print?\n\nfrom enum import Enum\nclass Color(Enum):\n    RED = 1\nprint(Color(1).name)",
+    "choices": [
+     "Color.RED",
+     "RED",
+     "red",
+     "1"
+    ],
+    "correct": 1,
+    "explanation": ".name is the member’s name."
+   },
+   {
+    "question": "What does this code print?\n\nclass Box:\n    w, h = 3, 4\n    @property\n    def area(self):\n        return self.w * self.h\nprint(Box().area)",
+    "choices": [
+     "34",
+     "<property object>",
+     "12",
+     "An error"
+    ],
+    "correct": 2,
+    "explanation": "A property is read without brackets."
+   },
+   {
+    "question": "Why use an Enum instead of plain strings for a status?",
+    "choices": [
+     "Enums can be changed at any time",
+     "Enums use less code",
+     "Strings cannot be compared",
+     "A misspelled member is an error straight away"
+    ],
+    "correct": 3,
+    "explanation": "Status.OPNE raises AttributeError, while \"opne\" goes unnoticed."
+   }
+  ]
+ },
+ "117": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What does a true assert statement do?",
+    "choices": [
+     "Nothing; the program carries on",
+     "Ends the program",
+     "Returns True",
+     "Prints True"
+    ],
+    "correct": 0,
+    "explanation": "Only a false condition raises AssertionError."
+   },
+   {
+    "question": "Which method name will unittest run as a test?",
+    "choices": [
+     "Total",
+     "check_total",
+     "total_test",
+     "test_total"
+    ],
+    "correct": 3,
+    "explanation": "The name must start with test."
+   },
+   {
+    "question": "What are the three parts of a good test?",
+    "choices": [
+     "Import, print, return",
+     "Arrange, act, assert",
+     "Open, read, close",
+     "Try, except, finally"
+    ],
+    "correct": 1,
+    "explanation": "Set up, run, and check."
+   },
+   {
+    "question": "Which call checks that two values are equal in a TestCase?",
+    "choices": [
+     "self.assertSame(a == b)",
+     "assertEqual(self, a = b)",
+     "self.assertEqual(a, b)",
+     "self.equal(a, b)"
+    ],
+    "correct": 2,
+    "explanation": "assertEqual shows both values when it fails."
+   },
+   {
+    "question": "What does \"with self.assertRaises(ValueError):\" check?",
+    "choices": [
+     "That the block raises nothing",
+     "That ValueError exists",
+     "That the block raises ValueError",
+     "That the block returns an error"
+    ],
+    "correct": 2,
+    "explanation": "If nothing is raised, the test fails."
+   },
+   {
+    "question": "When does setUp run?",
+    "choices": [
+     "Before each test method",
+     "Only when a test fails",
+     "When the file is imported",
+     "Once, after all tests"
+    ],
+    "correct": 0,
+    "explanation": "Every test starts with fresh objects."
+   },
+   {
+    "question": "A rule says \"18 or older\". Which input is the most important to test?",
+    "choices": [
+     "30",
+     "18",
+     "100",
+     "0"
+    ],
+    "correct": 1,
+    "explanation": "Mistakes between > and >= only show at the limit itself."
+   },
+   {
+    "question": "What does this code print?\n\nfrom unittest.mock import Mock\nm = Mock(return_value=7)\nprint(m(), m.call_count)",
+    "choices": [
+     "None 1",
+     "7 0",
+     "1 7",
+     "7 1"
+    ],
+    "correct": 3,
+    "explanation": "The mock returns 7 and counts its calls."
+   },
+   {
+    "question": "What is a fake?",
+    "choices": [
+     "A function without a return value",
+     "A simple stand-in used in place of a real part during tests",
+     "A test that never fails",
+     "A copy of the test file"
+    ],
+    "correct": 1,
+    "explanation": "For example, a list that collects emails."
+   },
+   {
+    "question": "You find a bug. What should you write first?",
+    "choices": [
+     "A test that fails because of the bug",
+     "A new version of the function",
+     "A comment about the bug",
+     "A try/except around it"
+    ],
+    "correct": 0,
+    "explanation": "When the test passes, you know the bug is fixed, and that it stays fixed."
+   }
+  ]
+ },
+ "118": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What does O(n) mean?",
+    "choices": [
+     "The work never changes",
+     "The work grows in step with the input",
+     "The work doubles with each item",
+     "The code takes n seconds"
+    ],
+    "correct": 1,
+    "explanation": "Twice the data means about twice the work."
+   },
+   {
+    "question": "What is the cost of looking up a key in a large dictionary?",
+    "choices": [
+     "O(1) on average",
+     "O(log n)",
+     "O(n)",
+     "O(n²)"
+    ],
+    "correct": 0,
+    "explanation": "Hashing takes Python straight to the right place."
+   },
+   {
+    "question": "What does this code print?\n\nsteps = 0\nfor a in range(5):\n    for b in range(5):\n        steps += 1\nprint(steps)",
+    "choices": [
+     "20",
+     "5",
+     "10",
+     "25"
+    ],
+    "correct": 3,
+    "explanation": "The inner loop runs 5 times for each of the 5 outer rounds."
+   },
+   {
+    "question": "About how many steps does binary search need for a million sorted items?",
+    "choices": [
+     "500,000",
+     "1,000,000",
+     "20",
+     "1,000"
+    ],
+    "correct": 2,
+    "explanation": "Each step halves what is left, and 2 to the power of 20 is about a million."
+   },
+   {
+    "question": "What does this code print?\n\nfrom collections import deque\nq = deque(\"abc\")\nprint(q.popleft(), q.popleft())",
+    "choices": [
+     "b a",
+     "a b",
+     "a c",
+     "c b"
+    ],
+    "correct": 1,
+    "explanation": "popleft takes items from the front, oldest first."
+   },
+   {
+    "question": "What does this code print?\n\nimport heapq\nheap = []\nfor n in (5, 1, 3):\n    heapq.heappush(heap, n)\nprint(heapq.heappop(heap))",
+    "choices": [
+     "1",
+     "3",
+     "5",
+     "[1, 3, 5]"
+    ],
+    "correct": 0,
+    "explanation": "heappop always returns the smallest item."
+   },
+   {
+    "question": "Why avoid list.pop(0) on long lists?",
+    "choices": [
+     "It removes the last item",
+     "It raises an error",
+     "It sorts the list",
+     "All the other items have to move along by one"
+    ],
+    "correct": 3,
+    "explanation": "A deque does the same job in one step."
+   },
+   {
+    "question": "What does @functools.cache do?",
+    "choices": [
+     "Limits how often you can call it",
+     "Saves results to a file",
+     "Remembers the result for each set of arguments",
+     "Runs the function in the background"
+    ],
+    "correct": 2,
+    "explanation": "Repeated calls return the stored answer."
+   },
+   {
+    "question": "What does this code print?\n\nimport functools\ncount = 0\n@functools.cache\ndef f(x):\n    global count\n    count += 1\n    return x\nf(1); f(1); f(1)\nprint(count)",
+    "choices": [
+     "1",
+     "2",
+     "0",
+     "3"
+    ],
+    "correct": 0,
+    "explanation": "Only the first call runs the body."
+   },
+   {
+    "question": "Your program is slow. What should you do first?",
+    "choices": [
+     "Add a cache everywhere",
+     "Use shorter variable names",
+     "Measure where the time goes",
+     "Rewrite the longest function"
+    ],
+    "correct": 2,
+    "explanation": "A profiler often points to somewhere unexpected."
+   }
+  ]
+ },
+ "119": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What does calling a coroutine function return?",
+    "choices": [
+     "A thread",
+     "A coroutine object that has not run yet",
+     "None",
+     "Its result"
+    ],
+    "correct": 1,
+    "explanation": "Await it, or turn it into a task, to run it."
+   },
+   {
+    "question": "Where can you use await in a normal Python file?",
+    "choices": [
+     "Inside an async def function",
+     "Only inside classes",
+     "Only at the top of the file",
+     "Anywhere"
+    ],
+    "correct": 0,
+    "explanation": "Start the program with asyncio.run(main())."
+   },
+   {
+    "question": "What does this code print?\n\nimport asyncio\nasync def give(x, wait):\n    await asyncio.sleep(wait)\n    return x\nprint(await asyncio.gather(give(1, 0.03), give(2, 0.001)))",
+    "choices": [
+     "(1, 2)",
+     "3",
+     "[1, 2]",
+     "[2, 1]"
+    ],
+    "correct": 2,
+    "explanation": "gather keeps the order in which you passed the coroutines."
+   },
+   {
+    "question": "Three requests take 1 second each. About how long do they take with gather?",
+    "choices": [
+     "3 seconds",
+     "0 seconds",
+     "9 seconds",
+     "1 second"
+    ],
+    "correct": 3,
+    "explanation": "They all wait at the same time."
+   },
+   {
+    "question": "What kind of work does asyncio speed up?",
+    "choices": [
+     "Heavy calculations",
+     "Sorting",
+     "Importing modules",
+     "Waiting for networks, files, and databases"
+    ],
+    "correct": 3,
+    "explanation": "Calculations keep the single thread busy."
+   },
+   {
+    "question": "What does this code print?\n\nimport asyncio\ntry:\n    async with asyncio.timeout(0.01):\n        await asyncio.sleep(1)\n        print(\"done\")\nexcept TimeoutError:\n    print(\"too slow\")",
+    "choices": [
+     "too slow",
+     "done",
+     "An error",
+     "None"
+    ],
+    "correct": 0,
+    "explanation": "The time limit is shorter than the sleep."
+   },
+   {
+    "question": "What does gather(..., return_exceptions=True) do?",
+    "choices": [
+     "Raises all the errors at the end",
+     "Retries failed tasks",
+     "Puts errors in the result list instead of raising them",
+     "Ignores failed tasks completely"
+    ],
+    "correct": 2,
+    "explanation": "Check each result with isinstance(result, Exception)."
+   },
+   {
+    "question": "What is an asyncio.Semaphore(3) for?",
+    "choices": [
+     "Creating 3 threads",
+     "Letting at most 3 tasks into a block at once",
+     "Running a task 3 times",
+     "Waiting 3 seconds"
+    ],
+    "correct": 1,
+    "explanation": "It protects a server from too many requests at once."
+   },
+   {
+    "question": "What does this code print?\n\nimport asyncio\nasync def bad():\n    raise ValueError(\"x\")\nresults = await asyncio.gather(bad(), return_exceptions=True)\nprint(type(results[0]).__name__)",
+    "choices": [
+     "error",
+     "ValueError",
+     "ok",
+     "None"
+    ],
+    "correct": 1,
+    "explanation": "The error is returned as a value in the list."
+   },
+   {
+    "question": "What does \"await queue.join()\" wait for?",
+    "choices": [
+     "The queue to be created",
+     "A new item to arrive",
+     "Every item to be marked with task_done()",
+     "All workers to be cancelled"
+    ],
+    "correct": 2,
+    "explanation": "After that it is safe to stop the workers."
+   }
+  ]
+ },
+ "120": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What is dependency injection?",
+    "choices": [
+     "Inheriting from several classes",
+     "Passing an object the things it needs instead of letting it create them",
+     "Installing packages with pip",
+     "Importing modules inside functions"
+    ],
+    "correct": 1,
+    "explanation": "It makes parts easy to swap and to test."
+   },
+   {
+    "question": "How does a class satisfy a typing.Protocol?",
+    "choices": [
+     "By inheriting from it",
+     "By calling super()",
+     "By having the methods it describes",
+     "By being registered"
+    ],
+    "correct": 2,
+    "explanation": "This is called structural typing."
+   },
+   {
+    "question": "What does this code print?\n\nfrom abc import ABC, abstractmethod\nclass A(ABC):\n    @abstractmethod\n    def run(self): ...\ntry:\n    A()\n    print(\"ok\")\nexcept TypeError:\n    print(\"TypeError\")",
+    "choices": [
+     "TypeError",
+     "None",
+     "A",
+     "ok"
+    ],
+    "correct": 0,
+    "explanation": "You cannot create an object while an abstract method is missing."
+   },
+   {
+    "question": "What does this code print?\n\nops = {\"add\": lambda a, b: a + b, \"mul\": lambda a, b: a * b}\nprint(ops[\"mul\"](3, 4))",
+    "choices": [
+     "34",
+     "7",
+     "mul",
+     "12"
+    ],
+    "correct": 3,
+    "explanation": "The dictionary maps a name to the function to run."
+   },
+   {
+    "question": "What is the main benefit of a registry?",
+    "choices": [
+     "New features can be added without changing existing code",
+     "The code runs faster",
+     "It replaces tests",
+     "Functions need no names"
+    ],
+    "correct": 0,
+    "explanation": "Each new feature registers itself."
+   },
+   {
+    "question": "In an event system, what does the code that emits an event know about its listeners?",
+    "choices": [
+     "How many there are",
+     "Nothing",
+     "Their names",
+     "What they return"
+    ],
+    "correct": 1,
+    "explanation": "That is why listeners can come and go freely."
+   },
+   {
+    "question": "What does this code print?\n\nlog = []\nlisteners = [lambda n: log.append(f\"a{n}\"), lambda n: log.append(f\"b{n}\")]\nfor listener in listeners:\n    listener(1)\nprint(log)",
+    "choices": [
+     "[]",
+     "['b1', 'a1']",
+     "['a1']",
+     "['a1', 'b1']"
+    ],
+    "correct": 3,
+    "explanation": "Both listeners are called, in the order they were added."
+   },
+   {
+    "question": "When does code under if __name__ == \"__main__\": run?",
+    "choices": [
+     "Only during tests",
+     "Every time the file is imported",
+     "When the file is started directly",
+     "When the program ends"
+    ],
+    "correct": 2,
+    "explanation": "On import, __name__ is the module’s name instead."
+   },
+   {
+    "question": "Which command creates a virtual environment?",
+    "choices": [
+     "python .venv",
+     "venv --new",
+     "pip install venv",
+     "python -m venv .venv"
+    ],
+    "correct": 3,
+    "explanation": "Then activate it and install what you need."
+   },
+   {
+    "question": "Where do a modern project’s name, version, and dependencies go?",
+    "choices": [
+     "pyproject.toml",
+     "main.py",
+     "__init__.py",
+     "README.md"
+    ],
+    "correct": 0,
+    "explanation": "Tools such as pip read this file."
+   }
+  ]
+ },
+ "121": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What is a process?",
+    "choices": [
+     "A part of the processor",
+     "A file that contains code",
+     "A program that is running, with its own memory",
+     "A function call"
+    ],
+    "correct": 2,
+    "explanation": "The same program can run as many processes."
+   },
+   {
+    "question": "What does the scheduler do?",
+    "choices": [
+     "Finds bugs in programs",
+     "Starts the computer",
+     "Deletes old files",
+     "Decides which process runs next"
+    ],
+    "correct": 3,
+    "explanation": "It switches many times a second."
+   },
+   {
+    "question": "What do the threads of one process share?",
+    "choices": [
+     "Nothing",
+     "Memory",
+     "Only the PID",
+     "Only the network"
+    ],
+    "correct": 1,
+    "explanation": "That makes them quick to work together, and risky."
+   },
+   {
+    "question": "What is a race condition?",
+    "choices": [
+     "A bug in which the result depends on timing",
+     "A competition between two servers",
+     "A loop without an end",
+     "A program that runs too fast"
+    ],
+    "correct": 0,
+    "explanation": "Two threads change the same data without a lock."
+   },
+   {
+    "question": "What does this code print?\n\ncount = 0\na = count\nb = count\ncount = a + 1\ncount = b + 1\nprint(count)",
+    "choices": [
+     "An error",
+     "0",
+     "2",
+     "1"
+    ],
+    "correct": 3,
+    "explanation": "Both read 0 before either of them wrote, so one update is lost."
+   },
+   {
+    "question": "What is a deadlock?",
+    "choices": [
+     "A full disk",
+     "Threads that wait for each other for ever",
+     "A lock that cannot be opened twice",
+     "A crashed process"
+    ],
+    "correct": 1,
+    "explanation": "Always take several locks in the same order."
+   },
+   {
+    "question": "What does the permission 640 mean?",
+    "choices": [
+     "The owner reads and writes, the group reads, others nothing",
+     "Everybody reads and writes",
+     "The file is 640 bytes long",
+     "The owner executes, others read"
+    ],
+    "correct": 0,
+    "explanation": "6 = 4 + 2, 4 = read, 0 = nothing."
+   },
+   {
+    "question": "What does this code print?\n\nv = {\"r\": 4, \"w\": 2, \"x\": 1, \"-\": 0}\nt = \"rwxr-xr-x\"\nprint(\"\".join(str(sum(v[c] for c in t[i:i+3])) for i in (0, 3, 6)))",
+    "choices": [
+     "rwx",
+     "493",
+     "755",
+     "777"
+    ],
+    "correct": 2,
+    "explanation": "r=4, w=2, and x=1 for each group of three."
+   },
+   {
+    "question": "Which entry does an LRU cache remove when it is full?",
+    "choices": [
+     "The largest one",
+     "The one that has not been used for the longest time",
+     "The newest one",
+     "A random one"
+    ],
+    "correct": 1,
+    "explanation": "LRU means least recently used."
+   },
+   {
+    "question": "Why keep passwords in environment variables?",
+    "choices": [
+     "They are encrypted there",
+     "They load faster",
+     "So that they are not stored in the code or in Git",
+     "Python requires it"
+    ],
+    "correct": 2,
+    "explanation": "Every environment, such as test and live, gets its own values."
+   }
+  ]
+ },
+ "122": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What does a port number identify?",
+    "choices": [
+     "A cable",
+     "A country",
+     "A computer",
+     "A program on a computer"
+    ],
+    "correct": 3,
+    "explanation": "The IP address finds the computer, and the port finds the program."
+   },
+   {
+    "question": "Which address always means \"this computer\"?",
+    "choices": [
+     "127.0.0.1",
+     "192.168.1.1",
+     "8.8.8.8",
+     "0.0.0.1"
+    ],
+    "correct": 0,
+    "explanation": "It is also called localhost."
+   },
+   {
+    "question": "What does this code print?\n\nimport ipaddress\nprint(ipaddress.ip_network(\"10.0.0.0/24\").num_addresses)",
+    "choices": [
+     "8",
+     "256",
+     "255",
+     "24"
+    ],
+    "correct": 1,
+    "explanation": "32 - 24 leaves 8 bits, and 2 to the power of 8 is 256."
+   },
+   {
+    "question": "What does DNS do?",
+    "choices": [
+     "Encrypts web pages",
+     "Blocks viruses",
+     "Turns names into IP addresses",
+     "Sends emails"
+    ],
+    "correct": 2,
+    "explanation": "For example, example.com becomes 93.184.…"
+   },
+   {
+    "question": "What does this code print?\n\nimport ipaddress\nprint(ipaddress.ip_address(\"10.0.0.5\").is_private, ipaddress.ip_address(\"8.8.8.8\").is_private)",
+    "choices": [
+     "True False",
+     "False True",
+     "False False",
+     "True True"
+    ],
+    "correct": 0,
+    "explanation": "10.x.x.x is a private network, and 8.8.8.8 is public."
+   },
+   {
+    "question": "What does TCP add to plain packets?",
+    "choices": [
+     "More speed",
+     "Order, confirmation, and sending lost data again",
+     "Names for computers",
+     "Encryption"
+    ],
+    "correct": 1,
+    "explanation": "It turns an unreliable network into a reliable stream."
+   },
+   {
+    "question": "What are the three steps of a TCP handshake?",
+    "choices": [
+     "OPEN, SEND, CLOSE",
+     "GET, POST, OK",
+     "SYN, SYN-ACK, ACK",
+     "HELLO, KEY, DONE"
+    ],
+    "correct": 2,
+    "explanation": "This costs one round trip before any data is sent."
+   },
+   {
+    "question": "Why do DNS and video calls use UDP?",
+    "choices": [
+     "UDP encrypts the data",
+     "UDP packets are never lost",
+     "TCP cannot carry video",
+     "Speed matters more than a guarantee for every packet"
+    ],
+    "correct": 3,
+    "explanation": "An old packet would be useless anyway."
+   },
+   {
+    "question": "What does this code print?\n\nbuffer = b\"a\\nb\\nc\"\n*messages, rest = buffer.split(b\"\\n\")\nprint(messages)",
+    "choices": [
+     "[b'a', b'b', b'c']",
+     "[b'a\\nb\\nc']",
+     "[b'abc']",
+     "[b'a', b'b']"
+    ],
+    "correct": 3,
+    "explanation": "c has no new line yet, so it is not a complete message."
+   },
+   {
+    "question": "Why does a protocol need a length prefix or a delimiter?",
+    "choices": [
+     "TCP is a stream of bytes without message borders",
+     "To encrypt the length",
+     "To make messages smaller",
+     "Because sockets accept only numbers"
+    ],
+    "correct": 0,
+    "explanation": "The receiver has to know where each message ends."
+   }
+  ]
+ },
+ "123": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What separates the headers from the body in an HTTP message?",
+    "choices": [
+     "The word BODY",
+     "A semicolon",
+     "A comma",
+     "An empty line"
+    ],
+    "correct": 3,
+    "explanation": "In bytes, that is \\r\\n\\r\\n."
+   },
+   {
+    "question": "Which method should only read data?",
+    "choices": [
+     "PATCH",
+     "GET",
+     "DELETE",
+     "POST"
+    ],
+    "correct": 1,
+    "explanation": "GET is safe: it must not change anything."
+   },
+   {
+    "question": "What does this code print?\n\nfrom http import HTTPStatus\ns = HTTPStatus(404)\nprint(s.value, s.phrase)",
+    "choices": [
+     "NOT_FOUND",
+     "404 Error",
+     "404 Not Found",
+     "404"
+    ],
+    "correct": 2,
+    "explanation": "HTTPStatus knows the official phrase of each code."
+   },
+   {
+    "question": "A server answers with 503. Whose problem is it?",
+    "choices": [
+     "The server’s, and trying again later may help",
+     "The client’s: they must sign in",
+     "The client’s: the URL is wrong",
+     "Nobody’s: 503 means success"
+    ],
+    "correct": 0,
+    "explanation": "5xx codes are errors on the server side."
+   },
+   {
+    "question": "What does idempotent mean?",
+    "choices": [
+     "It can be done only once",
+     "It never changes anything",
+     "It is encrypted",
+     "Doing it twice has the same effect as doing it once"
+    ],
+    "correct": 3,
+    "explanation": "PUT and DELETE are idempotent, but they do change something."
+   },
+   {
+    "question": "What does this code print?\n\nfrom urllib.parse import parse_qsl\nprint(dict(parse_qsl(\"q=a%20b&n=2\")))",
+    "choices": [
+     "{'q': 'a b', 'n': '2'}",
+     "{'q': 'a b', 'n': 2}",
+     "{'q': 'a%20b', 'n': '2'}",
+     "['q', 'n']"
+    ],
+    "correct": 0,
+    "explanation": "parse_qsl decodes the text. The values stay text."
+   },
+   {
+    "question": "How does a server recognise you on the next request?",
+    "choices": [
+     "By the colour of your browser",
+     "Your browser sends back a session cookie",
+     "HTTP remembers the connection for ever",
+     "It cannot, not even with cookies"
+    ],
+    "correct": 1,
+    "explanation": "HTTP itself is stateless."
+   },
+   {
+    "question": "What does 304 Not Modified save?",
+    "choices": [
+     "Looking up the address",
+     "Sending the request",
+     "Sending the body again",
+     "Encrypting the headers"
+    ],
+    "correct": 2,
+    "explanation": "The browser asks with If-None-Match, and uses its own copy."
+   },
+   {
+    "question": "What can you do with a SHA-256 hash?",
+    "choices": [
+     "Check whether data has changed",
+     "Turn it back into the data",
+     "Make files smaller and restore them",
+     "Encrypt a message"
+    ],
+    "correct": 0,
+    "explanation": "A hash works in one direction only."
+   },
+   {
+    "question": "What does a certificate prove?",
+    "choices": [
+     "That a company is honest",
+     "That a public key belongs to a certain name",
+     "That a page has no bugs",
+     "That a server is fast"
+    ],
+    "correct": 1,
+    "explanation": "A certificate authority has checked and signed it."
+   }
+  ]
+ },
+ "124": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What is a primary key?",
+    "choices": [
+     "The first column of a table",
+     "The most important row",
+     "A value that identifies each row",
+     "The password of the database"
+    ],
+    "correct": 2,
+    "explanation": "It is unique and never NULL."
+   },
+   {
+    "question": "What does this code print?\n\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (n INTEGER)\")\ndb.execute(\"INSERT INTO t VALUES (3), (1), (2)\")\nprint(db.execute(\"SELECT n FROM t WHERE n > 1 ORDER BY n\").fetchall())",
+    "choices": [
+     "[2, 3]",
+     "[(1,), (2,), (3,)]",
+     "[(3,), (2,)]",
+     "[(2,), (3,)]"
+    ],
+    "correct": 3,
+    "explanation": "Each row is a tuple, even with a single column."
+   },
+   {
+    "question": "How do you find rows where city is unknown?",
+    "choices": [
+     "WHERE city = ''",
+     "WHERE city IS NULL",
+     "WHERE city = NULL",
+     "WHERE city = 0"
+    ],
+    "correct": 1,
+    "explanation": "A comparison with NULL is never true."
+   },
+   {
+    "question": "What does a foreign key do?",
+    "choices": [
+     "Points to a row in another table",
+     "Opens a database abroad",
+     "Encrypts a column",
+     "Sorts the table"
+    ],
+    "correct": 0,
+    "explanation": "For example, orders.customer_id points to customers.id."
+   },
+   {
+    "question": "Which join also keeps customers without orders?",
+    "choices": [
+     "customers INNER JOIN orders",
+     "customers JOIN orders",
+     "None of them",
+     "customers LEFT JOIN orders"
+    ],
+    "correct": 3,
+    "explanation": "The missing values are filled with NULL."
+   },
+   {
+    "question": "What does this code print?\n\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (x TEXT)\")\ndb.execute(\"INSERT INTO t VALUES ('a'), ('b'), ('a')\")\nprint(db.execute(\"SELECT x, COUNT(*) FROM t GROUP BY x ORDER BY x\").fetchall())",
+    "choices": [
+     "[('a', 3)]",
+     "[('a', 2), ('b', 1)]",
+     "[2, 1]",
+     "[('a', 1), ('a', 1), ('b', 1)]"
+    ],
+    "correct": 1,
+    "explanation": "GROUP BY makes one row for each different value."
+   },
+   {
+    "question": "What is the difference between WHERE and HAVING?",
+    "choices": [
+     "They are the same",
+     "HAVING comes before WHERE",
+     "WHERE filters rows, HAVING filters groups",
+     "WHERE is for text, HAVING is for numbers"
+    ],
+    "correct": 2,
+    "explanation": "HAVING can use COUNT and SUM."
+   },
+   {
+    "question": "What prevents SQL injection?",
+    "choices": [
+     "Placeholders for all values",
+     "Upper-case SQL",
+     "A faster server",
+     "Long table names"
+    ],
+    "correct": 0,
+    "explanation": "The value is never read as part of the command."
+   },
+   {
+    "question": "What happens with DELETE FROM users, without WHERE?",
+    "choices": [
+     "Only the last user is deleted",
+     "An error",
+     "Nothing",
+     "All users are deleted"
+    ],
+    "correct": 3,
+    "explanation": "Write the WHERE first, or try it as a SELECT."
+   },
+   {
+    "question": "What does this code print?\n\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (n INTEGER CHECK (n >= 0))\")\ntry:\n    db.execute(\"INSERT INTO t VALUES (?)\", (-5,))\n    print(\"saved\")\nexcept sqlite3.IntegrityError:\n    print(\"refused\")",
+    "choices": [
+     "None",
+     "refused",
+     "saved",
+     "-5"
+    ],
+    "correct": 1,
+    "explanation": "The CHECK constraint protects the table from wrong data."
+   }
+  ]
+ },
+ "125": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What is an index?",
+    "choices": [
+     "A sorted structure that helps to find rows quickly",
+     "The number of the first row",
+     "A copy of the whole database",
+     "A list of all tables"
+    ],
+    "correct": 0,
+    "explanation": "It is usually a B-tree."
+   },
+   {
+    "question": "What does SCAN mean in a query plan?",
+    "choices": [
+     "It uses an index",
+     "It reads one row",
+     "It looks for viruses",
+     "The database reads the whole table"
+    ],
+    "correct": 3,
+    "explanation": "That is fine for small tables, and slow for large ones."
+   },
+   {
+    "question": "What does this code print?\n\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (id INTEGER PRIMARY KEY)\")\nplan = db.execute(\"EXPLAIN QUERY PLAN SELECT * FROM t WHERE id = 1\").fetchone()[3]\nprint(plan.startswith(\"SEARCH\"))",
+    "choices": [
+     "False",
+     "True",
+     "None",
+     "An error"
+    ],
+    "correct": 1,
+    "explanation": "The primary key can be searched directly, without another index."
+   },
+   {
+    "question": "What is the price of an index?",
+    "choices": [
+     "Reading becomes slower",
+     "There is none",
+     "Every write becomes a little slower",
+     "The data is less accurate"
+    ],
+    "correct": 2,
+    "explanation": "The index has to be updated too, and it needs space."
+   },
+   {
+    "question": "What does the A in ACID stand for?",
+    "choices": [
+     "Atomicity: all or nothing",
+     "Availability: always online",
+     "Accuracy: correct data",
+     "Access: who may read"
+    ],
+    "correct": 0,
+    "explanation": "The others are consistency, isolation, and durability."
+   },
+   {
+    "question": "What does this code print?\n\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t (n)\")\ntry:\n    with db:\n        db.execute(\"INSERT INTO t VALUES (1)\")\n        raise ValueError\nexcept ValueError:\n    pass\nprint(db.execute(\"SELECT * FROM t\").fetchall())",
+    "choices": [
+     "[(1,)]",
+     "An error",
+     "[]",
+     "[(None,)]"
+    ],
+    "correct": 2,
+    "explanation": "The exception leaves the with block, so the INSERT is rolled back."
+   },
+   {
+    "question": "What is a lost update?",
+    "choices": [
+     "A deleted table",
+     "Two people overwrite each other’s changes",
+     "A commit without a network",
+     "An update without WHERE"
+    ],
+    "correct": 1,
+    "explanation": "A version number lets you notice it."
+   },
+   {
+    "question": "How do you model students and courses?",
+    "choices": [
+     "With a list of ids in a text column",
+     "With one table for each student",
+     "With one column for each course",
+     "With a third table that holds both ids"
+    ],
+    "correct": 3,
+    "explanation": "Many-to-many relations need a table of their own."
+   },
+   {
+    "question": "What is the goal of normalization?",
+    "choices": [
+     "To use fewer tables",
+     "To store every fact only once",
+     "To sort the rows",
+     "To make all tables the same size"
+    ],
+    "correct": 1,
+    "explanation": "Then data cannot contradict itself."
+   },
+   {
+    "question": "Which job suits a key-value store such as Redis?",
+    "choices": [
+     "Reports with many joins",
+     "An accounting system",
+     "Searching long texts",
+     "A cache or login sessions"
+    ],
+    "correct": 3,
+    "explanation": "You look up one key, very quickly."
+   }
+  ]
+ },
+ "126": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What should you look for before you scrape a website?",
+    "choices": [
+     "An official API or download",
+     "The password of the owner",
+     "A faster computer",
+     "A way around the login"
+    ],
+    "correct": 0,
+    "explanation": "It is more reliable, and you know that you are allowed to use it."
+   },
+   {
+    "question": "Which CSS selector finds <p class=\"price\">?",
+    "choices": [
+     "#price",
+     ".price",
+     "<price>",
+     "price"
+    ],
+    "correct": 1,
+    "explanation": "A dot means a class, and # means an id."
+   },
+   {
+    "question": "What does this code print?\n\nfrom urllib.parse import urljoin\nprint(urljoin(\"https://a.example/b/\", \"/c\"))",
+    "choices": [
+     "/c",
+     "https://a.example/b/c",
+     "https://a.example/c",
+     "https://a.example//c"
+    ],
+    "correct": 2,
+    "explanation": "A path that starts with / begins at the root of the site."
+   },
+   {
+    "question": "What does select() return?",
+    "choices": [
+     "The number of matches",
+     "The first match",
+     "Text",
+     "A list of all matches"
+    ],
+    "correct": 3,
+    "explanation": "select_one returns only the first one, or None."
+   },
+   {
+    "question": "What is robots.txt?",
+    "choices": [
+     "A list of all pages",
+     "A program that blocks robots",
+     "A log of all visitors",
+     "A file that says which parts robots should not visit"
+    ],
+    "correct": 3,
+    "explanation": "Good crawlers read it before anything else."
+   },
+   {
+    "question": "What does this code print?\n\nfrom urllib.robotparser import RobotFileParser\nr = RobotFileParser()\nr.parse([\"User-agent: *\", \"Disallow: /private/\"])\nprint(r.can_fetch(\"bot\", \"https://a.example/private/x\"))",
+    "choices": [
+     "True",
+     "False",
+     "/private",
+     "None"
+    ],
+    "correct": 1,
+    "explanation": "The path /private/ is forbidden for all robots."
+   },
+   {
+    "question": "A server answers with 429. What does that mean?",
+    "choices": [
+     "You are not signed in",
+     "The page does not exist",
+     "You are sending too many requests",
+     "Everything is fine"
+    ],
+    "correct": 2,
+    "explanation": "Wait, and respect the header Retry-After."
+   },
+   {
+    "question": "What keeps a crawler from going in circles?",
+    "choices": [
+     "A set of the URLs it has already seen",
+     "A faster queue",
+     "A longer pause",
+     "A larger database"
+    ],
+    "correct": 0,
+    "explanation": "Add a URL to the set when you put it into the queue."
+   },
+   {
+    "question": "Why should a scraper be idempotent?",
+    "choices": [
+     "So that it runs faster",
+     "So that it needs no database",
+     "Running it twice must not create duplicates",
+     "So that it can be run only once"
+    ],
+    "correct": 2,
+    "explanation": "Use a natural key, such as the URL, and an upsert."
+   },
+   {
+    "question": "Why save the raw HTML?",
+    "choices": [
+     "It takes less space than the data",
+     "It makes parsing faster",
+     "The law requires it",
+     "You can parse it again without another download"
+    ],
+    "correct": 3,
+    "explanation": "Parsers have bugs, and pages change."
+   }
+  ]
+ },
+ "127": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What comes first when you get a coding problem?",
+    "choices": [
+     "Writing code",
+     "Understanding it: questions and examples",
+     "Measuring the time",
+     "Choosing variable names"
+    ],
+    "correct": 1,
+    "explanation": "Only then do you know what to solve."
+   },
+   {
+    "question": "What does this code print?\n\ndef f(numbers, target):\n    seen = {}\n    for i, n in enumerate(numbers):\n        if target - n in seen:\n            return seen[target - n], i\n        seen[n] = i\nprint(f([3, 5, 6], 9))",
+    "choices": [
+     "None",
+     "(1, 2)",
+     "(0, 2)",
+     "(3, 6)"
+    ],
+    "correct": 2,
+    "explanation": "3 is at position 0, and 9 - 6 = 3 was seen before."
+   },
+   {
+    "question": "How fast is a look-up in a dictionary, on average?",
+    "choices": [
+     "O(n²)",
+     "O(log n)",
+     "O(n)",
+     "O(1)"
+    ],
+    "correct": 3,
+    "explanation": "That is why hash maps solve so many problems."
+   },
+   {
+    "question": "When can you use two pointers to find a pair with a given sum?",
+    "choices": [
+     "When the list is sorted",
+     "Always",
+     "When all numbers are different",
+     "When the list is short"
+    ],
+    "correct": 0,
+    "explanation": "Otherwise, you do not know which pointer to move."
+   },
+   {
+    "question": "What is the idea of a sliding window?",
+    "choices": [
+     "Try all possible windows from the start",
+     "Sort the list first",
+     "Update the result when the window moves, and do not calculate it again",
+     "Split the list into halves"
+    ],
+    "correct": 2,
+    "explanation": "One item comes in, and one goes out."
+   },
+   {
+    "question": "What does this code print?\n\ndata, size = [1, 2, 5, 4, 2], 2\nw = best = sum(data[:size])\nfor i in range(size, len(data)):\n    w += data[i] - data[i - size]\n    best = max(best, w)\nprint(best)",
+    "choices": [
+     "15",
+     "9",
+     "12",
+     "8"
+    ],
+    "correct": 1,
+    "explanation": "The windows of size 2 have the sums 3, 7, 9, and 6."
+   },
+   {
+    "question": "Which structure checks whether brackets match?",
+    "choices": [
+     "A stack",
+     "A set",
+     "A queue",
+     "A counter"
+    ],
+    "correct": 0,
+    "explanation": "The bracket that was opened last must be closed first."
+   },
+   {
+    "question": "Why is deque better than list for a queue?",
+    "choices": [
+     "Lists cannot hold text",
+     "It sorts its items",
+     "It uses less memory",
+     "popleft is O(1), and list.pop(0) is O(n)"
+    ],
+    "correct": 3,
+    "explanation": "pop(0) moves all the other items."
+   },
+   {
+    "question": "What does this code print?\n\nstack = [1, 2, 3]\nout = []\nwhile stack:\n    out.append(str(stack.pop()))\nprint(\" \".join(out))",
+    "choices": [
+     "1",
+     "3",
+     "1 2 3",
+     "3 2 1"
+    ],
+    "correct": 3,
+    "explanation": "The last item in comes out first."
+   },
+   {
+    "question": "What is the danger when you reverse a linked list?",
+    "choices": [
+     "Sorting it by accident",
+     "Losing the rest of the list when you overwrite next",
+     "None",
+     "Running out of memory"
+    ],
+    "correct": 1,
+    "explanation": "Save node.next before you change it."
+   }
+  ]
+ },
+ "128": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What is the base case of most tree problems?",
+    "choices": [
+     "An empty tree (None)",
+     "The largest value",
+     "The root",
+     "The last level"
+    ],
+    "correct": 0,
+    "explanation": "Then you need no extra code for missing children."
+   },
+   {
+    "question": "What does this code print?\n\ndef depth(t):\n    return 0 if t is None else 1 + max(depth(t[1]), depth(t[2]))\nprint(depth((\"a\", (\"b\", None, None), None)))",
+    "choices": [
+     "3",
+     "0",
+     "1",
+     "2"
+    ],
+    "correct": 3,
+    "explanation": "The left part has the depth 1, the right part 0, plus 1 for the root."
+   },
+   {
+    "question": "What is special about a binary search tree?",
+    "choices": [
+     "All leaves have the same value",
+     "Smaller values are on the left, and larger ones on the right",
+     "It is always balanced",
+     "It has only two nodes"
+    ],
+    "correct": 1,
+    "explanation": "This holds for the whole part below a node, not only for its children."
+   },
+   {
+    "question": "Which search finds the path with the fewest steps?",
+    "choices": [
+     "DFS",
+     "Binary search",
+     "BFS",
+     "Backtracking"
+    ],
+    "correct": 2,
+    "explanation": "It looks at all nodes 1 step away, then 2 steps away, and so on."
+   },
+   {
+    "question": "What do you need when a graph may have circles?",
+    "choices": [
+     "A sorted graph",
+     "A set of nodes already seen",
+     "Two queues",
+     "A larger stack"
+    ],
+    "correct": 1,
+    "explanation": "Otherwise the search never ends."
+   },
+   {
+    "question": "What does this code print?\n\nfrom collections import deque\ng = {\"a\": [\"b\", \"c\"], \"b\": [\"d\"], \"c\": [\"d\"], \"d\": []}\nq, seen = deque([\"a\"]), [\"a\"]\nwhile q:\n    for n in g[q.popleft()]:\n        if n not in seen:\n            seen.append(n)\n            q.append(n)\nprint(seen)",
+    "choices": [
+     "['a', 'b', 'c', 'd']",
+     "['d', 'c', 'b', 'a']",
+     "['a', 'b', 'd', 'c']",
+     "['a', 'd']"
+    ],
+    "correct": 0,
+    "explanation": "The queue gives first both neighbours of a, and then d."
+   },
+   {
+    "question": "What does a topological sort give you?",
+    "choices": [
+     "The largest node",
+     "The nodes in alphabetical order",
+     "An order in which all dependencies come first",
+     "The shortest path"
+    ],
+    "correct": 2,
+    "explanation": "For example, for packages to install or courses to take."
+   },
+   {
+    "question": "What is the main idea of dynamic programming?",
+    "choices": [
+     "Always take the best next step",
+     "Change the program while it runs",
+     "Use more processors",
+     "Solve small problems once, and remember the answers"
+    ],
+    "correct": 3,
+    "explanation": "Each state is calculated only once."
+   },
+   {
+    "question": "What does this code print?\n\nw = [1, 1]\nfor n in range(2, 6):\n    w.append(w[-1] + w[-2])\nprint(w[5])",
+    "choices": [
+     "10",
+     "5",
+     "8",
+     "13"
+    ],
+    "correct": 2,
+    "explanation": "The values are 1, 1, 2, 3, 5, 8."
+   },
+   {
+    "question": "What are the three steps of backtracking?",
+    "choices": [
+     "Sort, search, stop",
+     "Choose, go on, undo",
+     "Split, solve, merge",
+     "Read, add, write"
+    ],
+    "correct": 1,
+    "explanation": "They let you try all possibilities with a single list."
+   }
+  ]
+ },
+ "129": {
+  "free": false,
+  "questions": [
+   {
+    "question": "What does the pipe in grep ERROR app.log | wc -l do?",
+    "choices": [
+     "It runs both commands at random",
+     "It chooses the faster command",
+     "It saves the output in a file",
+     "It sends the output of grep to wc"
+    ],
+    "correct": 3,
+    "explanation": "So the number of lines with ERROR is counted."
+   },
+   {
+    "question": "What is the difference between > and >>?",
+    "choices": [
+     ">> is faster",
+     "> is for text, and >> is for numbers",
+     "> replaces the file, and >> adds to it",
+     "There is none"
+    ],
+    "correct": 2,
+    "explanation": "A > by mistake can delete a whole log."
+   },
+   {
+    "question": "What does this code print?\n\nfrom itertools import groupby\nprint([f\"{len(list(g))} {k}\" for k, g in groupby(\"aaba\")])",
+    "choices": [
+     "['2 a', '2 b']",
+     "['2 a', '1 b', '1 a']",
+     "['a', 'b']",
+     "['3 a', '1 b']"
+    ],
+    "correct": 1,
+    "explanation": "uniq -c and groupby count only neighbours."
+   },
+   {
+    "question": "How do you work on a distant server?",
+    "choices": [
+     "With ssh",
+     "With a USB stick",
+     "With ls",
+     "With grep"
+    ],
+    "correct": 0,
+    "explanation": "It opens an encrypted shell on the other computer."
+   },
+   {
+    "question": "What does a Git commit contain?",
+    "choices": [
+     "A snapshot of the files, a message, and its parent",
+     "The whole history of the internet",
+     "Only the message",
+     "Only the changed letters"
+    ],
+    "correct": 0,
+    "explanation": "The parents link the commits to a history."
+   },
+   {
+    "question": "When does a merge conflict happen?",
+    "choices": [
+     "A file is too large",
+     "Both sides changed the same place in different ways",
+     "Two people use Git at the same time",
+     "A branch is older than a week"
+    ],
+    "correct": 1,
+    "explanation": "Git cannot know which one you want."
+   },
+   {
+    "question": "What does this code print?\n\nimport hashlib\nh = lambda text: hashlib.sha1(text.encode()).hexdigest()\nprint(h(\"hello\") == h(\"hel\" + \"lo\"))",
+    "choices": [
+     "False",
+     "None",
+     "True",
+     "An error"
+    ],
+    "correct": 2,
+    "explanation": "The same content always has the same hash. This is how Git finds equal files."
+   },
+   {
+    "question": "Which of these can JSON not store directly?",
+    "choices": [
+     "Text",
+     "A list",
+     "null",
+     "A date"
+    ],
+    "correct": 3,
+    "explanation": "Send it as text in ISO format, or as a timestamp."
+   },
+   {
+    "question": "How should you store the moment of a purchase?",
+    "choices": [
+     "In the local time of the server",
+     "As text such as \"yesterday\"",
+     "In UTC",
+     "Without a time zone"
+    ],
+    "correct": 2,
+    "explanation": "Change it to local time only when you show it."
+   },
+   {
+    "question": "What does this code print?\n\nn = 0\nwhile n < 1 << 7:\n    n += 1\nprint(n)",
+    "choices": [
+     "255",
+     "128",
+     "7",
+     "1"
+    ],
+    "correct": 1,
+    "explanation": "A varint byte has 7 bits for the number, so 128 is the first one that needs two bytes."
+   }
+  ]
+ }
+}
