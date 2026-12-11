@@ -6,6 +6,7 @@ import { loadCatalog } from './catalog.js';
 import { profilePicture } from './dashboard.js';
 import { showHome, showPath } from './home.js';
 import { showLesson } from './lesson.js';
+import { showPrivacy } from './privacy.js';
 import { cancel } from './python.js';
 import { showCheatsheet, showQuiz } from './quiz.js';
 import { showPlacement, showReview } from './review.js';
@@ -18,7 +19,7 @@ const ownerPages = () => import('./owner.js');
 // #lesson/12/3 opens pages.lesson('12', '3'). Any other address opens the home page.
 const pages = {
   lesson: showLesson, path: showPath, quiz: showQuiz, cheatsheet: showCheatsheet, review: showReview, placement: showPlacement,
-  account: showAccount, certificate: showCertificate, recover: showRecover,
+  account: showAccount, certificate: showCertificate, recover: showRecover, privacy: showPrivacy,
   async owner() {
     // Nothing here tells other visitors that an owner area exists.
     if (!user) showSignIn('#owner');
@@ -39,7 +40,7 @@ function render() {
 }
 
 // Shows which part of the site is open.
-const sections = { review: '#review', account: '#account', certificate: '#account', recover: '#account', owner: '#owner' };
+const sections = { review: '#review', account: '#account', certificate: '#account', recover: '#account', owner: '#owner', privacy: '' };
 function markLink(page) {
   const current = sections[page] ?? '#home';
   for (const link of document.querySelectorAll('.top nav a')) link.toggleAttribute('aria-current', link.getAttribute('href') === current);

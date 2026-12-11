@@ -374,6 +374,20 @@ def check_code_editor(browser, base, screenshots):
     expect(plain.locator('#code')).to_have_value('if True:\n    print(1)')
 
 
+def check_privacy(page, base, screenshots):
+    page.goto(base + '/#account', wait_until='domcontentloaded')
+    page.get_by_role('button', name='Create an account', exact=True).click()
+    page.get_by_role('link', name='what we keep about you').click()
+    expect(page.get_by_role('heading', name='Your privacy')).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    if screenshots:
+        page.wait_for_timeout(700)
+        page.screenshot(path=str(screenshots / f"privacy-{page.viewport_size['width']}.png"), full_page=True)
+    page.locator('footer').get_by_role('link', name='Privacy').click()
+    page.locator('.privacy').get_by_role('link', name='My account').first.click()
+    expect(page.locator('#auth')).to_be_visible()
+
+
 def check_stuck_note(page, base, text):
     """Guests and the owner see the button too, with an explanation instead of the form."""
     page.goto(base + '/#lesson/1/3', wait_until='domcontentloaded')
@@ -396,6 +410,8 @@ def main():
             base = f'http://127.0.0.1:{server.server_port}'
             check(browser.new_page(viewport={'width': 1440, 'height': 900}), base, args.skip_python, args.screenshots)
             check_code_editor(browser, base, args.screenshots)
+            for width in (390, 1280):
+                check_privacy(browser.new_page(viewport={'width': width, 'height': 844}), base, args.screenshots)
             check_stuck_note(browser.new_page(), base, 'create a free account')
             check_recovery(browser.new_page(viewport={'width': 1440, 'height': 900}), base, server.database, args.screenshots)
             owner_page = browser.new_page(viewport={'width': 1440, 'height': 900})

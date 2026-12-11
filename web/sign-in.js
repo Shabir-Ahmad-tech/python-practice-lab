@@ -19,7 +19,7 @@ function authForm(mode, notice = '') {
     ${signup ? '<label class="field">Repeat password<input name="confirmPassword" required type="password" minlength="10" maxlength="128" autocomplete="new-password"></label>' : ''}
     <label class="auth-reveal"><input type="checkbox" id="reveal-password"> Show password</label>
     <div class="controls"><button class="button primary" type="submit">${signup ? 'Create account' : 'Sign in'}</button></div>
-    ${signup ? '' : '<p class="auth-switch"><a href="#recover">Forgot your password?</a></p>'}
+    ${signup ? '<p class="auth-switch">No email needed. See <a href="#privacy">what we keep about you</a>.</p>' : '<p class="auth-switch"><a href="#recover">Forgot your password?</a></p>'}
     <p class="auth-switch">${signup ? 'Already have an account?' : 'New here?'}
       <button class="text-button" type="button" id="auth-mode">${signup ? 'Sign in instead' : 'Create an account'}</button></p>
     <p class="banner" role="alert" id="message">${escape(notice)}</p>

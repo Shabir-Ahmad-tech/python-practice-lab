@@ -85,6 +85,10 @@ export const accountKey = async username => 'account:' + await digest(username.t
 export const recordFailure = (db, key) => countAttempt(db, key, accountLimit);
 export const forgetFailures = key => statement('DELETE FROM attempt_windows WHERE client = ?', key);
 
+// Counts whose time is over are useless, so nothing about a visitor's address is kept longer than needed.
+export const forgetOldCounts = () => statement(`DELETE FROM attempt_windows WHERE period < CASE
+  WHEN client LIKE 'account:%' OR client LIKE 'password:%' THEN ? ELSE ? END`, period(accountLimit), period(addressLimit));
+
 export async function limitAccount(db, key) {
   const row = await db.get('SELECT period, attempts FROM attempt_windows WHERE client = ?', key);
   if (row && row.period === period(accountLimit) && row.attempts >= accountLimit.attempts) throw new RequestError(429, accountLimit.message);

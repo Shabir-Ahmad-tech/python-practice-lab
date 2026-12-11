@@ -373,3 +373,17 @@ test('Deleting an account erases everything about that person and nobody else', 
   const again = await api('signup', { username: 'leaver', password });
   assert.deepEqual((await api('me', undefined, again.cookie)).data.work, {});
 });
+
+test('Counts of sign-in attempts are deleted once they are over', async t => {
+  const { database, api } = await site(t);
+  await api('signup', { username: 'learner', password });
+  await api('login', { username: 'learner', password: 'wrong-password' }, '', { 'X-Forwarded-For': '198.51.100.7' });
+  const total = async () => (await database.execute('SELECT COUNT(*) AS total FROM attempt_windows')).rows[0].total;
+  assert.equal(await total(), 3);
+  // Signing in keeps counts that are still running, for both the ten- and fifteen-minute kinds.
+  await api('signup', { username: 'second', password }, '', { 'X-Forwarded-For': '198.51.100.8' });
+  assert.equal(await total(), 4);
+  await database.execute('UPDATE attempt_windows SET period = period - 1');
+  await api('login', { username: 'second', password }, '', { 'X-Forwarded-For': '198.51.100.9' });
+  assert.equal(await total(), 1);
+});

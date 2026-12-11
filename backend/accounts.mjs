@@ -2,7 +2,7 @@
 import { statement } from './database.mjs';
 import { daySeconds, epoch, json, notFound, RequestError, sessionCookie, sessionExpiry, utcDay } from './http.mjs';
 import {
-  accountKey, checkNewPassword, checkUsername, digest, forgetFailures, limitAccount, limitAddress, passwordHash,
+  accountKey, checkNewPassword, checkUsername, digest, forgetFailures, forgetOldCounts, limitAccount, limitAddress, passwordHash,
   passwordMatches, possiblePassword, randomToken, recordFailure, recoveryCode, recoveryDigest,
 } from './security.mjs';
 
@@ -17,6 +17,7 @@ async function startSession({ db, session }, account, body, more = []) {
   await db.batch([
     ...more,
     statement('DELETE FROM sessions WHERE expires <= ? OR token = ?', now, session),
+    forgetOldCounts(),
     statement('INSERT INTO sessions(token,user_id,expires) VALUES (?,?,?)', await digest(token), account.id, sessionExpiry()),
     statement(`INSERT INTO learner_profiles(user_id,last_login,sign_ins) VALUES (?,?,1)
       ON CONFLICT(user_id) DO UPDATE SET last_login = excluded.last_login, sign_ins = learner_profiles.sign_ins + 1`, account.id, now),

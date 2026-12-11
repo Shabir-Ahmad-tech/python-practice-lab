@@ -749,6 +749,30 @@ footer > div {
   color: var(--muted);
   font-size: 0.92rem;
 }
+.privacy {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.privacy h2 {
+  margin: 1.7rem 0 0.4rem;
+  font-size: 1.15rem;
+}
+.privacy p,
+.privacy li {
+  line-height: 1.65;
+}
+.privacy ul {
+  margin: 0.4rem 0;
+  padding-left: 1.2rem;
+}
+.privacy li + li {
+  margin-top: 0.45rem;
+}
+.privacy-short {
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  background: #edf2e8;
+}
 .danger-zone {
   margin: 1.4rem 0 0;
   padding: 0.9rem 1.1rem;

@@ -1,7 +1,7 @@
 // Counts page views with Vercel Web Analytics and measures speed with Vercel Speed Insights.
 // Pages here are addressed after the #, which their scripts do not follow, so each is reported by name.
 const pages = { path: 'path', lesson: 'lesson', quiz: 'quiz', cheatsheet: 'cheatsheet' };
-const simplePages = new Set(['review', 'placement', 'account', 'certificate']);
+const simplePages = new Set(['review', 'placement', 'account', 'certificate', 'privacy']);
 
 // The name to count a page under, or null for private pages, which are never reported.
 export function pageFor(hash) {

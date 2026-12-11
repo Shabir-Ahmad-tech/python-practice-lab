@@ -118,6 +118,8 @@ Learners get a one-time recovery code when they sign up and can use it under **F
 
 Learners can delete their account at the bottom of **My account**, and you can delete a learner from their entry in the owner dashboard. Either way, everything about them is erased and cannot be brought back. The owner account cannot be deleted from the website.
 
+The [privacy page](web/privacy.js) tells learners what is stored. If you change that, or run your own copy, update it.
+
 The owner dashboard shows account and progress summaries. A date of birth is visible only in the learner’s own profile.
 
 </details>

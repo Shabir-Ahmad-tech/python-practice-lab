@@ -7,6 +7,7 @@ test('Pages are counted by name, and private pages are never reported', () => {
   assert.deepEqual(pageFor('#lesson/12/3'), { path: '/lesson/12', route: '/lesson/[id]' });
   assert.deepEqual(pageFor('#path/fundamentals'), { path: '/path/fundamentals', route: '/path/[id]' });
   assert.deepEqual(pageFor('#account'), { path: '/account', route: '/account' });
+  assert.deepEqual(pageFor('#privacy'), { path: '/privacy', route: '/privacy' });
   assert.deepEqual(pageFor('#anything-else'), { path: '/', route: '/' });
   for (const hash of ['#recover', '#recover/ana/ABCD-EFGH', '#owner']) assert.equal(pageFor(hash), null);
 });
