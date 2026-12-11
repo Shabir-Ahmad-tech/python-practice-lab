@@ -9,6 +9,7 @@
   "scripts": {
     "build:curriculum": "python -B curriculum/author/build.py",
     "db:setup": "node --env-file-if-exists=.env.local vercel/init_db.mjs",
+    "owner": "node --env-file-if-exists=.env.local vercel/owner.mjs",
     "test:vercel": "node --test vercel/api.test.mjs"
   },
   "dependencies": {

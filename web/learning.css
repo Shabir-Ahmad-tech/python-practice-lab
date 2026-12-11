@@ -33,6 +33,12 @@
 .auth-reveal { display: flex; align-items: center; gap: .5rem; margin: -.25rem 0 .25rem; font-size: .9rem; color: var(--muted); cursor: pointer; }
 .auth-reveal input { width: auto; margin: 0; }
 .auth-switch { margin: .4rem 0 0; font-size: .92rem; color: var(--muted); }
+.recovery .panel { max-width: 640px; margin-inline: auto; padding: clamp(1.25rem, 4vw, 2.5rem); }
+.recovery h1 { margin: .25rem 0 .6rem; font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -.04em; line-height: 1.1; }
+.recovery-code { margin: 1.1rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); font: 500 clamp(1rem, 4vw, 1.35rem)/1.5 var(--mono); text-align: center; overflow-wrap: anywhere; user-select: all; }
+.recovery-saved { display: flex; align-items: center; gap: .6rem; margin: 1rem 0; cursor: pointer; }
+.recovery-saved input { width: auto; margin: 0; }
+.account-panel-section .recovery-heading { margin-top: 1.6rem; }
 .text-button { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--green); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .text-button:hover { text-decoration-thickness: 2px; }
 #auth .banner[role="alert"] { color: #8a3a1c; }
@@ -139,6 +145,9 @@
   border: 1px solid var(--line); border-radius: 14px; color: var(--ink); background: #f9fbf8;
 }
 #owner-learner-dialog::backdrop { background: rgb(22 35 29 / 56%); }
+.owner-reset { margin: 1.1rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; }
+.owner-reset h3 { margin: 0 0 .3rem; }
+.owner-reset p { margin: .3rem 0 .7rem; color: var(--muted); font-size: .92rem; }
 .owner-dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: .65rem; margin-bottom: 1.05rem; }
 .owner-dialog-header > div { min-width: 0; }
 .owner-dialog-header h2, .owner-dialog-header p { margin: 0; overflow-wrap: anywhere; }

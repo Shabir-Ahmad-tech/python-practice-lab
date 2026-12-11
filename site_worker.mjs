@@ -27,11 +27,28 @@ function matches(known, candidate) {
   return difference === 0;
 }
 
-async function passwordHash(password, salt = token(16)) {
+export async function passwordHash(password, salt = token(16)) {
   const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-512', salt: encoder.encode(salt), iterations: 100000 }, key, 256);
   return `${salt}:${hex(bits)}`;
 }
+
+// Recovery codes carry 100 random bits, so a plain SHA-256 digest is enough to store them
+// safely. The alphabet leaves out letters that are easily mistaken for digits.
+const recoveryAlphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const resetLinkSeconds = daySeconds;
+
+function recoveryCode() {
+  const characters = Array.from(crypto.getRandomValues(new Uint8Array(20)), byte => recoveryAlphabet[byte % 32]).join('');
+  return characters.match(/.{4}/g).join('-');
+}
+
+function recoveryDigest(code) {
+  return digest(code.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'));
+}
+
+const saveRecovery = async (db, userId, kind, code, expires = 0) => query(db, `INSERT INTO account_recovery(user_id,kind,token,expires) VALUES (?,?,?,?)
+  ON CONFLICT(user_id,kind) DO UPDATE SET token = excluded.token, expires = excluded.expires`, userId, kind, await recoveryDigest(code), expires);
 
 function ownerEmail(value) {
   if (typeof value !== 'string' || value.length > 254 || !/^[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)+$/i.test(value)) {
@@ -142,48 +159,14 @@ async function lookupSession(db, request) {
 
 function requireUser(user, admin = false) {
   if (!user) throw signInRequired();
-  if (admin && !user.admin) throw new RequestError(403, 'This page is for the site owner.');
+  // Learners get the same answer as for any address that does not exist.
+  if (admin && !user.admin) throw new RequestError(404, 'Page not found.');
 }
 
-async function authentication(path, data, request, env, session, addressHeader) {
-  const db = env.DB;
-  const login = path === '/api/login';
-  const { username, password } = login ? loginFields(data) : credentials(data);
-  await authBudget(db, request, addressHeader);
-  const accountKey = login ? await failureKey(username) : null;
-  if (login) await accountBudget(db, accountKey);
-  if (path === '/api/owner-setup') {
-    if (!env.ADMIN_SETUP_CODE || typeof data.code !== 'string' || !matches(env.ADMIN_SETUP_CODE, data.code.trim())) {
-      throw new RequestError(403, 'That owner setup code is invalid.');
-    }
-  }
-  if (path !== '/api/login') {
-    const owner = path === '/api/owner-setup';
-    const statements = [query(db, 'INSERT INTO users (username,password,admin) VALUES (?,?,?)',
-      username, await passwordHash(password), Number(owner))];
-    if (!owner) {
-      statements.push(query(db, `INSERT INTO account_events(user_id, kind, occurred_at)
-        SELECT id, 'signup', ? FROM users WHERE username = ?`, epoch(), username));
-    }
-    try {
-      await db.batch(statements);
-    } catch (error) {
-      if (!String(error).includes('UNIQUE')) throw error;
-      throw new RequestError(409, owner ? 'The site owner already exists or that username is in use.' : 'That username is already in use.');
-    }
-  }
-  const account = username.includes('@')
-    ? await query(db, 'SELECT users.id,password,admin FROM users JOIN account_details ON users.id = account_details.user_id WHERE email = ? AND users.admin = 1', username).first()
-    : await query(db, 'SELECT id,password,admin FROM users WHERE username = ?', username).first();
-  const candidate = await passwordHash(password, account?.password.split(':')[0] || '0'.repeat(32));
-  if (!account || !matches(account.password, candidate)) {
-    if (login) await recordFailure(db, accountKey);
-    throw new RequestError(401, 'Sign-in details did not match.');
-  }
+async function startSession(db, account, session) {
   const value = token(32);
   const now = epoch();
   const statements = [
-    ...(login ? [query(db, 'DELETE FROM attempt_windows WHERE client = ?', accountKey)] : []),
     query(db, 'DELETE FROM sessions WHERE expires <= ? OR token = ?', now, session || ''),
     query(db, 'INSERT INTO sessions VALUES (?,?,?)', await digest(value), account.id, now + sessionAge),
     query(db, `INSERT INTO learner_profiles(user_id,last_login,sign_ins) VALUES (?,?,1)
@@ -193,7 +176,93 @@ async function authentication(path, data, request, env, session, addressHeader) 
     statements.push(query(db, "INSERT INTO account_events(user_id, kind, occurred_at) VALUES (?,'login',?)", account.id, now));
   }
   await db.batch(statements);
-  return json({ ok: true }, 200, sessionCookie(value));
+  return sessionCookie(value);
+}
+
+async function login(data, request, db, session, addressHeader) {
+  const { username, password } = loginFields(data);
+  await authBudget(db, request, addressHeader);
+  const accountKey = await failureKey(username);
+  await accountBudget(db, accountKey);
+  const account = username.includes('@')
+    ? await query(db, 'SELECT users.id,password,admin FROM users JOIN account_details ON users.id = account_details.user_id WHERE email = ? AND users.admin = 1', username).first()
+    : await query(db, 'SELECT id,password,admin FROM users WHERE username = ?', username).first();
+  const candidate = await passwordHash(password, account?.password.split(':')[0] || '0'.repeat(32));
+  if (!account || !matches(account.password, candidate)) {
+    await recordFailure(db, accountKey);
+    throw new RequestError(401, 'Sign-in details did not match.');
+  }
+  await query(db, 'DELETE FROM attempt_windows WHERE client = ?', accountKey).run();
+  return json({ ok: true }, 200, await startSession(db, account, session));
+}
+
+// Creates learner accounts only. The owner account is made with `npm run owner`, never over the web.
+async function signup(data, request, db, session, addressHeader) {
+  const { username, password } = credentials(data);
+  await authBudget(db, request, addressHeader);
+  const code = recoveryCode();
+  try {
+    await db.batch([
+      query(db, 'INSERT INTO users (username,password,admin) VALUES (?,?,0)', username, await passwordHash(password)),
+      query(db, "INSERT INTO account_events(user_id, kind, occurred_at) SELECT id, 'signup', ? FROM users WHERE username = ?", epoch(), username),
+      query(db, "INSERT INTO account_recovery(user_id,kind,token) SELECT id, 'code', ? FROM users WHERE username = ?", await recoveryDigest(code), username),
+    ]);
+  } catch (error) {
+    if (!String(error).includes('UNIQUE')) throw error;
+    throw new RequestError(409, 'That username is already in use.');
+  }
+  const account = await query(db, 'SELECT id,admin FROM users WHERE username = ?', username).first();
+  return json({ ok: true, recoveryCode: code }, 200, await startSession(db, account, session));
+}
+
+// Sets a new password using a learner's recovery code or a reset link from the owner.
+// Either one works once: success replaces the code and signs the account out everywhere else.
+async function recover(data, request, db, session, addressHeader) {
+  const { username, code } = data;
+  if (typeof username !== 'string' || !username.trim() || username.length > 254 || typeof code !== 'string' || !code.trim() || code.length > 100) {
+    throw new RequestError(400, 'Enter your username and recovery code.');
+  }
+  const password = newPassword(data.newPassword);
+  await authBudget(db, request, addressHeader);
+  const name = username.trim();
+  const used = await recoveryDigest(code);
+  const account = await query(db, `SELECT users.id, users.admin FROM account_recovery r JOIN users ON users.id = r.user_id
+    WHERE r.token = ? AND users.username = ? AND users.admin = 0 AND (r.expires = 0 OR r.expires > ?)`, used, name, epoch()).first();
+  if (!account) throw new RequestError(401, 'That username and code did not match, or the code was already used or has expired.');
+  const replacement = await passwordHash(password);
+  const nextCode = recoveryCode();
+  const changed = 'EXISTS (SELECT 1 FROM users WHERE id = ? AND password = ?)';
+  // If two requests race with one code, only the first changes the password; the rest do nothing.
+  await db.batch([
+    query(db, 'UPDATE users SET password = ? WHERE id = ? AND EXISTS (SELECT 1 FROM account_recovery WHERE user_id = ? AND token = ?)',
+      replacement, account.id, account.id, used),
+    query(db, `DELETE FROM sessions WHERE user_id = ? AND ${changed}`, account.id, account.id, replacement),
+    query(db, `DELETE FROM account_recovery WHERE user_id = ? AND ${changed}`, account.id, account.id, replacement),
+    query(db, `INSERT INTO account_recovery(user_id,kind,token) SELECT ?, 'code', ? WHERE ${changed}`,
+      account.id, await recoveryDigest(nextCode), account.id, replacement),
+    query(db, 'DELETE FROM attempt_windows WHERE client = ?', await failureKey(name)),
+  ]);
+  if (await query(db, 'SELECT password FROM users WHERE id = ?', account.id).first('password') !== replacement) {
+    throw new RequestError(409, 'That code was just used. Ask for a new one if it was not you.');
+  }
+  return json({ ok: true, recoveryCode: nextCode }, 200, await startSession(db, account, session));
+}
+
+// A stolen session must not be enough to change how an account is protected.
+async function confirmPassword(db, request, addressHeader, user, password) {
+  if (typeof password !== 'string' || !password || password.length > maxPassword) {
+    throw new RequestError(400, 'Enter your current password.');
+  }
+  await authBudget(db, request, addressHeader);
+  const passwordKey = 'password:' + user.id;
+  await accountBudget(db, passwordKey);
+  const existing = await query(db, 'SELECT password FROM users WHERE id = ?', user.id).first('password');
+  if (!existing || !matches(existing, await passwordHash(password, existing.split(':')[0]))) {
+    await recordFailure(db, passwordKey);
+    throw new RequestError(401, 'Your current password did not match.');
+  }
+  await query(db, 'DELETE FROM attempt_windows WHERE client = ?', passwordKey).run();
+  return existing;
 }
 
 function prepareWork(db, user, path, record, activities, freeActivities) {
@@ -217,6 +286,7 @@ function prepareWork(db, user, path, record, activities, freeActivities) {
 async function profileFor(db, user) {
   const profile = await query(db, 'SELECT display_name, birth_date FROM learner_profiles WHERE user_id = ?', user.id).first();
   const details = await query(db, 'SELECT email,avatar FROM account_details WHERE user_id = ?', user.id).first();
+  const recovery = await query(db, "SELECT 1 AS saved FROM account_recovery WHERE user_id = ? AND kind = 'code'", user.id).first();
   const { results } = await query(db, 'SELECT day FROM learning_days WHERE user_id = ? ORDER BY day', user.id).all();
   let lastDay = -Infinity;
   let streak = 0;
@@ -232,7 +302,7 @@ async function profileFor(db, user) {
     username: user.username, admin: user.admin,
     displayName: profile?.display_name || '', birthDate: profile?.birth_date || '',
     avatar: details?.avatar || '', ownerEmail: user.admin ? details?.email ?? null : null,
-    currentStreak, longestStreak,
+    hasRecoveryCode: Boolean(recovery), currentStreak, longestStreak,
   };
 }
 
@@ -367,13 +437,14 @@ async function getApi(path, db, user, plan, activities, params) {
 }
 
 async function postApi(path, request, env, user, session, activities, plan, addressHeader) {
-  if (!['/api/login', '/api/signup', '/api/owner-setup', '/api/logout', '/api/profile', '/api/avatar',
-    '/api/password', '/api/certificate', '/api/save', '/api/import'].includes(path)) {
+  if (!['/api/login', '/api/signup', '/api/recover', '/api/logout', '/api/profile', '/api/avatar', '/api/password',
+    '/api/recovery-code', '/api/owner-reset', '/api/certificate', '/api/save', '/api/import'].includes(path)) {
     throw new RequestError(404, 'Page not found.');
   }
   const db = env.DB;
   const data = await readObject(request);
-  if (['/api/login', '/api/signup', '/api/owner-setup'].includes(path)) return authentication(path, data, request, env, session, addressHeader);
+  const signIn = { '/api/login': login, '/api/signup': signup, '/api/recover': recover }[path];
+  if (signIn) return signIn(data, request, db, session, addressHeader);
   if (path === '/api/logout') {
     // Always succeeds and clears the cookie, even when the session already expired.
     if (session) await query(db, 'DELETE FROM sessions WHERE token = ?', session).run();
@@ -399,31 +470,42 @@ async function postApi(path, request, env, user, session, activities, plan, addr
   }
   if (path === '/api/password') {
     newPassword(data.newPassword);
-    if (typeof data.currentPassword !== 'string' || !data.currentPassword || data.currentPassword.length > maxPassword) {
-      throw new RequestError(400, 'Enter your current password.');
-    }
     if (data.newPassword === data.currentPassword) {
       throw new RequestError(400, 'Choose a new password that differs from your current one.');
     }
-    await authBudget(db, request, addressHeader);
-    const passwordKey = 'password:' + user.id;
-    await accountBudget(db, passwordKey);
-    const existing = await query(db, 'SELECT password FROM users WHERE id = ?', user.id).first('password');
-    if (!existing || !matches(existing, await passwordHash(data.currentPassword, existing.split(':')[0]))) {
-      await recordFailure(db, passwordKey);
-      throw new RequestError(401, 'Your current password did not match.');
-    }
-    await query(db, 'DELETE FROM attempt_windows WHERE client = ?', passwordKey).run();
+    const existing = await confirmPassword(db, request, addressHeader, user, data.currentPassword);
     const replacement = await passwordHash(data.newPassword);
+    const changed = 'EXISTS (SELECT 1 FROM users WHERE id = ? AND password = ?)';
+    // The old recovery code stops working too, in case someone else learned the old password.
+    const code = user.admin ? null : recoveryCode();
     await db.batch([
       query(db, 'UPDATE users SET password = ? WHERE id = ? AND password = ?', replacement, user.id, existing),
-      query(db, 'DELETE FROM sessions WHERE user_id = ? AND token <> ? AND EXISTS (SELECT 1 FROM users WHERE id = ? AND password = ?)',
-        user.id, session, user.id, replacement),
+      query(db, `DELETE FROM sessions WHERE user_id = ? AND token <> ? AND ${changed}`, user.id, session, user.id, replacement),
+      query(db, `DELETE FROM account_recovery WHERE user_id = ? AND ${changed}`, user.id, user.id, replacement),
+      ...(code ? [query(db, `INSERT INTO account_recovery(user_id,kind,token) SELECT ?, 'code', ? WHERE ${changed}`,
+        user.id, await recoveryDigest(code), user.id, replacement)] : []),
     ]);
     if (await query(db, 'SELECT password FROM users WHERE id = ?', user.id).first('password') !== replacement) {
       throw new RequestError(409, 'Your password changed in another request. Try again.');
     }
-    return json({ ok: true });
+    return json(code ? { ok: true, recoveryCode: code } : { ok: true });
+  }
+  if (path === '/api/recovery-code') {
+    if (user.admin) throw new RequestError(404, 'Page not found.');
+    await confirmPassword(db, request, addressHeader, user, data.currentPassword);
+    const code = recoveryCode();
+    await (await saveRecovery(db, user.id, 'code', code)).run();
+    return json({ ok: true, recoveryCode: code });
+  }
+  if (path === '/api/owner-reset') {
+    requireUser(user, true);
+    const learner = typeof data.username === 'string'
+      ? await query(db, 'SELECT id, username FROM users WHERE username = ? AND admin = 0', data.username).first() : null;
+    if (!learner) throw new RequestError(404, 'Learner not found.');
+    const code = recoveryCode();
+    const expires = epoch() + resetLinkSeconds;
+    await (await saveRecovery(db, learner.id, 'reset', code, expires)).run();
+    return json({ username: learner.username, code, expires });
   }
   if (path === '/api/certificate') {
     const status = await certificateStatus(db, user, plan);

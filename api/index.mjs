@@ -6,7 +6,7 @@ import { dbAdapter, openDatabase } from '../vercel/database.mjs';
 
 const worker = createSiteWorker(catalog, {}, 'X-Forwarded-For', lessons, quizzes);
 const actions = new Set(['me', 'work', 'owner', 'owner-picture', 'catalog', 'lesson', 'certificate', 'profile', 'avatar', 'password',
-  'login', 'signup', 'owner-setup', 'logout', 'save', 'import', 'quiz']);
+  'login', 'signup', 'recover', 'recovery-code', 'owner-reset', 'logout', 'save', 'import', 'quiz']);
 export function createVercelApi(env, connect = openDatabase) {
   let database;
   return { async fetch(request) {
@@ -18,7 +18,7 @@ export function createVercelApi(env, connect = openDatabase) {
     if (configured && action !== 'catalog') database ??= dbAdapter(connect(env));
     url.pathname = `/api/${action}`;
     url.searchParams.delete('labAction');
-    return worker.fetch(new Request(url, request), { DB: configured ? database : undefined, ADMIN_SETUP_CODE: env.ADMIN_SETUP_CODE });
+    return worker.fetch(new Request(url, request), { DB: configured ? database : undefined });
   } };
 }
 

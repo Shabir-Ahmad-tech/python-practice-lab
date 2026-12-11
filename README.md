@@ -107,10 +107,14 @@ To copy the local database while the lab is running, use `python -B server.py --
 
 1. Import this repository into Vercel with the repository root as the project directory.
 2. Create a Turso database. Copy [.env.example](.env.example) to `.env.local`, fill in `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, then run `npm ci` and `npm run db:setup`.
-3. Add both credentials and a private `ADMIN_SETUP_CODE` to Vercel, then deploy.
-4. Open `/#owner/setup` to create the owner account. Learners open the site and create their own accounts.
+3. Add both credentials to Vercel, then deploy.
+4. Run `npm run owner` and choose the owner's username and password. Learners open the site and create their own accounts.
 
-For an existing shared database, run `npm run db:setup` before redeploying to add the reporting tables and indexes.
+The owner account cannot be created from the website. `npm run owner` needs the database credentials in `.env.local`, and it also resets a forgotten owner password or moves ownership to another account. Sign in as the owner to open the dashboard; nobody else sees a link to it.
+
+For an existing shared database, run `npm run db:setup` **before** redeploying a newer version. It adds any new tables and keeps existing data.
+
+Learners get a one-time recovery code when they sign up and can use it under **Forgot your password?** If they lose the code too, open the learner in the owner dashboard and create a reset link. It works once, for 24 hours.
 
 The owner dashboard shows account and progress summaries. A date of birth is visible only in the learner’s own profile.
 

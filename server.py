@@ -87,6 +87,13 @@ CREATE TABLE IF NOT EXISTS quiz_results (
     updated_at INTEGER NOT NULL,
     PRIMARY KEY(user_id, day)
 );
+CREATE TABLE IF NOT EXISTS account_recovery (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    kind TEXT NOT NULL CHECK(kind IN ('code','reset')),
+    token TEXT NOT NULL UNIQUE,
+    expires INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY(user_id, kind)
+);
 '''
 
 
@@ -140,6 +147,29 @@ def verify_password(stored, password):
 
 def token_digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+# Recovery codes carry 100 random bits, so a plain SHA-256 digest is enough to store them
+# safely. The alphabet leaves out letters that are easily mistaken for digits.
+RECOVERY_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+RESET_LINK_SECONDS = 24 * 3600
+
+
+def recovery_code():
+    return '-'.join(''.join(secrets.choice(RECOVERY_ALPHABET) for _ in range(4)) for _ in range(5))
+
+
+def recovery_digest(code):
+    plain = re.sub('[^A-Z0-9]', '', code.upper())
+    return token_digest(plain.translate(str.maketrans('OIL', '011')))
+
+
+def save_recovery(db, user_id, kind='code', expires=0):
+    code = recovery_code()
+    db.execute('INSERT INTO account_recovery(user_id,kind,token,expires) VALUES (?,?,?,?) ON CONFLICT(user_id,kind) '
+               'DO UPDATE SET token = excluded.token,expires = excluded.expires',
+               (user_id, kind, recovery_digest(code), expires))
+    return code
 
 
 class AttemptLimiter:
@@ -429,7 +459,8 @@ class Handler(BaseHTTPRequestHandler):
         if user is None:
             raise RequestError(401, 'Sign in first.', code='signin_required')
         if admin and not user['admin']:
-            raise RequestError(403, 'This page is for the site owner.')
+            # Learners get the same answer as for any address that does not exist.
+            raise RequestError(404, 'Page not found.')
 
     def get_api(self, path, db, user):
         if path == '/api/catalog':
@@ -505,10 +536,11 @@ class Handler(BaseHTTPRequestHandler):
     def public_user(self, db, user):
         profile = self.profile(db, user['id'])
         details = db.execute('SELECT email,avatar FROM account_details WHERE user_id = ?', (user['id'],)).fetchone()
+        recovery = db.execute("SELECT 1 FROM account_recovery WHERE user_id = ? AND kind = 'code'", (user['id'],)).fetchone()
         current, longest = streaks(db.execute('SELECT day FROM learning_days WHERE user_id = ? ORDER BY day', (user['id'],)))
         return {'username': user['username'], 'admin': bool(user['admin']),
                 'displayName': profile['display_name'], 'birthDate': profile['birth_date'],
-                'currentStreak': current, 'longestStreak': longest,
+                'hasRecoveryCode': recovery is not None, 'currentStreak': current, 'longestStreak': longest,
                 'avatar': details['avatar'] if details else '',
                 'ownerEmail': details['email'] if details and user['admin'] else None}
 
@@ -610,7 +642,7 @@ class Handler(BaseHTTPRequestHandler):
     def post_api(self, path, db, user, session, data):
         if path == '/api/quiz':
             return self.grade_quiz(db, user, data), None
-        if path in ('/api/signup', '/api/login', '/api/owner-setup'):
+        if path in ('/api/signup', '/api/login', '/api/recover'):
             return self.authenticate(path, db, session, data)
         if path == '/api/logout':
             # Signing out always succeeds and always clears the cookie, even when the
@@ -618,7 +650,8 @@ class Handler(BaseHTTPRequestHandler):
             if session:
                 db.execute('DELETE FROM sessions WHERE token = ?', (session,))
             return {'ok': True}, ''
-        if path not in ('/api/profile', '/api/avatar', '/api/password', '/api/certificate', '/api/save', '/api/import'):
+        if path not in ('/api/profile', '/api/avatar', '/api/password', '/api/recovery-code', '/api/owner-reset',
+                        '/api/certificate', '/api/save', '/api/import'):
             raise RequestError(404, 'Page not found.')
         self.require(user)
         if path == '/api/profile':
@@ -637,28 +670,35 @@ class Handler(BaseHTTPRequestHandler):
                        'ON CONFLICT(user_id) DO UPDATE SET avatar = excluded.avatar', (user['id'], avatar))
             return {'ok': True}, None
         if path == '/api/password':
-            current = data.get('currentPassword')
             new = new_password(data.get('newPassword'))
-            if not isinstance(current, str) or not current or len(current) > MAX_PASSWORD:
-                raise RequestError(400, 'Enter your current password.')
-            if new == current:
+            if new == data.get('currentPassword'):
                 raise RequestError(400, 'Choose a new password that differs from your current one.')
-            # A stolen session cookie must not allow unlimited guesses at the password.
-            limiter_key = f"password:{user['id']}"
-            wait = self.server.account_failures.retry_after(limiter_key)
-            if wait:
-                raise too_many(wait, 'Too many incorrect current passwords.')
-            previous = user['password']
-            if not verify_password(previous, current)[0]:
-                self.server.account_failures.hit(limiter_key)
-                raise RequestError(401, 'Your current password did not match.')
-            self.server.account_failures.clear(limiter_key)
+            self.confirm_password(user, data.get('currentPassword'))
             result = db.execute('UPDATE users SET password = ? WHERE id = ? AND password = ?',
-                                (password_digest(new), user['id'], previous))
+                                (password_digest(new), user['id'], user['password']))
             if not result.rowcount:
                 raise RequestError(409, 'Your password changed. Sign in again and retry.')
             db.execute('DELETE FROM sessions WHERE user_id = ? AND token <> ?', (user['id'], session))
-            return {'ok': True}, None
+            # The old recovery code stops working too, in case someone else learned the old password.
+            db.execute('DELETE FROM account_recovery WHERE user_id = ?', (user['id'],))
+            if user['admin']:
+                return {'ok': True}, None
+            return {'ok': True, 'recoveryCode': save_recovery(db, user['id'])}, None
+        if path == '/api/recovery-code':
+            if user['admin']:
+                raise RequestError(404, 'Page not found.')
+            self.confirm_password(user, data.get('currentPassword'))
+            return {'ok': True, 'recoveryCode': save_recovery(db, user['id'])}, None
+        if path == '/api/owner-reset':
+            self.require(user, admin=True)
+            username = data.get('username')
+            learner = db.execute('SELECT id,username FROM users WHERE username = ? AND admin = 0',
+                                 (username,)).fetchone() if isinstance(username, str) else None
+            if learner is None:
+                raise RequestError(404, 'Learner not found.')
+            expires = int(time.time()) + RESET_LINK_SECONDS
+            return {'username': learner['username'], 'code': save_recovery(db, learner['id'], 'reset', expires),
+                    'expires': expires}, None
         if path == '/api/certificate':
             return self.certificate(db, user, issue=True), None
         records = data.get('records') if path == '/api/import' else [data]
@@ -668,13 +708,51 @@ class Handler(BaseHTTPRequestHandler):
             self.save_work(db, user, path, record)
         return {'ok': True}, None
 
+    def confirm_password(self, user, password):
+        """A stolen session must not be enough to change how an account is protected,
+        and must not allow unlimited guesses at the password either."""
+        if not isinstance(password, str) or not password or len(password) > MAX_PASSWORD:
+            raise RequestError(400, 'Enter your current password.')
+        limiter_key = f"password:{user['id']}"
+        wait = self.server.account_failures.retry_after(limiter_key)
+        if wait:
+            raise too_many(wait, 'Too many incorrect current passwords.')
+        if not verify_password(user['password'], password)[0]:
+            self.server.account_failures.hit(limiter_key)
+            raise RequestError(401, 'Your current password did not match.')
+        self.server.account_failures.clear(limiter_key)
+
+    def recover(self, db, data):
+        """Set a new password using a learner's recovery code or a reset link from the owner.
+        Either one works once: success replaces the code and signs the account out everywhere else."""
+        username, code = data.get('username'), data.get('code')
+        if (not isinstance(username, str) or not username.strip() or len(username) > 254
+                or not isinstance(code, str) or not code.strip() or len(code) > 100):
+            raise RequestError(400, 'Enter your username and recovery code.')
+        password = new_password(data.get('newPassword'))
+        username = username.strip()
+        used = recovery_digest(code)
+        account = db.execute('SELECT users.* FROM account_recovery r JOIN users ON users.id = r.user_id '
+                             'WHERE r.token = ? AND users.username = ? AND users.admin = 0 '
+                             'AND (r.expires = 0 OR r.expires > ?)', (used, username, int(time.time()))).fetchone()
+        # Deleting first claims the code, so two requests racing with it cannot both succeed.
+        if not account or not db.execute('DELETE FROM account_recovery WHERE token = ?', (used,)).rowcount:
+            raise RequestError(401, 'That username and code did not match, or the code was already used or has expired.')
+        db.execute('DELETE FROM account_recovery WHERE user_id = ?', (account['id'],))
+        db.execute('UPDATE users SET password = ? WHERE id = ?', (password_digest(password), account['id']))
+        db.execute('DELETE FROM sessions WHERE user_id = ?', (account['id'],))
+        self.server.account_failures.clear(f'account:{username.lower()}')
+        return account, save_recovery(db, account['id'])
+
     def authenticate(self, path, db, session, data):
-        """Sign in, create a learner account, or create the owner account; then start a session."""
+        """Sign in, create a learner account, or recover one; then start a session.
+        The owner account is made with --admin, never over the web."""
         client = f'ip:{self.client_address[0]}'
         wait = self.server.client_attempts.retry_after(client)
         if wait:
             raise too_many(wait, 'Too many sign-in attempts from this device.')
         self.server.client_attempts.hit(client)
+        reply = {'ok': True}
 
         if path == '/api/login':
             username, password = login_fields(data)
@@ -697,24 +775,17 @@ class Handler(BaseHTTPRequestHandler):
             if upgrade:
                 db.execute('UPDATE users SET password = ? WHERE id = ? AND password = ?',
                            (password_digest(password), account['id'], account['password']))
+        elif path == '/api/recover':
+            account, reply['recoveryCode'] = self.recover(db, data)
         else:
             username, password = credentials(data)
-            owner = path == '/api/owner-setup'
-            if owner:
-                expected = self.server.admin_setup_code
-                if not expected:
-                    raise RequestError(403, 'Owner setup is turned off on this server. '
-                                            'Run "python -B server.py --admin <username>" instead.')
-                code = data.get('code')
-                if not isinstance(code, str) or not hmac.compare_digest(expected.encode(), code.strip().encode()):
-                    raise RequestError(403, 'That owner setup code is invalid.')
             try:
-                cursor = db.execute('INSERT INTO users(username,password,admin) VALUES (?,?,?)',
-                                    (username, password_digest(password), int(owner)))
+                cursor = db.execute('INSERT INTO users(username,password,admin) VALUES (?,?,0)',
+                                    (username, password_digest(password)))
             except sqlite3.IntegrityError as error:
-                raise RequestError(409, 'The site owner already exists or that username is in use.' if owner
-                                   else 'That username is already in use.') from error
+                raise RequestError(409, 'That username is already in use.') from error
             account = db.execute('SELECT * FROM users WHERE id = ?', (cursor.lastrowid,)).fetchone()
+            reply['recoveryCode'] = save_recovery(db, account['id'])
 
         token = secrets.token_urlsafe(32)
         now = int(time.time())
@@ -728,7 +799,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/api/signup':
                 db.execute("INSERT INTO account_events(user_id,kind,occurred_at) VALUES (?,'signup',?)", (account['id'], now))
             db.execute("INSERT INTO account_events(user_id,kind,occurred_at) VALUES (?,'login',?)", (account['id'], now))
-        return {'ok': True}, token
+        return reply, token
 
     def save_work(self, db, user, path, data):
         if not isinstance(data, dict):
@@ -767,7 +838,7 @@ class Handler(BaseHTTPRequestHandler):
             db.execute('INSERT OR IGNORE INTO learning_days(user_id,day) VALUES (?,?)', (user['id'], utc_today().isoformat()))
 
 
-def make_server(database, host='127.0.0.1', port=0, secure=False, admin_setup_code=None):
+def make_server(database, host='127.0.0.1', port=0, secure=False):
     with closing(connect(database)) as db, db:
         db.execute('PRAGMA journal_mode = WAL')
         db.executescript(SCHEMA)
@@ -779,7 +850,6 @@ def make_server(database, host='127.0.0.1', port=0, secure=False, admin_setup_co
     server.database, server.secure = database, secure
     server.catalog, server.lessons = catalog, lessons
     server.quizzes = quizzes
-    server.admin_setup_code = admin_setup_code if admin_setup_code is not None else os.environ.get('ADMIN_SETUP_CODE', '')
     server.client_attempts = AttemptLimiter(limit=40, window=600)   # any auth request, per address
     server.account_failures = AttemptLimiter(limit=8, window=900)   # failed passwords, per account
     server.course = course

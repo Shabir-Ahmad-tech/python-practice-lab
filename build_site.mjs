@@ -14,7 +14,7 @@ for (const [path, [file, type]] of Object.entries(files)) {
 }
 const output = new URL('./dist/server/', import.meta.url);
 const workerSource = await readFile(new URL('./site_worker.mjs', import.meta.url), 'utf8');
-const worker = workerSource.replace(/^export function createSiteWorker\(/m, 'function createSiteWorker(');
+const worker = workerSource.replace(/^export (?=(?:async )?function )/gm, '');
 const catalog = JSON.parse(await readFile(new URL('./curriculum/catalog.json', import.meta.url), 'utf8'));
 const lessons = JSON.parse(await readFile(new URL('./curriculum/lessons.json', import.meta.url), 'utf8'));
 const quizzes = JSON.parse(await readFile(new URL('./curriculum/quizzes.json', import.meta.url), 'utf8'));

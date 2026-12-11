@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import worker from './dist/server/index.js';
-import { createSiteWorker } from './site_worker.mjs';
+import { createSiteWorker, passwordHash } from './site_worker.mjs';
 
 const catalogData = JSON.parse(readFileSync(new URL('./curriculum/catalog.json', import.meta.url), 'utf8'));
 const freeLesson = catalogData.lessons.findLast(lesson => lesson.free).day;
@@ -17,7 +17,7 @@ function database() {
   sqlite.exec(readFileSync(new URL('./drizzle/0000_practice_lab.sql', import.meta.url), 'utf8'));
   sqlite.exec("INSERT INTO users (id,username,password,joined) VALUES (900,'legacy','unneeded',1)");
   sqlite.exec("INSERT INTO work (user_id,activity,draft,status,class_status) VALUES (900,'1:ex-1','legacy draft','passed','passed')");
-  for (const file of ['0001_learner_accounts.sql', '0002_account_details.sql', '0003_owner_reporting.sql', '0004_quiz_results.sql']) {
+  for (const file of ['0001_learner_accounts.sql', '0002_account_details.sql', '0003_owner_reporting.sql', '0004_quiz_results.sql', '0005_account_recovery.sql']) {
     const upgrade = readFileSync(new URL('./drizzle/' + file, import.meta.url), 'utf8');
     sqlite.exec(upgrade);
     sqlite.exec(upgrade);
@@ -50,6 +50,12 @@ function database() {
   };
 }
 
+// The owner is never created over the web, so tests add the account to the database directly.
+async function addOwner(env, api, password) {
+  await env.DB.prepare("INSERT INTO users (username,password,admin) VALUES ('owner',?,1)").bind(await passwordHash(password)).run();
+  return api('login', { username: 'owner', password });
+}
+
 function apiClient(site, env) {
   const origin = 'https://practice.example';
   return async (path, body, cookie, headers = {}) => {
@@ -64,7 +70,7 @@ function apiClient(site, env) {
 }
 
 test('Hosted site gates lessons and keeps personal details out of the owner dashboard', async () => {
-  const env = { DB: database(), ADMIN_SETUP_CODE: 'one-time-test-code' };
+  const env = { DB: database() };
   const api = apiClient(worker, env);
   const guest = apiClient(worker, {});
   const password = 'test-password-123';
@@ -80,18 +86,17 @@ test('Hosted site gates lessons and keeps personal details out of the owner dash
   for (const asset of ['/catalog.json', '/quizzes.json', '/lessons.json', '/curriculum/lessons.json']) {
     assert.equal((await worker.fetch(new Request('https://practice.example' + asset), env)).status, 404);
   }
-  assert.equal((await api('owner-setup', { code: 'incorrect', username: 'owner', password })).status, 403);
-  const owner = await api('owner-setup', { code: env.ADMIN_SETUP_CODE, username: 'owner', password });
+  assert.equal((await api('owner-setup', { code: 'any', username: 'owner', password })).status, 404);
+  const owner = await addOwner(env, api, password);
   assert.equal(owner.status, 200);
   assert.equal((await api('profile', { displayName: '', birthDate: '', ownerEmail: 'owner@example.com' }, owner.cookie)).status, 200);
   assert.equal((await api('login', { username: 'OWNER@example.com', password })).status, 200);
-  assert.equal((await api('owner-setup', { code: env.ADMIN_SETUP_CODE, username: 'owner2', password })).status, 409);
   const student = await api('signup', { username: 'student', password });
   const peer = await api('signup', { username: 'peer', password });
   assert.equal(student.status, 200);
   assert.equal(peer.status, 200);
   assert.equal((await api(`lesson?day=${lockedLesson}`, undefined, student.cookie)).data.lesson.day, lockedLesson);
-  assert.equal((await api('owner', undefined, student.cookie)).status, 403);
+  assert.deepEqual((await api('owner', undefined, student.cookie)).data, (await api('no-such-page', undefined, student.cookie)).data);
   const quiz = await guest(`quiz?day=${freeQuiz}`);
   assert.equal(quiz.data.questions.length, quizLength);
   assert.ok(quiz.data.questions.every(question => !Object.hasOwn(question, 'correct')));
@@ -118,7 +123,7 @@ test('Hosted site gates lessons and keeps personal details out of the owner dash
   const learnerWithAvatar = (await api('owner', undefined, owner.cookie)).data.learners.find(item => item.username === 'student');
   assert.equal(learnerWithAvatar.hasAvatar, true);
   assert.equal('avatar' in learnerWithAvatar, false);
-  assert.equal((await api('owner-picture?username=student', undefined, student.cookie)).status, 403);
+  assert.equal((await api('owner-picture?username=student', undefined, student.cookie)).status, 404);
   const request = new Request('https://practice.example/api/owner-picture?username=student', { headers: { Cookie: owner.cookie } });
   const image = await worker.fetch(request, env);
   assert.equal(image.headers.get('Content-Type'), 'image/jpeg');
@@ -180,10 +185,10 @@ test('Certificates require all review activities and remain stable after issuing
     day, certificate: day < 3,
     tasks: [...['ex-1', 'ex-2', 'ex-3'].map(id => ({ id, kind: 'python' })), { id: 'bonus-1', kind: 'python', optional: true }],
   }));
-  const env = { DB: database(), ADMIN_SETUP_CODE: 'test-owner-setup' };
+  const env = { DB: database() };
   const api = apiClient(createSiteWorker({ lessons: course, finalProject: '2:ex-3' }), env);
   const password = 'a-test-password';
-  const owner = await api('owner-setup', { code: env.ADMIN_SETUP_CODE, username: 'owner', password });
+  const owner = await addOwner(env, api, password);
   const learner = await api('signup', { username: 'learner', password });
   assert.equal((await api('certificate')).status, 401);
   assert.deepEqual((await api('certificate', undefined, learner.cookie)).data, { eligible: false, certificate: null });
@@ -215,7 +220,7 @@ test('Certificates require all review activities and remain stable after issuing
 });
 
 test('Hosted sign-in: one answer for mismatches, per-account throttle, and sign-out that always works', async () => {
-  const env = { DB: database(), ADMIN_SETUP_CODE: 'one-time-test-code' };
+  const env = { DB: database() };
   const api = apiClient(createSiteWorker(catalogData), env);
   const password = 'test-password-123';
   const learner = await api('signup', { username: '  learner ', password });
@@ -239,4 +244,53 @@ test('Hosted sign-in: one answer for mismatches, per-account throttle, and sign-
   assert.equal(signedOut.status, 200);
   assert.match(signedOut.cookie, /^pythonlab=$/);
   assert.equal((await api('logout', {})).status, 200);
+});
+
+test('Recovery codes and reset links work once, expire, and never unlock the owner account', async () => {
+  const env = { DB: database() };
+  const api = apiClient(createSiteWorker(catalogData), env);
+  const password = 'test-password-123';
+  // Each call comes from its own address, so the per-address limit stays out of the way.
+  let address = 0;
+  const recover = (username, code, newPassword = 'recovered-password') =>
+    api('recover', { username, code, newPassword }, '', { 'CF-Connecting-IP': `198.51.100.${++address}` });
+  const owner = await addOwner(env, api, password);
+  const learner = await api('signup', { username: 'learner', password, admin: 1 });
+  await api('signup', { username: 'other', password });
+  const first = learner.data.recoveryCode;
+  const me = (await api('me', undefined, learner.cookie)).data.user;
+  assert.equal(me.admin, 0);
+  assert.equal(me.hasRecoveryCode, true);
+  const stored = (await env.DB.prepare('SELECT token FROM account_recovery').bind().all()).results;
+  assert.ok(stored.every(row => /^[a-f0-9]{64}$/.test(row.token)));
+
+  assert.equal((await recover('learner', 'AAAA-AAAA-AAAA-AAAA-AAAA')).status, 401);
+  assert.equal((await recover('other', first)).status, 401);
+  assert.equal((await recover('learner', first, 'short')).status, 400);
+  for (let attempt = 0; attempt < 8; attempt++) await api('login', { username: 'learner', password: 'forgotten-one' });
+  assert.equal((await api('login', { username: 'learner', password })).status, 429);
+  const race = await Promise.all([recover('learner', first.toLowerCase().replaceAll('-', ' ')), recover('learner', first, 'the-other-password')]);
+  assert.equal(race.filter(result => result.status === 200).length, 1);
+  const winner = race.find(result => result.status === 200);
+  assert.equal((await api('me', undefined, winner.cookie)).data.user.username, 'learner');
+  assert.equal((await api('me', undefined, learner.cookie)).data.user, null);
+  assert.equal((await recover('learner', first)).status, 401);
+
+  assert.equal((await api('owner-reset', { username: 'other' }, winner.cookie)).status, 404);
+  assert.equal((await api('owner-reset', { username: 'owner' }, owner.cookie)).status, 404);
+  assert.equal((await api('recovery-code', { currentPassword: password }, owner.cookie)).status, 404);
+  const link = (await api('owner-reset', { username: 'learner' }, owner.cookie)).data;
+  await env.DB.prepare("UPDATE account_recovery SET expires = 1 WHERE kind = 'reset'").bind().run();
+  assert.equal((await recover('learner', link.code)).status, 401);
+  const fresh = (await api('owner-reset', { username: 'learner' }, owner.cookie)).data;
+  const reset = await recover('learner', fresh.code, 'password-from-link');
+  assert.equal(reset.status, 200);
+  assert.equal((await recover('learner', winner.data.recoveryCode)).status, 401);
+
+  assert.equal((await api('recovery-code', { currentPassword: 'wrong-password' }, reset.cookie)).status, 401);
+  const second = (await api('recovery-code', { currentPassword: 'password-from-link' }, reset.cookie)).data.recoveryCode;
+  assert.equal((await recover('learner', reset.data.recoveryCode)).status, 401);
+  const changed = await api('password', { currentPassword: 'password-from-link', newPassword: 'changed-password' }, reset.cookie);
+  assert.equal((await recover('learner', second)).status, 401);
+  assert.equal((await recover('learner', changed.data.recoveryCode)).status, 200);
 });
