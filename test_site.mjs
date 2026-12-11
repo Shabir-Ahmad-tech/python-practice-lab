@@ -80,6 +80,14 @@ test('Hosted site gates lessons and keeps personal details out of the owner dash
   assert.equal(catalog.data.lessons.some(lesson => 'cards' in lesson || lesson.tasks.some(task => 'starter' in task)), false);
   assert.equal((await guest(`lesson?day=${freeLesson}`)).data.lesson.day, freeLesson);
   assert.equal((await guest(`lesson?day=${lockedLesson}`)).status, 401);
+  // Shared content may be cached and revalidated; anything behind sign-in must never be.
+  for (const path of ['catalog', `lesson?day=${freeLesson}`]) {
+    const read = headers => worker.fetch(new Request('https://practice.example/api/' + path, { headers }), {});
+    const response = await read({});
+    assert.match(response.headers.get('Cache-Control'), /^public, max-age=0/);
+    assert.equal((await read({ 'If-None-Match': `W/${response.headers.get('ETag')}` })).status, 304);
+    assert.equal((await read({ 'If-None-Match': '"old"' })).status, 200);
+  }
   assert.equal((await api(`lesson?day=${lockedLesson}`)).status, 401);
   assert.equal((await api('lesson?day=9999')).status, 404);
   assert.equal((await api('owner')).status, 401);
@@ -96,6 +104,11 @@ test('Hosted site gates lessons and keeps personal details out of the owner dash
   assert.equal(student.status, 200);
   assert.equal(peer.status, 200);
   assert.equal((await api(`lesson?day=${lockedLesson}`, undefined, student.cookie)).data.lesson.day, lockedLesson);
+  for (const path of ['me', `lesson?day=${lockedLesson}`]) {
+    const response = await worker.fetch(new Request('https://practice.example/api/' + path, { headers: { Cookie: student.cookie } }), env);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  }
+  assert.deepEqual((await api('me', undefined, student.cookie)).data.work, {});
   assert.deepEqual((await api('owner', undefined, student.cookie)).data, (await api('no-such-page', undefined, student.cookie)).data);
   const quiz = await guest(`quiz?day=${freeQuiz}`);
   assert.equal(quiz.data.questions.length, quizLength);

@@ -479,11 +479,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.require(user)
             return lesson
         if path == '/api/me':
-            return {'user': self.public_user(db, user) if user else None}
+            return {'user': self.public_user(db, user), 'work': self.work(db, user)} if user else {'user': None}
         if path == '/api/work':
             self.require(user)
-            rows = db.execute('SELECT activity,draft,status FROM work WHERE user_id = ?', (user['id'],))
-            return {row['activity']: dict(row) for row in rows}
+            return self.work(db, user)
         if path == '/api/owner':
             self.require(user, admin=True)
             db.execute('BEGIN')
@@ -492,6 +491,11 @@ class Handler(BaseHTTPRequestHandler):
             self.require(user)
             return self.certificate(db, user)
         raise RequestError(404, 'Page not found.')
+
+    @staticmethod
+    def work(db, user):
+        rows = db.execute('SELECT activity,draft,status FROM work WHERE user_id = ?', (user['id'],))
+        return {row['activity']: dict(row) for row in rows}
 
     def quiz_for(self, user):
         days = parse_qs(urlsplit(self.path).query).get('day', [])

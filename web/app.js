@@ -3,6 +3,7 @@ import { createCourse } from './course.js';
 const main = document.querySelector('#main');
 const localKey = 'python-practice-lab-guest-v2';
 const channel = 'python-practice-lab';
+const pythonFiles = 'https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';   // also in python-worker.js
 const number = day => String(day).padStart(2, '0');
 const key = (day, task) => `${day.day}:${task.id}`;
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -70,9 +71,8 @@ function setAccount(account, activity) {
 }
 
 async function refreshAccount() {
-  const { user: account } = await api('me');
-  const activity = account ? await api('work') : guest;
-  setAccount(account, activity);
+  const { user: account, work: activity } = await api('me');
+  setAccount(account, account ? activity : guest);
 }
 
 async function save(day, task, fields) {
@@ -147,8 +147,37 @@ function execute(run) {
   });
 }
 
+// Starts Python in the background when a lesson opens, so it is usually ready before Run is pressed.
+function warm(packages) {
+  if (navigator.connection?.saveData) return;
+  const begin = () => prepareFrame().then(() => frame.contentWindow.postMessage({ channel, warm: true, packages }, '*')).catch(() => {});
+  if (window.requestIdleCallback) requestIdleCallback(begin, { timeout: 1500 });
+  else setTimeout(begin, 300);
+}
+
+// The sandbox cannot use the browser cache, so it asks the page for Python's files. Only files
+// from that one folder are fetched, and the page never runs them.
+async function downloadForSandbox({ key, url, integrity }) {
+  const target = frame.contentWindow;
+  let body = null;
+  let type = '';
+  try {
+    if (!new URL(url).href.startsWith(pythonFiles)) throw new Error('Not a Python file.');
+    const response = await fetch(url, { credentials: 'omit', ...(integrity ? { integrity } : {}) });
+    if (response.ok) {
+      type = response.headers.get('Content-Type') || 'application/octet-stream';
+      body = await response.arrayBuffer();
+    }
+  } catch {}
+  target.postMessage({ channel, downloaded: { key, body, type } }, '*', body ? [body] : []);
+}
+
 addEventListener('message', event => {
   const result = event.data;
+  if (event.source && event.source === frame?.contentWindow && result?.channel === channel && result.download) {
+    void downloadForSandbox(result.download);
+    return;
+  }
   if (event.source !== frame?.contentWindow || result?.channel !== channel || !activeRun || result.id !== activeRun.id) return;
   clearTimeout(activeRun.timer);
   if (result.ready) {
@@ -876,14 +905,15 @@ function render() {
 
 async function start() {
   try {
+    const account = refreshAccount().catch(() => setAccount(null, guest));
     catalog = await api('catalog');
     course = catalog.lessons;
     learning = createCourse({
-      main, show, escape, api, execute, cancel, bind, flash, catalog, save,
+      main, show, escape, api, execute, warm, cancel, bind, flash, catalog, save,
       work: () => work, user: () => user, current: id => id === renderId,
       signIn: (destination, lesson) => showSignIn(destination, lesson),
     });
-    try { await refreshAccount(); } catch { setAccount(null, guest); }
+    await account;
     addEventListener('hashchange', () => { render(); main.focus({ preventScroll: true }); });
     render();
   } catch (error) { show(`<p role="alert">${escape(error.message)}</p>`); }

@@ -20,6 +20,16 @@ const utcDay = seconds => new Date(seconds * 1000).toISOString().slice(0, 10);
 const query = (db, sql, ...args) => db.prepare(sql).bind(...args);
 const json = (body, status = 200, extra = {}) => Response.json(body, { status, headers: { ...baseHeaders, ...extra } });
 
+// For content that is the same for everyone. Browsers check for a new version each time (a small
+// request when nothing changed), and the hosting network keeps a copy until the next deployment.
+async function publicJson(request, body) {
+  const tag = (await digest(body)).slice(0, 32);
+  const headers = { ...baseHeaders, 'Content-Type': 'application/json', ETag: `"${tag}"`,
+    'Cache-Control': 'public, max-age=0, s-maxage=31536000, must-revalidate' };
+  if (request.headers.get('If-None-Match')?.includes(tag)) return new Response(null, { status: 304, headers });
+  return new Response(body, { headers });
+}
+
 function matches(known, candidate) {
   if (known.length !== candidate.length) return false;
   let difference = 0;
@@ -284,10 +294,13 @@ function prepareWork(db, user, path, record, activities, freeActivities) {
 }
 
 async function profileFor(db, user) {
-  const profile = await query(db, 'SELECT display_name, birth_date FROM learner_profiles WHERE user_id = ?', user.id).first();
-  const details = await query(db, 'SELECT email,avatar FROM account_details WHERE user_id = ?', user.id).first();
-  const recovery = await query(db, "SELECT 1 AS saved FROM account_recovery WHERE user_id = ? AND kind = 'code'", user.id).first();
-  const { results } = await query(db, 'SELECT day FROM learning_days WHERE user_id = ? ORDER BY day', user.id).all();
+  // Sent together, so a distant database costs one wait instead of four.
+  const [profile, details, recovery, { results }] = await Promise.all([
+    query(db, 'SELECT display_name, birth_date FROM learner_profiles WHERE user_id = ?', user.id).first(),
+    query(db, 'SELECT email,avatar FROM account_details WHERE user_id = ?', user.id).first(),
+    query(db, "SELECT 1 AS saved FROM account_recovery WHERE user_id = ? AND kind = 'code'", user.id).first(),
+    query(db, 'SELECT day FROM learning_days WHERE user_id = ? ORDER BY day', user.id).all(),
+  ]);
   let lastDay = -Infinity;
   let streak = 0;
   let longestStreak = 0;
@@ -407,12 +420,20 @@ async function certificateStatus(db, user, plan) {
   return { eligible, certificate: null };
 }
 
+async function workFor(db, user) {
+  const { results } = await query(db, 'SELECT activity,draft,status FROM work WHERE user_id = ?', user.id).all();
+  return Object.fromEntries(results.map(record => [record.activity, record]));
+}
+
 async function getApi(path, db, user, plan, activities, params) {
-  if (path === '/api/me') return json({ user: user ? await profileFor(db, user) : null });
+  if (path === '/api/me') {
+    if (!user) return json({ user: null });
+    const [profile, work] = await Promise.all([profileFor(db, user), workFor(db, user)]);
+    return json({ user: profile, work });
+  }
   if (path === '/api/work') {
     requireUser(user);
-    const { results } = await query(db, 'SELECT activity,draft,status FROM work WHERE user_id = ?', user.id).all();
-    return json(Object.fromEntries(results.map(record => [record.activity, record])));
+    return json(await workFor(db, user));
   }
   if (path === '/api/owner') {
     requireUser(user, true);
@@ -569,6 +590,7 @@ async function quizResponse(request, db, user, quizzes, params) {
 
 export function createSiteWorker(catalog, assets = {}, addressHeader = 'CF-Connecting-IP', lessons = {}, quizzes = {}) {
   const course = catalog.lessons;
+  const catalogBody = JSON.stringify(catalog);
   const activityOf = (lesson, task) => `${lesson.day}:${task.id}`;
   // One JSON record per learner keeps the daily goal, XP history, review schedule, and placement.
   const activities = new Map([['0:state', 'state'], ...course.flatMap(lesson => lesson.tasks.map(task => [activityOf(lesson, task), task.kind]))]);
@@ -600,14 +622,13 @@ export function createSiteWorker(catalog, assets = {}, addressHeader = 'CF-Conne
         const session = env.DB ? await lookupSession(env.DB, request) : {};
         return await quizResponse(request, env.DB, session.user, quizzes, url.searchParams);
       }
-      if (request.method === 'GET' && path === '/api/catalog') return json(catalog);
+      if (request.method === 'GET' && path === '/api/catalog') return await publicJson(request, catalogBody);
       if (request.method === 'GET' && path === '/api/lesson') {
         const day = url.searchParams.get('day');
         if (!day || !/^[1-9]\d*$/.test(day) || !Object.hasOwn(lessons, day)) throw new RequestError(404, 'Lesson not found.');
-        if (!freeLessons.has(day)) {
-          const session = env.DB ? await lookupSession(env.DB, request) : {};
-          requireUser(session.user);
-        }
+        if (freeLessons.has(day)) return await publicJson(request, JSON.stringify(lessons[day]));
+        const session = env.DB ? await lookupSession(env.DB, request) : {};
+        requireUser(session.user);
         return json(lessons[day]);
       }
       if (!env.DB) {

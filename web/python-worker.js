@@ -1,6 +1,29 @@
 function pythonWorker() {
   const indexURL = 'https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
   let runtime;
+  let starting;
+
+  // The page fetches Python's files, so the browser keeps them between visits. Anything the page
+  // cannot provide is fetched from here as usual.
+  const fetchDirectly = self.fetch.bind(self);
+  const downloads = new Map();
+  self.fetch = (resource, options) => {
+    const url = new URL(resource.url ?? resource, indexURL).href;
+    if (!url.startsWith(indexURL)) return fetchDirectly(resource, options);
+    return new Promise(resolve => {
+      const key = Math.random().toString(36).slice(2);
+      downloads.set(key, resolve);
+      postMessage({ download: { key, url, integrity: options?.integrity } });
+    }).then(({ body, type }) => body ? new Response(body, { headers: { 'Content-Type': type } }) : fetchDirectly(resource, options));
+  };
+
+  function start() {
+    starting ??= (async () => {
+      importScripts(`${indexURL}pyodide.js`);
+      runtime = await loadPyodide({ indexURL });
+    })().catch(error => { starting = null; throw error; });
+    return starting;
+  }
 
   // Step checks run after the learner's code, in the same namespace. Each check is a Python
   // expression that must be true; the helpers below let a check look at the output, the
@@ -325,6 +348,18 @@ Recorder
 `;
 
   self.onmessage = async ({ data }) => {
+    if (data.downloaded) {
+      downloads.get(data.downloaded.key)?.(data.downloaded);
+      downloads.delete(data.downloaded.key);
+      return;
+    }
+    if (data.warm) {
+      try {
+        await start();
+        if (data.packages?.length) await runtime.loadPackage(data.packages);
+      } catch { /* the first run tries again and reports the problem */ }
+      return;
+    }
     let globals;
     let pyplot;
     let started = false;
@@ -344,10 +379,7 @@ os.fsync(1)
 os.fsync(2)
 `, { globals: runtime.runPython('{}') });
     try {
-      if (!runtime) {
-        importScripts(`${indexURL}pyodide.js`);
-        runtime = await loadPyodide({ indexURL });
-      }
+      await start();
       if (data.packages?.length) await runtime.loadPackage(data.packages);
       if (data.packages?.includes('matplotlib')) {
         runtime.runPython('import matplotlib; matplotlib.use("Agg")');

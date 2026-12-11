@@ -237,10 +237,11 @@ export function createCourse(lab) {
 
   // ---------- lessons ----------
   async function loadLesson(id) {
-    if (cache.has(id)) return cache.get(id);
-    const data = await api('lesson?day=' + id);
-    cache.set(id, data.lesson);
-    return data.lesson;
+    if (!cache.has(id)) cache.set(id, api('lesson?day=' + id).then(data => data.lesson));
+    try { return await cache.get(id); } catch (error) {
+      cache.delete(id);
+      throw error;
+    }
   }
 
   async function showLesson(renderId, id, part) {
@@ -259,6 +260,7 @@ export function createCourse(lab) {
     if (part === 'done') { lessonDone(summary); return; }
     const index = Math.min(Math.max(Number(part) || 0, 0), lesson.cards.length - 1);
     renderCard(summary, lesson, index);
+    lab.warm([...new Set(lesson.cards.flatMap(card => card.packages ?? []))]);
   }
 
   function lessonHeader(summary, lesson, index) {
@@ -627,17 +629,17 @@ export function createCourse(lab) {
       return;
     }
     show('<p class="loading" role="status">Preparing your review…</p>');
-    const items = [];
-    for (const key of keys) {
+    const found = await Promise.all(keys.map(async key => {
       const [lessonId, cardId] = key.split(':');
       const summary = lessonById.get(Number(lessonId));
-      if (!summary || locked(summary)) continue;
+      if (!summary || locked(summary)) return null;
       try {
         const lesson = await loadLesson(summary.day);
         const card = lesson.cards.find(item => item.id === cardId);
-        if (card) items.push({ key, summary, card });
-      } catch {}
-    }
+        return card ? { key, summary, card } : null;
+      } catch { return null; }
+    }));
+    const items = found.filter(Boolean);
     if (!lab.current(renderId)) return;
     let position = 0;
     let correctCount = 0;
