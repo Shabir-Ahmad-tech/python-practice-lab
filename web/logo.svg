@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Python Practice Lab</title>
+  <!-- The Python prompt, where the arrow is also a viper's head. -->
+  <rect width="64" height="64" rx="14" fill="#0e1a17"/>
+  <path fill="#d5f484" d="M7 12h16l20 20H17z"/>
+  <path fill="#46a868" d="M17 32h26L23 52H7l15-15z"/>
+  <path fill="#0e1a17" d="m19 19 13 8-12-1.5z"/>
+  <path fill="#d5f484" d="M41 45h16l-7 7H34z"/>
+</svg>

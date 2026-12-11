@@ -335,18 +335,8 @@ footer > div {
   letter-spacing: 0.19em;
 }
 .certificate-mark {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  color: #f1d8a5;
-  background: #1f4435;
-  border: 1px solid #a89761;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 3px #fbf9ef,
-    0 0 0 4px #c6ad7d;
-  font: 600 1rem var(--mono);
+  width: 2.75rem;
+  height: 2.75rem;
 }
 .certificate-paper h2 {
   margin: 0.9rem 0 1.05rem;

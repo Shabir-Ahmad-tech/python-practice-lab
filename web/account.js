@@ -192,7 +192,7 @@ function inBatches(records) {
 // ---------- certificate ----------
 function certificateMarkup(certificate) {
   return `<article class="certificate-paper" aria-label="Printable course certificate">
-      <div class="certificate-brand"><span class="certificate-mark" aria-hidden="true">&gt;_</span><p class="eyebrow">Python Practice Lab</p></div>
+      <div class="certificate-brand"><img class="certificate-mark" src="/logo.svg" alt=""><p class="eyebrow">Python Practice Lab</p></div>
       <h2>Certificate of Completion</h2>
       <p class="certificate-award">Awarded to</p><p class="certificate-name">${escape(certificate.displayName)}</p>
       <p class="certificate-description">For completing the Python Developer career path — Python Fundamentals, Intermediate Python, and Professional Python — and its capstone project.</p>
