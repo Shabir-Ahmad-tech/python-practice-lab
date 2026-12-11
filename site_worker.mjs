@@ -338,7 +338,8 @@ function profileFields(data) {
 async function ownerMetrics(db, plan, activities) {
   const now = epoch();
   const trendStart = (Math.floor(now / daySeconds) - 13) * daySeconds;
-  const { results } = await query(db, `SELECT users.id, users.username,
+  // Sent together, so a distant database costs one wait instead of two.
+  const accounts = query(db, `SELECT users.id, users.username,
       COALESCE(p.display_name, '') AS displayName, COALESCE(p.last_login, 0) AS lastLogin,
       COALESCE(p.sign_ins, 0) AS signIns,
       EXISTS (SELECT 1 FROM sessions s WHERE s.user_id = users.id AND s.expires > ?) AS signedIn,
@@ -353,7 +354,8 @@ async function ownerMetrics(db, plan, activities) {
     WHERE users.admin = 0 ORDER BY lastLogin DESC, users.username`,
   now, now - 7 * daySeconds, utcDay(now - 6 * daySeconds)).all();
   const completions = new Map();
-  const [{ results: work }, { results: events }, { results: study }, { results: struggles }, { results: helpRequests }] = await Promise.all([
+  const [{ results }, { results: work }, { results: events }, { results: study }, { results: struggles }, { results: helpRequests }] = await Promise.all([
+    accounts,
     query(db, `SELECT work.user_id, work.activity, work.status FROM work
       JOIN users ON users.id = work.user_id WHERE users.admin = 0 AND work.status IN ('passed','recorded')`).all(),
     query(db, `SELECT date(occurred_at, 'unixepoch') AS date, kind, COUNT(*) AS total

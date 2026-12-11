@@ -18,6 +18,7 @@ let frame;
 let frameReady;
 let activeRun;
 let runId = 0;
+let ownerReport;
 
 try { guest = JSON.parse(localStorage.getItem(localKey)) || {}; } catch { guest = {}; }
 
@@ -62,12 +63,33 @@ function bind(selector, event, handler) {
 function setAccount(account, activity) {
   user = account;
   work = activity;
+  if (!user?.admin) ownerReport = null;
+  try { localStorage.setItem(visitorKey, user ? (user.admin ? 'owner' : 'learner') : ''); } catch {}
   document.querySelector('#account-link').textContent = user ? 'My account' : 'Sign in';
   // The owner link is added only for the owner, so it is not sitting hidden in everyone's page.
   document.querySelector('#owner-link')?.remove();
   if (user?.admin) {
     document.querySelector('#account-link').insertAdjacentHTML('afterend', '<a href="#owner" id="owner-link">Owner dashboard</a>');
   }
+}
+
+// Remembers only whether this browser was last signed in, and as what, to decide what to load first.
+const visitorKey = 'python-practice-lab-visitor';
+function lastVisitor() {
+  try { return localStorage.getItem(visitorKey) || ''; } catch { return ''; }
+}
+
+// Loads the owner's report ahead of time, so the dashboard opens without a wait.
+function prepareOwnerReport() {
+  ownerReport = { at: Date.now(), data: api('owner') };
+  ownerReport.data.catch(() => { ownerReport = null; });
+}
+
+function takeOwnerReport() {
+  if (!ownerReport || Date.now() - ownerReport.at > 300000) prepareOwnerReport();
+  const { data } = ownerReport;
+  ownerReport = null;
+  return data;
 }
 
 async function refreshAccount() {
@@ -874,7 +896,7 @@ async function showOwner(id) {
   if (!user.admin) { learning.home(); return; }
   show('<p class="loading" role="status">Loading owner dashboard…</p>');
   try {
-    const data = await api('owner');
+    const data = await takeOwnerReport();
     if (id !== renderId) return;
     const average = data.totalAccounts
       ? Math.round(data.learners.reduce((sum, learner) => sum + learner.completedDays, 0) / data.totalAccounts / course.length * 100) : 0;
@@ -951,7 +973,10 @@ function render() {
 
 async function start() {
   try {
-    const account = refreshAccount().catch(() => setAccount(null, guest));
+    const visitor = lastVisitor();
+    if (visitor === 'owner') prepareOwnerReport();
+    let settled = false;
+    const account = refreshAccount().catch(() => setAccount(null, guest)).then(() => { settled = true; });
     catalog = await api('catalog');
     course = catalog.lessons;
     learning = createCourse({
@@ -959,8 +984,16 @@ async function start() {
       work: () => work, user: () => user, current: id => id === renderId,
       signIn: (destination, lesson) => showSignIn(destination, lesson),
     });
-    await account;
     addEventListener('hashchange', () => { render(); main.focus({ preventScroll: true }); });
+    // A visitor who was not signed in sees the home page at once, without waiting for the account check.
+    if (!visitor && !settled && ['', '#home'].includes(location.hash)) {
+      work = guest;
+      render();
+      await account;
+      if (user) render();
+      return;
+    }
+    await account;
     render();
   } catch (error) { show(`<p role="alert">${escape(error.message)}</p>`); }
 }
