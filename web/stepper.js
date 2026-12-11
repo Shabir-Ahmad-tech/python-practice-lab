@@ -1,8 +1,10 @@
 // "Step through": replays a program that python-worker.js has recorded, one step at a time.
 // It shows the line that runs next, every variable, the active functions, and the output so far.
 
-export function createStepper({ execute, escape }) {
-  const HIDDEN = ':scope > .workspace, :scope > .code-view, :scope > .controls, :scope > .output, :scope > .chart, :scope > .banner';
+import { cleanError } from './errors.js';
+
+export function createStepper({ execute, escape, errorHelp }) {
+  const HIDDEN = ':scope > .workspace, :scope > .code-view, :scope > .controls, :scope > .output, :scope > .chart, :scope > .banner, :scope > .error-help';
   const tick = text => `<code>${escape(text)}</code>`;
 
   // ---------- values ----------
@@ -148,8 +150,9 @@ export function createStepper({ execute, escape }) {
       button.hidden = false;
       button.focus({ preventScroll: true });
     };
-    const fail = text => {
-      panel.innerHTML = `<pre class="output" data-result="fail" role="alert">${escape(text)}</pre><button type="button" class="button">Back</button>`;
+    const fail = (text, help = '') => {
+      panel.innerHTML = `<pre class="output" data-result="fail" role="alert">${escape(text)}</pre>${help}<button type="button" class="button">Back</button>`;
+      panel.querySelector('[data-line]')?.remove();
       panel.querySelector('button').addEventListener('click', close);
       panel.querySelector('button').focus({ preventScroll: true });
     };
@@ -161,7 +164,7 @@ export function createStepper({ execute, escape }) {
       const result = await execute({ ...request, trace: true });
       if (!panel.isConnected) return;
       if (result.startup) fail('Python could not load. Check your connection and try again.');
-      else if (!result.trace || result.trace.endsWith('"steps": []}')) fail(result.error || 'There is nothing to step through.');
+      else if (!result.trace || result.trace.endsWith('"steps": []}')) fail(result.error ? cleanError(result.error) : 'There is nothing to step through.', result.error ? errorHelp(result.error, request.code) : '');
       else view(panel, host, request.code, result, close);
     } catch (error) { if (panel.isConnected) fail(error.message); }
   };

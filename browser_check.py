@@ -160,10 +160,29 @@ def check(page, base, skip_python, screenshots):
         (day, index, item['solution']) for day, record in LESSONS.items()
         for index, item in enumerate(record['lesson']['cards']) if item['type'] == 'code')
     page.goto(base + f'/#lesson/{lesson}/{card}', wait_until='domcontentloaded')
+    if not skip_python:
+        page.locator('#code').fill('total = 5\nprint(totl)\n')
+        page.get_by_role('button', name='Check my work').click()
+        expect(page.locator('.error-help')).to_contain_text('Did you mean total?', timeout=90000)
+        expect(page.locator('#output')).not_to_contain_text('_pyodide')
+        page.get_by_role('button', name='Show me line 2').click()
+        assert page.evaluate("getSelection().toString() || document.querySelector('#code').value.slice("
+                             "document.querySelector('#code').selectionStart, document.querySelector('#code').selectionEnd)") == 'print(totl)'
+        page.get_by_text('I’m stuck').click()
+        page.locator('#stuck-form textarea').fill('What is <b>totl</b>?')
+        page.get_by_role('button', name='Send note').click()
+        expect(page.locator('#stuck-status')).to_contain_text('Sent')
+        if screenshots:
+            page.screenshot(path=str(screenshots / 'error-help.png'), full_page=True)
+        page.locator('#code').fill('print("hi"')
+        page.locator('#steps').click()
+        expect(page.locator('.stepper .error-help')).to_contain_text('never closed', timeout=30000)
+        page.locator('.stepper').get_by_role('button', name='Back').click()
     page.locator('#code').fill(solution)
     if not skip_python:
         page.get_by_role('button', name='Check my work').click()
         expect(page.locator('#output')).to_have_attribute('data-result', 'pass', timeout=90000)
+        expect(page.locator('.error-help')).to_have_count(0)
         page.goto(base + '/#lesson/1/0', wait_until='domcontentloaded')
         page.locator('#steps').click()
         expect(page.locator('.step-count')).to_be_visible(timeout=30000)
@@ -185,13 +204,20 @@ def check(page, base, skip_python, screenshots):
     expect(page.locator('#auth')).to_be_visible()
 
 
-def check_owner(page, base, screenshots):
+def check_owner(page, base, screenshots, skip_python):
     page.goto(base + '/#account', wait_until='domcontentloaded')
     auth(page, 'owner')   # an ordinary sign-in opens the dashboard for the owner
     expect(page.get_by_role('link', name='Owner dashboard')).to_be_visible()
     expect(page.get_by_role('heading', name='Learner activity')).to_be_visible()
     expect(page.get_by_role('row').filter(has_text='sample-learner')).to_be_visible()
     expect(page.get_by_text('2001-02-03')).to_have_count(0)
+    if not skip_python:
+        expect(page.locator('#owner-help')).to_contain_text('What is <b>totl</b>?')
+        expect(page.locator('.owner-help-grid .owner-table tbody tr')).to_have_count(1)
+        if screenshots:
+            page.screenshot(path=str(screenshots / 'owner-help.png'), full_page=True)
+        page.get_by_role('button', name='Mark as done').click()
+        expect(page.locator('#owner-help-empty')).to_be_visible()
     page.locator('#owner-trend-metric').select_option('signIns')
     expect(page.locator('.owner-trend-summary')).to_contain_text('Sign-ins')
     page.locator('#owner-lesson-stage').select_option('fundamentals')
@@ -224,7 +250,7 @@ def main():
             base = f'http://127.0.0.1:{server.server_port}'
             check(browser.new_page(viewport={'width': 1440, 'height': 900}), base, args.skip_python, args.screenshots)
             check_recovery(browser.new_page(viewport={'width': 1440, 'height': 900}), base, server.database, args.screenshots)
-            link = check_owner(browser.new_page(viewport={'width': 1440, 'height': 900}), base, args.screenshots)
+            link = check_owner(browser.new_page(viewport={'width': 1440, 'height': 900}), base, args.screenshots, args.skip_python)
             open_reset_link(browser.new_page(), link, args.screenshots)
             browser.close()
             print('Browser checks passed.' + (' Python runtime skipped.' if args.skip_python else ''))

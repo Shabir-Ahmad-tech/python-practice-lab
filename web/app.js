@@ -759,6 +759,37 @@ function downloadOwnerCsv(learners) {
   downloadFile('python-practice-lab-learners-' + new Date().toISOString().slice(0, 10) + '.csv', 'text/csv;charset=utf-8', '\uFEFF' + report);
 }
 
+// Finds an exercise from its saved ID, such as 12:ex-3.
+function exerciseFor(activity) {
+  const [day, id] = activity.split(':');
+  const lesson = course.find(item => item.day === Number(day));
+  const position = lesson?.tasks.findIndex(task => task.id === id) ?? -1;
+  if (position < 0) return { title: activity, lesson: 'Removed exercise', url: '#owner' };
+  return { title: lesson.tasks[position].title, lesson: `${lesson.number}. ${lesson.title}`, url: `#lesson/${day}/${(lesson.learn || 1) + position}` };
+}
+
+function helpRequestMarkup(request) {
+  const exercise = exerciseFor(request.activity);
+  return `<li data-help="${escape(request.id)}"><p class="help-message">${escape(request.message)}</p>
+    <p class="owner-report-note">@${escape(request.username)} · ${escape(formatDate(request.createdAt))} · <a href="${exercise.url}">${escape(exercise.title)}</a> in ${escape(exercise.lesson)}</p>
+    ${request.code ? `<details class="hint"><summary>Show their code</summary><pre class="code-view"><code>${escape(request.code)}</code></pre></details>` : ''}
+    <button type="button" class="button" data-resolve="${escape(request.id)}">Mark as done</button></li>`;
+}
+
+function ownerHelpSection(data) {
+  return `<div class="owner-report-grid owner-help-grid">
+    <section class="panel account-panel-section" aria-labelledby="owner-help-title"><h2 id="owner-help-title">Learners who are stuck</h2>
+      <p class="owner-empty" id="owner-help-empty"${data.helpRequests.length ? ' hidden' : ''}>No notes waiting. They appear here when a learner presses “I’m stuck”.</p>
+      <ul class="owner-help" id="owner-help">${data.helpRequests.map(helpRequestMarkup).join('')}</ul><p class="banner" role="status" id="owner-help-status"></p></section>
+    <section class="panel account-panel-section" aria-labelledby="owner-hard-title"><h2 id="owner-hard-title">Hardest exercises</h2>
+      ${data.struggles.length ? `<div class="owner-table-wrap" tabindex="0" role="region" aria-label="Hardest exercises table"><table class="owner-table"><thead><tr>
+        <th scope="col">Exercise</th><th scope="col">Got it wrong</th><th scope="col">Still unsolved</th><th scope="col">Wrong tries</th></tr></thead>
+        <tbody>${data.struggles.map(row => { const exercise = exerciseFor(row.activity); return `<tr><th scope="row"><a href="${exercise.url}">${escape(exercise.title)}</a><small>${escape(exercise.lesson)}</small></th>
+          <td>${escape(row.learners)}</td><td>${escape(row.unsolved)}</td><td>${escape(row.failures)}</td></tr>`; }).join('')}</tbody></table></div>
+        <p class="owner-report-note">“Got it wrong” and “Still unsolved” count learners. Guests aren’t included.</p>`
+    : '<p class="owner-empty">Exercises that learners get wrong will appear here.</p>'}</section></div>`;
+}
+
 function bindOwnerReset(username) {
   const status = main.querySelector('#owner-reset-status');
   const link = main.querySelector('#owner-reset-link');
@@ -802,6 +833,20 @@ function bindOwnerReports(data) {
     csv.disabled = !visible.length;
   };
 
+  bind('#owner-help', 'click', async event => {
+    const button = event.target.closest('[data-resolve]');
+    if (!button) return;
+    const list = event.currentTarget;
+    button.disabled = true;
+    try {
+      await api('owner-resolve', { id: Number(button.dataset.resolve) });
+      button.closest('li').remove();
+      main.querySelector('#owner-help-empty').hidden = Boolean(list.children.length);
+    } catch (error) {
+      main.querySelector('#owner-help-status').textContent = error.message;
+      button.disabled = false;
+    }
+  });
   bind('#owner-trend-metric', 'change', event => {
     main.querySelector('#owner-trend').innerHTML = ownerTrendMarkup(data.trend, event.target.value);
   });
@@ -841,6 +886,7 @@ async function showOwner(id) {
         ${metric('Total sign-ins', data.totalSignIns)}
         ${metric('Average course progress', average + '%', 'Lessons complete per learner')}
         ${metric('Certificates issued', data.certificatesIssued)}</dl>
+      ${ownerHelpSection(data)}
       <div class="owner-report-grid">
         <section class="panel account-panel-section" aria-labelledby="owner-activity-title">
           <div class="owner-section-heading"><div><h2 id="owner-activity-title">Daily activity</h2><p>Last 14 days · UTC</p></div>

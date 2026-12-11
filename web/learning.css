@@ -95,6 +95,11 @@
 .owner-table tbody tr:last-child > * { border-bottom: 0; }
 .owner-dashboard .owner-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
 .owner-report-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: .85rem; }
+.owner-help-grid { margin-block: .85rem; }
+.owner-help { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; max-height: 30rem; overflow-y: auto; }
+.owner-help li { padding: .8rem; border: 1px solid var(--line); border-radius: 8px; }
+.owner-help .help-message { margin: 0 0 .3rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.owner-help pre { max-height: 16rem; overflow: auto; }
 .owner-report-grid > section { min-width: 0; margin: 0; }
 .owner-section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .55rem 1rem; margin-bottom: .9rem; }
 .owner-section-heading h2 { margin-bottom: .2rem; }

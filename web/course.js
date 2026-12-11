@@ -2,6 +2,7 @@
 // cheat sheets, spaced review, a placement test, and a daily XP goal.
 // app.js owns accounts, certificates, and the owner dashboard and passes in `lab`.
 
+import { cleanError, explainError } from './errors.js';
 import { createStepper } from './stepper.js';
 
 const XP_PER_TASK = 10;
@@ -19,7 +20,7 @@ export function createCourse(lab) {
   const chapterByNumber = new Map(chapters.map(item => [item.number, item]));
   const pathById = new Map(paths.map(item => [item.id, item]));
   const cache = new Map();
-  const stepThrough = createStepper(lab);
+  const stepThrough = createStepper({ ...lab, errorHelp: (error, code) => errorHelp(error, code) });
 
   // ---------- progress, XP, and the learner's saved state ----------
   const work = () => lab.work();
@@ -110,11 +111,56 @@ export function createCourse(lab) {
     });
   }
 
+  // A plain-English explanation to show under Python's own message.
+  function errorHelp(error, code) {
+    const help = explainError(error, code);
+    if (!help) return '';
+    return `<div class="error-help" role="status"><strong>${inline(help.title)}</strong><p>${inline(help.text)}</p>
+      ${help.line ? `<button type="button" class="text-button" data-line="${help.line}">Show me line ${help.line}</button>` : ''}</div>`;
+  }
+
+  function selectLine(area, line) {
+    const rows = area.value.split('\n');
+    const start = rows.slice(0, line - 1).reduce((total, row) => total + row.length + 1, 0);
+    area.focus();
+    area.setSelectionRange(start, start + (rows[line - 1]?.length ?? 0));
+    const height = parseFloat(getComputedStyle(area).lineHeight) || 20;
+    area.scrollTop = Math.max(0, (line - 3) * height);
+  }
+
+  // Counts a wrong answer, so the owner can see which exercises are hard. Never interrupts the learner.
+  function missed(summary, card) {
+    const user = lab.user();
+    if (user && !user.admin && !passed(summary, card.id)) api('attempt', { activity: summary.day + ':' + card.id }).catch(() => {});
+  }
+
+  const stuckForm = () => !lab.user() || lab.user().admin ? '' : `<details class="hint stuck"><summary>I’m stuck</summary>
+    <form id="stuck-form"><label class="field">What’s confusing?<textarea name="message" required maxlength="1000" rows="3"></textarea></label>
+      <p class="muted">Your username, your note, and any code you’ve written here go to the person who runs this course. You won’t get a reply on this page, but it helps them fix the lesson.</p>
+      <button class="button">Send note</button><p class="banner" role="status" id="stuck-status"></p></form></details>`;
+
+  function bindStuck(summary, card) {
+    bind('#stuck-form', 'submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector('button');
+      const status = form.querySelector('#stuck-status');
+      button.disabled = true;
+      try {
+        await api('help', { activity: summary.day + ':' + card.id, message: form.elements.message.value, code: main.querySelector('#code')?.value ?? '' });
+        form.reset();
+        status.textContent = 'Sent. Thank you! You can carry on and come back to this exercise later.';
+      } catch (error) { status.textContent = error.message; }
+      finally { button.disabled = false; }
+    });
+  }
+
   async function runInto(output, request) {
     output.dataset.result = '';
     output.textContent = 'Running…';
     const chart = output.parentElement.querySelector('.chart');
     chart?.remove();
+    output.parentElement.querySelector('.error-help')?.remove();
     try {
       const result = await execute(request);
       if (!output.isConnected) return null;
@@ -124,8 +170,15 @@ export function createCourse(lab) {
         return null;
       }
       const text = (result.output ?? '').trim();
-      output.textContent = result.success ? text || 'Finished without printing anything.' : (text ? text + '\n' : '') + result.error;
+      output.textContent = result.success ? text || 'Finished without printing anything.' : (text ? text + '\n' : '') + cleanError(result.error);
       output.dataset.result = result.success ? '' : 'fail';
+      if (!result.success) {
+        output.insertAdjacentHTML('afterend', errorHelp(result.error, request.code));
+        const area = output.parentElement.querySelector('textarea.editor');
+        const show = output.parentElement.querySelector('.error-help [data-line]');
+        if (area) show?.addEventListener('click', () => selectLine(area, Number(show.dataset.line)));
+        else show?.remove();
+      }
       if (result.plot) output.insertAdjacentHTML('afterend', `<img class="chart" alt="Chart drawn by your code" src="data:image/png;base64,${result.plot}">`);
       return result;
     } catch (error) {
@@ -343,6 +396,7 @@ export function createCourse(lab) {
         ${card.hint ? `<details class="hint"><summary>Get a hint</summary><p>${inline(card.hint)}</p></details>` : ''}
         <details class="hint"><summary>Expected output</summary><pre class="output">${escape(card.expected)}</pre></details>
         <details class="hint solution" id="solution"${record.status ? '' : ' hidden'}><summary>Show the solution</summary>${codeBlock(card.solution)}</details>
+        ${stuckForm()}
       </section>
       <section class="panel code-panel">
         ${editor('code', draft ?? record.draft ?? card.starter, 'solution.py')}
@@ -356,6 +410,7 @@ export function createCourse(lab) {
     const output = main.querySelector('#output');
     const message = main.querySelector('#message');
     codeKeys(area);
+    bindStuck(summary, card);
     area.addEventListener('input', () => { try { localStorage.setItem(draftKey, area.value); } catch {} });
     const request = withChecks => ({ code: area.value, packages: card.packages, files: card.files, checks: withChecks ? checks : undefined });
     bind('#run', 'click', () => runInto(output, request(false)));
@@ -376,8 +431,9 @@ export function createCourse(lab) {
         const items = [...main.querySelectorAll('[data-step]')];
         if (!result.success) {
           items.forEach(item => { item.dataset.state = ''; });
-          message.textContent = 'Your code stopped with an error. Read the last line of the message above, fix it, and check again.';
+          message.textContent = 'Your code stopped with an error. Fix it, then check again.';
           failures++;
+          missed(summary, card);
         } else {
           let offset = 0;
           let allPassed = true;
@@ -400,6 +456,7 @@ export function createCourse(lab) {
             main.querySelectorAll('.lesson-steps [aria-current]').forEach(step => { step.dataset.state = 'done'; });
           } else {
             failures++;
+            missed(summary, card);
             message.textContent = 'Not quite yet. Look at the steps marked with a cross.';
           }
         }
@@ -419,11 +476,12 @@ export function createCourse(lab) {
         <div class="choice-list" role="group" aria-label="Answers">${card.choices.map((choice, position) =>
           `<button type="button" class="choice" data-choice="${position}"${done && position === card.correct ? ' data-state="pass"' : ''}><span>${String.fromCharCode(65 + position)}</span><code>${escape(choice)}</code></button>`).join('')}</div>
         <p class="explanation" id="explanation" role="status">${done ? inline(card.explanation) : ''}</p>
-        ${card.type === 'predict' && !review ? `<button type="button" class="button" id="steps"${done ? '' : ' hidden'}>See it step by step</button>` : ''}</section>`;
+        ${card.type === 'predict' && !review ? `<button type="button" class="button" id="steps"${done ? '' : ' hidden'}>See it step by step</button>` : ''}${review ? '' : stuckForm()}</section>`;
     if (review) return body;
     show(`${header}${body}${lessonNav(summary, lesson, index, Boolean(done || card.optional))}`);
     if (card.type === 'predict') bind('#steps', 'click', event => stepThrough(main.querySelector('.quick-card'), event.currentTarget, { code: card.code, packages: card.packages }));
     bindChoices(summary, card, false);
+    bindStuck(summary, card);
   }
 
   function bindChoices(summary, card, review, onAnswer) {
@@ -435,6 +493,7 @@ export function createCourse(lab) {
         main.querySelector('#explanation').innerHTML = (correct ? '<strong>Correct.</strong> ' : '<strong>Not quite — try another answer.</strong> ') + (correct ? inline(card.explanation) : '');
         if (review) { onAnswer?.(correct); return; }
         if (!correct) {
+          missed(summary, card);
           if (firstTry) schedule(summary.day + ':' + card.id, false);
           firstTry = false;
           return;
@@ -461,10 +520,11 @@ export function createCourse(lab) {
         <ol class="order-list" id="order-list">${lines.map(line => orderLine(line)).join('')}</ol>
         <div class="controls"><button class="button primary" id="check-order">Check order</button></div>
         <pre class="output" id="output" role="status">${done ? escape(card.expected) : 'Arrange the lines, then check.'}</pre>
-        <p class="explanation" id="explanation" role="status">${done ? inline(card.explanation) : ''}</p></section>`;
+        <p class="explanation" id="explanation" role="status">${done ? inline(card.explanation) : ''}</p>${review ? '' : stuckForm()}</section>`;
     if (review) return body;
     show(`${header}${body}${lessonNav(summary, lesson, index, done)}`);
     bindOrder(summary, card, false);
+    bindStuck(summary, card);
   }
 
   const orderLine = line => `<li draggable="true" data-line="${escape(line)}"><code>${escape(line)}</code>
@@ -507,6 +567,7 @@ export function createCourse(lab) {
           : '<strong>Not quite.</strong> That order does not produce the expected result. Think about what must exist before it is used.';
         if (review) { onAnswer?.(correct); return; }
         if (!correct) {
+          missed(summary, card);
           if (firstTry) schedule(summary.day + ':' + card.id, false);
           firstTry = false;
           return;

@@ -61,6 +61,13 @@ test('Vercel route works as a guest and scopes the database to signed-in learner
     assert.equal(dashboard.lessons.length, lessons.length);
     assert.doesNotMatch(JSON.stringify(dashboard), /2000-05-11|private|password/);
 
+    assert.equal((await request('attempt', { activity: '1:ex-1' }, peer.cookie)).status, 200);
+    assert.equal((await request('help', { activity: '1:ex-1', message: 'Stuck', code: 'x' }, peer.cookie)).status, 200);
+    const feedback = (await request('owner', undefined, owner.cookie)).body;
+    assert.equal(feedback.struggles[0].failures, 1);
+    assert.equal(feedback.helpRequests[0].message, 'Stuck');
+    assert.equal((await request('owner-resolve', { id: feedback.helpRequests[0].id }, owner.cookie)).status, 200);
+
     const link = (await request('owner-reset', { username: 'peer' }, owner.cookie)).body;
     const recovered = await request('recover', { username: 'peer', code: link.code, newPassword: 'a-new-peer-password' });
     assert.equal(recovered.status, 200, JSON.stringify(recovered.body));

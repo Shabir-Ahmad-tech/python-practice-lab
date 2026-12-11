@@ -28,7 +28,7 @@ export function dbAdapter(client) {
 }
 
 const migrations = ['0000_practice_lab.sql', '0001_learner_accounts.sql', '0002_account_details.sql',
-  '0003_owner_reporting.sql', '0004_quiz_results.sql', '0005_account_recovery.sql'];
+  '0003_owner_reporting.sql', '0004_quiz_results.sql', '0005_account_recovery.sql', '0006_learner_feedback.sql'];
 
 // Creates the tables, or adds whatever a newer version needs. Safe to run again at any time.
 export async function setupDatabase(client) {

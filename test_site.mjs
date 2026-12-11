@@ -17,7 +17,7 @@ function database() {
   sqlite.exec(readFileSync(new URL('./drizzle/0000_practice_lab.sql', import.meta.url), 'utf8'));
   sqlite.exec("INSERT INTO users (id,username,password,joined) VALUES (900,'legacy','unneeded',1)");
   sqlite.exec("INSERT INTO work (user_id,activity,draft,status,class_status) VALUES (900,'1:ex-1','legacy draft','passed','passed')");
-  for (const file of ['0001_learner_accounts.sql', '0002_account_details.sql', '0003_owner_reporting.sql', '0004_quiz_results.sql', '0005_account_recovery.sql']) {
+  for (const file of ['0001_learner_accounts.sql', '0002_account_details.sql', '0003_owner_reporting.sql', '0004_quiz_results.sql', '0005_account_recovery.sql', '0006_learner_feedback.sql']) {
     const upgrade = readFileSync(new URL('./drizzle/' + file, import.meta.url), 'utf8');
     sqlite.exec(upgrade);
     sqlite.exec(upgrade);
@@ -306,4 +306,30 @@ test('Recovery codes and reset links work once, expire, and never unlock the own
   const changed = await api('password', { currentPassword: 'password-from-link', newPassword: 'changed-password' }, reset.cookie);
   assert.equal((await recover('learner', second)).status, 401);
   assert.equal((await recover('learner', changed.data.recoveryCode)).status, 200);
+});
+
+test('Help requests and hard exercises reach the owner only', async () => {
+  const env = { DB: database() };
+  const api = apiClient(createSiteWorker(catalogData), env);
+  const password = 'test-password-123';
+  const owner = await addOwner(env, api, password);
+  const learner = await api('signup', { username: 'learner', password });
+  const peer = await api('signup', { username: 'peer', password });
+  const activity = '1:ex-1';
+  assert.equal((await api('help', { activity, message: 'hi' })).status, 401);
+  for (const cookie of [learner.cookie, learner.cookie, peer.cookie]) assert.equal((await api('attempt', { activity }, cookie)).status, 200);
+  await api('save', { activity, status: 'passed' }, peer.cookie);
+  await api('attempt', { activity }, peer.cookie);
+  assert.equal((await api('attempt', { activity: '0:state' }, peer.cookie)).status, 400);
+  assert.equal((await api('help', { activity, message: ' ' }, learner.cookie)).status, 400);
+  for (let sent = 0; sent < 20; sent++) assert.equal((await api('help', { activity, message: 'Lost', code: 'prnt()' }, learner.cookie)).status, 200);
+  assert.equal((await api('help', { activity, message: 'Lost' }, learner.cookie)).status, 429);
+  const report = (await api('owner', undefined, owner.cookie)).data;
+  assert.deepEqual(report.struggles, [{ activity, learners: 2, failures: 3, unsolved: 1 }]);
+  assert.equal(report.helpRequests.length, 20);
+  const { id, username, code } = report.helpRequests[0];
+  assert.deepEqual([username, code], ['learner', 'prnt()']);
+  assert.equal((await api('owner-resolve', { id }, learner.cookie)).status, 404);
+  assert.equal((await api('owner-resolve', { id }, owner.cookie)).status, 200);
+  assert.equal((await api('owner', undefined, owner.cookie)).data.helpRequests.length, 19);
 });

@@ -376,6 +376,31 @@ class LearningApiTest(unittest.TestCase):
         self.assertEqual(self.recover(self.peer, fresh)[0], 200)
         self.assertEqual(self.recover(self.peer, fresh)[0], 401)
 
+    def test_help_requests_and_hard_exercises_reach_the_owner_only(self):
+        self.assertEqual(self.api(self.learner, 'help', {'activity': '1:ex-1', 'message': 'hi'})[0], 401)
+        self.sign_up(self.learner)
+        self.sign_up(self.peer, 'peer')
+        for client, tries in ((self.learner, 3), (self.peer, 1)):
+            for _ in range(tries):
+                self.assertEqual(self.api(client, 'attempt', {'activity': '1:ex-1'})[0], 200)
+        self.api(self.peer, 'save', {'activity': '1:ex-1', 'draft': 'x', 'status': 'passed'})
+        self.api(self.peer, 'attempt', {'activity': '1:ex-1'})   # already solved, so not counted
+        for body in ({'activity': 'nope', 'message': 'hi'}, {'activity': '0:state', 'message': 'hi'},
+                     {'activity': '1:ex-1', 'message': '  '}, {'activity': '1:ex-1', 'message': 'x' * 1001}):
+            self.assertEqual(self.api(self.learner, 'help', body)[0], 400)
+        self.assertEqual(self.api(self.learner, 'help', {'activity': '1:ex-1', 'message': ' What is print? ', 'code': 'prnt()'})[0], 200)
+        self.assertEqual(self.sign_in(self.owner), 200)
+        metrics = self.api(self.owner, 'owner')[1]
+        self.assertEqual(metrics['struggles'], [{'activity': '1:ex-1', 'learners': 2, 'failures': 4, 'unsolved': 1}])
+        request = metrics['helpRequests'][0]
+        self.assertEqual((request['username'], request['message'], request['code']), ('learner', 'What is print?', 'prnt()'))
+        self.assertEqual(self.api(self.learner, 'owner-resolve', {'id': request['id']})[0], 404)
+        self.assertEqual(self.api(self.owner, 'owner-resolve', {'id': request['id']})[0], 200)
+        self.assertEqual(self.api(self.owner, 'owner')[1]['helpRequests'], [])
+        for _ in range(19):
+            self.api(self.learner, 'help', {'activity': '1:ex-1', 'message': 'again'})
+        self.assertEqual(self.api(self.learner, 'help', {'activity': '1:ex-1', 'message': 'again'})[0], 429)
+
     def test_certificate_requires_every_core_lesson_and_final_project(self):
         self.sign_up(self.learner)
         self.assertEqual(self.api(self.learner, 'certificate', {})[0], 409)

@@ -47,6 +47,7 @@ export async function passwordHash(password, salt = token(16)) {
 // safely. The alphabet leaves out letters that are easily mistaken for digits.
 const recoveryAlphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const resetLinkSeconds = daySeconds;
+const helpRequestsPerDay = 20;
 
 function recoveryCode() {
   const characters = Array.from(crypto.getRandomValues(new Uint8Array(20)), byte => recoveryAlphabet[byte % 32]).join('');
@@ -352,7 +353,7 @@ async function ownerMetrics(db, plan, activities) {
     WHERE users.admin = 0 ORDER BY lastLogin DESC, users.username`,
   now, now - 7 * daySeconds, utcDay(now - 6 * daySeconds)).all();
   const completions = new Map();
-  const [{ results: work }, { results: events }, { results: study }] = await Promise.all([
+  const [{ results: work }, { results: events }, { results: study }, { results: struggles }, { results: helpRequests }] = await Promise.all([
     query(db, `SELECT work.user_id, work.activity, work.status FROM work
       JOIN users ON users.id = work.user_id WHERE users.admin = 0 AND work.status IN ('passed','recorded')`).all(),
     query(db, `SELECT date(occurred_at, 'unixepoch') AS date, kind, COUNT(*) AS total
@@ -362,6 +363,14 @@ async function ownerMetrics(db, plan, activities) {
     query(db, `SELECT day AS date, COUNT(*) AS total FROM learning_days
       JOIN users ON users.id = learning_days.user_id
       WHERE users.admin = 0 AND day BETWEEN ? AND ? GROUP BY day`, utcDay(trendStart), utcDay(now)).all(),
+    query(db, `SELECT f.activity, COUNT(*) AS learners, SUM(f.failures) AS failures,
+      SUM(CASE WHEN w.status IN ('passed','recorded') THEN 0 ELSE 1 END) AS unsolved
+    FROM exercise_failures f JOIN users ON users.id = f.user_id
+    LEFT JOIN work w ON w.user_id = f.user_id AND w.activity = f.activity
+    WHERE users.admin = 0 GROUP BY f.activity ORDER BY unsolved DESC, learners DESC, failures DESC LIMIT 15`).all(),
+    query(db, `SELECT h.id, users.username, h.activity, h.message, h.code, h.created_at AS createdAt
+    FROM help_requests h JOIN users ON users.id = h.user_id
+    WHERE h.resolved = 0 AND users.admin = 0 ORDER BY h.created_at DESC, h.id DESC LIMIT 50`).all(),
   ]);
   for (const { user_id, activity, status } of work) {
     const kind = activities.get(activity);
@@ -407,7 +416,7 @@ async function ownerMetrics(db, plan, activities) {
     activeThisWeek: results.filter(learner => learner.active).length,
     totalSignIns: learners.reduce((total, learner) => total + learner.signIns, 0),
     certificatesIssued: learners.filter(learner => learner.certified).length,
-    learners, trend, lessons,
+    learners, trend, lessons, struggles, helpRequests,
   };
 }
 
@@ -459,7 +468,7 @@ async function getApi(path, db, user, plan, activities, params) {
 
 async function postApi(path, request, env, user, session, activities, plan, addressHeader) {
   if (!['/api/login', '/api/signup', '/api/recover', '/api/logout', '/api/profile', '/api/avatar', '/api/password',
-    '/api/recovery-code', '/api/owner-reset', '/api/certificate', '/api/save', '/api/import'].includes(path)) {
+    '/api/recovery-code', '/api/owner-reset', '/api/owner-resolve', '/api/attempt', '/api/help', '/api/certificate', '/api/save', '/api/import'].includes(path)) {
     throw new RequestError(404, 'Page not found.');
   }
   const db = env.DB;
@@ -517,6 +526,31 @@ async function postApi(path, request, env, user, session, activities, plan, addr
     const code = recoveryCode();
     await (await saveRecovery(db, user.id, 'code', code)).run();
     return json({ ok: true, recoveryCode: code });
+  }
+  if (path === '/api/owner-resolve') {
+    requireUser(user, true);
+    if (!Number.isInteger(data.id)) throw new RequestError(400, 'Choose a help request.');
+    await query(db, 'UPDATE help_requests SET resolved = 1 WHERE id = ?', data.id).run();
+    return json({ ok: true });
+  }
+  if (path === '/api/attempt' || path === '/api/help') {
+    const { activity } = data;
+    if (activities.get(activity) !== 'python') throw new RequestError(400, 'Unknown activity.');
+    if (path === '/api/attempt') {
+      // Counts wrong answers until the exercise is solved. The code itself is not stored.
+      await query(db, `INSERT INTO exercise_failures(user_id,activity) SELECT ?, ? WHERE NOT EXISTS (
+          SELECT 1 FROM work WHERE user_id = ? AND activity = ? AND status = 'passed')
+        ON CONFLICT(user_id,activity) DO UPDATE SET failures = min(failures + 1, 1000)`, user.id, activity, user.id, activity).run();
+      return json({ ok: true });
+    }
+    const { message, code = '' } = data;
+    if (typeof message !== 'string' || !message.trim() || message.length > 1000) throw new RequestError(400, 'Describe what’s confusing in up to 1,000 characters.');
+    if (typeof code !== 'string' || code.length > 24000) throw new RequestError(400, 'The code is too long to send.');
+    const now = epoch();
+    const recent = await query(db, 'SELECT COUNT(*) AS total FROM help_requests WHERE user_id = ? AND created_at > ?', user.id, now - daySeconds).first('total');
+    if (Number(recent) >= helpRequestsPerDay) throw new RequestError(429, 'You’ve sent a lot of notes today. Try again tomorrow.');
+    await query(db, 'INSERT INTO help_requests(user_id,activity,message,code,created_at) VALUES (?,?,?,?,?)', user.id, activity, message.trim(), code, now).run();
+    return json({ ok: true });
   }
   if (path === '/api/owner-reset') {
     requireUser(user, true);

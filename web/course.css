@@ -87,6 +87,11 @@
 .task-steps li[data-state=fail]{border-color:#e2b8a3;background:#fdf4ef}
 .task-steps li[data-state=fail] .step-mark{background:#b0512f;color:white}.task-steps li[data-state=fail] .step-mark::before{content:'✗'}
 .step-feedback{color:#8a3a1f;font-size:.9rem}.step-feedback:empty{display:none}
+.error-help{margin:10px 0 0;padding:.8rem .95rem;border:1px solid #e6cf9a;border-left:4px solid #c08a1e;border-radius:8px;background:#fdf8ea}
+.error-help p{margin:.3rem 0 .4rem}
+.error-help code{font:.88em var(--mono);background:#f5ebcf;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.stuck textarea{width:100%;resize:vertical}
+.stuck .muted{font-size:.88rem}
 .solution{margin-top:10px}
 .code-view{margin:10px 0;padding:13px 15px;border-radius:8px;background:var(--dark);color:#edf6e9;overflow:auto;font:.86rem/1.6 var(--mono)}
 /* step through */

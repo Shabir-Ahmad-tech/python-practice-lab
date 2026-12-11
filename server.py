@@ -28,6 +28,7 @@ SESSION_AGE = 30 * 24 * 3600
 STATE_ACTIVITY = '0:state'   # one JSON record per learner: daily goal, XP history, review schedule, placement
 STATIC = {'/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css',
           '/learning.css': 'learning.css', '/course.css': 'course.css', '/course.js': 'course.js', '/stepper.js': 'stepper.js',
+          '/errors.js': 'errors.js',
           '/runner.html': 'runner.html',
           '/runner.js': 'runner.js', '/python-worker.js': 'python-worker.js'}
 
@@ -94,6 +95,18 @@ CREATE TABLE IF NOT EXISTS account_recovery (
     expires INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY(user_id, kind)
 );
+CREATE TABLE IF NOT EXISTS exercise_failures (
+    user_id INTEGER NOT NULL REFERENCES users(id), activity TEXT NOT NULL,
+    failures INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY(user_id, activity)
+);
+CREATE TABLE IF NOT EXISTS help_requests (
+    id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), activity TEXT NOT NULL,
+    message TEXT NOT NULL, code TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL,
+    resolved INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS help_requests_open ON help_requests(resolved, created_at);
+CREATE INDEX IF NOT EXISTS help_requests_by_account ON help_requests(user_id, created_at);
 '''
 
 
@@ -153,6 +166,7 @@ def token_digest(token):
 # safely. The alphabet leaves out letters that are easily mistaken for digits.
 RECOVERY_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 RESET_LINK_SECONDS = 24 * 3600
+HELP_REQUESTS_PER_DAY = 20
 
 
 def recovery_code():
@@ -601,6 +615,18 @@ class Handler(BaseHTTPRequestHandler):
                                        'startedDayNumbers': started, 'finalProjectComplete': final_project in activities,
                                        'certificateIssuedAt': row['certificate_at'], 'hasAvatar': bool(row['has_avatar'])})
         totals['trend'] = self.owner_trend(db, today)
+        totals['struggles'] = [dict(row) for row in db.execute("""
+            SELECT f.activity, COUNT(*) AS learners, SUM(f.failures) AS failures,
+              SUM(CASE WHEN w.status IN ('passed','recorded') THEN 0 ELSE 1 END) AS unsolved
+            FROM exercise_failures f JOIN users ON users.id = f.user_id
+            LEFT JOIN work w ON w.user_id = f.user_id AND w.activity = f.activity
+            WHERE users.admin = 0 GROUP BY f.activity ORDER BY unsolved DESC, learners DESC, failures DESC LIMIT 15
+        """)]
+        totals['helpRequests'] = [dict(row) for row in db.execute("""
+            SELECT h.id, users.username, h.activity, h.message, h.code, h.created_at AS createdAt
+            FROM help_requests h JOIN users ON users.id = h.user_id
+            WHERE h.resolved = 0 AND users.admin = 0 ORDER BY h.created_at DESC, h.id DESC LIMIT 50
+        """)]
         return totals
 
     @staticmethod
@@ -655,7 +681,7 @@ class Handler(BaseHTTPRequestHandler):
                 db.execute('DELETE FROM sessions WHERE token = ?', (session,))
             return {'ok': True}, ''
         if path not in ('/api/profile', '/api/avatar', '/api/password', '/api/recovery-code', '/api/owner-reset',
-                        '/api/certificate', '/api/save', '/api/import'):
+                        '/api/owner-resolve', '/api/attempt', '/api/help', '/api/certificate', '/api/save', '/api/import'):
             raise RequestError(404, 'Page not found.')
         self.require(user)
         if path == '/api/profile':
@@ -693,6 +719,26 @@ class Handler(BaseHTTPRequestHandler):
                 raise RequestError(404, 'Page not found.')
             self.confirm_password(user, data.get('currentPassword'))
             return {'ok': True, 'recoveryCode': save_recovery(db, user['id'])}, None
+        if path == '/api/owner-resolve':
+            self.require(user, admin=True)
+            if type(data.get('id')) is not int:
+                raise RequestError(400, 'Choose a help request.')
+            db.execute('UPDATE help_requests SET resolved = 1 WHERE id = ?', (data['id'],))
+            return {'ok': True}, None
+        if path in ('/api/attempt', '/api/help'):
+            activity = data.get('activity')
+            if not isinstance(activity, str) or self.server.activities.get(activity) != 'python':
+                raise RequestError(400, 'Unknown activity.')
+            if path == '/api/attempt':
+                # Counts wrong answers until the exercise is solved. The code itself is not stored.
+                db.execute("""
+                    INSERT INTO exercise_failures(user_id,activity) SELECT ?, ? WHERE NOT EXISTS (
+                        SELECT 1 FROM work WHERE user_id = ? AND activity = ? AND status = 'passed')
+                    ON CONFLICT(user_id,activity) DO UPDATE SET failures = min(failures + 1, 1000)
+                """, (user['id'], activity, user['id'], activity))
+            else:
+                self.ask_for_help(db, user, activity, data)
+            return {'ok': True}, None
         if path == '/api/owner-reset':
             self.require(user, admin=True)
             username = data.get('username')
@@ -711,6 +757,21 @@ class Handler(BaseHTTPRequestHandler):
         for record in records:
             self.save_work(db, user, path, record)
         return {'ok': True}, None
+
+    @staticmethod
+    def ask_for_help(db, user, activity, data):
+        message, code = data.get('message'), data.get('code', '')
+        if not isinstance(message, str) or not message.strip() or len(message) > 1000:
+            raise RequestError(400, 'Describe what’s confusing in up to 1,000 characters.')
+        if not isinstance(code, str) or len(code) > 24000:
+            raise RequestError(400, 'The code is too long to send.')
+        now = int(time.time())
+        recent = db.execute('SELECT count(*) FROM help_requests WHERE user_id = ? AND created_at > ?',
+                            (user['id'], now - 86400)).fetchone()[0]
+        if recent >= HELP_REQUESTS_PER_DAY:
+            raise RequestError(429, 'You’ve sent a lot of notes today. Try again tomorrow.')
+        db.execute('INSERT INTO help_requests(user_id,activity,message,code,created_at) VALUES (?,?,?,?,?)',
+                   (user['id'], activity, message.strip(), code, now))
 
     def confirm_password(self, user, password):
         """A stolen session must not be enough to change how an account is protected,

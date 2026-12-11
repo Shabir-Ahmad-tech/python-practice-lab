@@ -96,7 +96,7 @@ Finish every required exercise in the three core paths, including the capstone p
 
 The lab uses SQLite locally. Run `python -B server.py --admin <username>` and choose a password if you are setting up a new owner account. Sign in as the owner and open **Owner dashboard** for learner activity and progress. To configure email sign-in and rotate the existing owner password locally, run `python -B server.py --owner-email <email>` and enter the password at the prompt.
 
-The dashboard shows 14 days of activity, participation and completion for each lesson, individual learner progress, and a CSV export of the filtered learner list. Sign-in, signup, and completion events appear from the reporting update onward. Existing lesson progress and study streaks carry forward.
+The dashboard shows notes from learners who pressed **I’m stuck**, the exercises learners get wrong most, 14 days of activity, participation and completion for each lesson, individual learner progress, and a CSV export of the filtered learner list. Sign-in, signup, and completion events appear from the reporting update onward. Existing lesson progress and study streaks carry forward.
 
 To copy the local database while the lab is running, use `python -B server.py --backup practice-backup.sqlite3`. Choose a new filename for each backup. You can open a backup with `python -B server.py --database practice-backup.sqlite3`.
 
@@ -125,6 +125,7 @@ The owner dashboard shows account and progress summaries. A date of birth is vis
 
 - Local checks · `python -B -m unittest discover -s .`
 - Browser checks · `python -B browser_check.py` with Chrome and Playwright
+- Error explanations · `node --test test_errors.mjs`
 - Sites Worker · `node build_site.mjs` and `node --test test_site.mjs` with Node 22 or later
 - Vercel checks · `npm run test:vercel`
 - Verify and rebuild the course · `npm run build:curriculum` (needs Matplotlib and Beautiful Soup)

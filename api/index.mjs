@@ -6,7 +6,7 @@ import { dbAdapter, openDatabase } from '../vercel/database.mjs';
 
 const worker = createSiteWorker(catalog, {}, 'X-Forwarded-For', lessons, quizzes);
 const actions = new Set(['me', 'work', 'owner', 'owner-picture', 'catalog', 'lesson', 'certificate', 'profile', 'avatar', 'password',
-  'login', 'signup', 'recover', 'recovery-code', 'owner-reset', 'logout', 'save', 'import', 'quiz']);
+  'login', 'signup', 'recover', 'recovery-code', 'owner-reset', 'owner-resolve', 'attempt', 'help', 'logout', 'save', 'import', 'quiz']);
 export function createVercelApi(env, connect = openDatabase) {
   let database;
   return { async fetch(request) {
