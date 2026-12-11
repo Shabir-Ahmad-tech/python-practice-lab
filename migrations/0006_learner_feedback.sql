@@ -4,7 +4,6 @@ CREATE TABLE IF NOT EXISTS exercise_failures (
     failures INTEGER NOT NULL DEFAULT 1,
     PRIMARY KEY(user_id, activity)
 );
---> statement-breakpoint
 CREATE TABLE IF NOT EXISTS help_requests (
     id INTEGER PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id),
@@ -14,7 +13,5 @@ CREATE TABLE IF NOT EXISTS help_requests (
     created_at INTEGER NOT NULL,
     resolved INTEGER NOT NULL DEFAULT 0
 );
---> statement-breakpoint
 CREATE INDEX IF NOT EXISTS help_requests_open ON help_requests(resolved, created_at);
---> statement-breakpoint
 CREATE INDEX IF NOT EXISTS help_requests_by_account ON help_requests(user_id, created_at);

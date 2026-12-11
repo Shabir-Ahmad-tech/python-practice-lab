@@ -13,7 +13,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-CATALOG = Path(__file__).resolve().parents[1] / 'catalog.json'
+LESSONS = Path(__file__).resolve().parents[1] / 'lessons.json'
 HEADERS = {'User-Agent': 'Mozilla/5.0 (curriculum link check)'}
 
 
@@ -38,8 +38,8 @@ def check(url):
 
 
 def main():
-    catalog = json.loads(CATALOG.read_text(encoding='utf-8'))
-    urls = sorted({resource['url'] for lesson in catalog['lessons'] for resource in lesson.get('resources', [])
+    lessons = json.loads(LESSONS.read_text(encoding='utf-8'))
+    urls = sorted({resource['url'] for item in lessons.values() for resource in item['lesson']['resources']
                    if '/results?search_query=' not in resource['url']})
     with ThreadPoolExecutor(10) as pool:
         results = list(pool.map(check, urls))

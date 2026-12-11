@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cleanError, explainError } from './web/errors.js';
+import { cleanError, explainError } from '../web/errors.js';
 
 // Messages exactly as Python 3.13 reports them in the browser.
 const report = (line, message) => `PythonError: Traceback (most recent call last):

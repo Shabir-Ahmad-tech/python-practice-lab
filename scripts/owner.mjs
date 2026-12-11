@@ -3,8 +3,8 @@
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { pathToFileURL } from 'node:url';
-import { passwordHash } from '../site_worker.mjs';
-import { openDatabase, setupDatabase } from './database.mjs';
+import { openDatabase, setupDatabase, statement } from '../backend/database.mjs';
+import { checkNewPassword, checkUsername, passwordHash } from '../backend/security.mjs';
 
 export async function currentOwner(client) {
   const { rows } = await client.execute('SELECT username FROM users WHERE admin = 1');
@@ -14,19 +14,17 @@ export async function currentOwner(client) {
 // Makes `username` the only owner. An existing learner keeps their progress, a previous owner
 // becomes an ordinary learner, and both are signed out everywhere.
 export async function setOwner(client, username, password) {
-  if (!/^[a-zA-Z0-9_.-]{3,30}$/.test(username)) {
-    throw new Error('Use 3–30 letters, numbers, dots, hyphens, or underscores for the username.');
-  }
-  if (password.length < 10 || password.length > 128 || !password.trim()) throw new Error('Use a password with 10–128 characters.');
+  checkUsername(username);
+  checkNewPassword(password);
   const affected = '(SELECT id FROM users WHERE admin = 1 OR username = ?)';
   await client.batch([
-    { sql: `DELETE FROM sessions WHERE user_id IN ${affected}`, args: [username] },
-    { sql: `DELETE FROM account_recovery WHERE user_id IN ${affected}`, args: [username] },
+    statement(`DELETE FROM sessions WHERE user_id IN ${affected}`, username),
+    statement(`DELETE FROM account_recovery WHERE user_id IN ${affected}`, username),
     // The sign-in email belongs to the previous owner, so a new owner starts without one.
-    { sql: 'UPDATE account_details SET email = NULL WHERE user_id IN (SELECT id FROM users WHERE admin = 1 AND username <> ?)', args: [username] },
-    { sql: 'UPDATE users SET admin = 0 WHERE admin = 1 AND username <> ?', args: [username] },
-    { sql: `INSERT INTO users (username,password,admin) VALUES (?,?,1)
-      ON CONFLICT(username) DO UPDATE SET password = excluded.password, admin = 1`, args: [username, await passwordHash(password)] },
+    statement('UPDATE account_details SET email = NULL WHERE user_id IN (SELECT id FROM users WHERE admin = 1 AND username <> ?)', username),
+    statement('UPDATE users SET admin = 0 WHERE admin = 1 AND username <> ?', username),
+    statement(`INSERT INTO users(username,password,admin) VALUES (?,?,1)
+      ON CONFLICT(username) DO UPDATE SET password = excluded.password, admin = 1`, username, await passwordHash(password)),
   ], 'write');
 }
 

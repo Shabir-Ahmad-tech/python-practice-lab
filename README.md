@@ -121,13 +121,26 @@ The owner dashboard shows account and progress summaries. A date of birth is vis
 </details>
 
 <details>
+<summary>How the code is organised</summary>
+
+| Folder | What it does |
+| --- | --- |
+| `web/` | The pages. `app.js` picks a page for each address; every other file has one job, named in its first line. |
+| `api/`, `backend/` | The hosted server on Vercel. `backend/app.mjs` lists every API address and who may use it. |
+| `server.py` | The same API for running the lab on your own computer with only Python. Change both together. |
+| `migrations/` | The database tables, used by both servers. Add a new numbered file to change them. |
+| `curriculum/` | The lessons in `author/`, and the JSON files built from them. |
+| `scripts/` | `npm run db:setup` and `npm run owner`. |
+| `tests/` | Every test. |
+
+</details>
+
+<details>
 <summary>Tests and builds</summary>
 
-- Local checks · `python -B -m unittest discover -s .`
-- Browser checks · `python -B browser_check.py` with Chrome and Playwright
-- Error explanations and page counting · `node --test test_errors.mjs test_analytics.mjs`
-- Sites Worker · `node build_site.mjs` and `node --test test_site.mjs` with Node 22 or later
-- Vercel checks · `npm run test:vercel`
+- Hosted server, error explanations, and page counting · `npm test`
+- Local server and course content · `python -B -m unittest discover -s tests`
+- The whole site in Chrome · `python -B tests/browser_check.py` (needs Playwright)
 - Verify and rebuild the course · `npm run build:curriculum` (needs Matplotlib and Beautiful Soup)
 - Check the free resource links · `python -B curriculum/author/check_links.py`
 

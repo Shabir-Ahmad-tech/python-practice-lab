@@ -389,8 +389,7 @@ os.fsync(2)
       for (const [name, contents] of Object.entries(data.files || {})) {
         runtime.FS.writeFile(name, contents);
       }
-      const inputs = data.input ? data.input.split('\n') : [];
-      runtime.setStdin({ stdin: () => inputs.shift() ?? null, isatty: false });
+      runtime.setStdin({ stdin: () => null, isatty: false });   // lessons never ask for typed input
       runtime.setStdout({ batched: append });
       runtime.setStderr({ batched: append });
       globals = runtime.runPython("{'__name__': '__main__'}");

@@ -20,11 +20,6 @@ if not errorlevel 1 (
     goto finished
 )
 
-if exist "..\..\.venv\Scripts\python.exe" (
-    "..\..\.venv\Scripts\python.exe" -B server.py --open-browser
-    goto finished
-)
-
 echo Python 3.8 or newer is needed to start Python Practice Lab.
 echo Install Python from https://www.python.org/downloads/ and try again.
 pause

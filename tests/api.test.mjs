@@ -1,88 +1,82 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import worker from './dist/server/index.js';
-import { createSiteWorker, passwordHash } from './site_worker.mjs';
+import { createApi } from '../api/index.mjs';
+import { certificatePlan, lessonPlan } from '../backend/course.mjs';
+import { openDatabase, setupDatabase } from '../backend/database.mjs';
+import { currentOwner, setOwner } from '../scripts/owner.mjs';
 
-const catalogData = JSON.parse(readFileSync(new URL('./curriculum/catalog.json', import.meta.url), 'utf8'));
+const catalogData = JSON.parse(await readFile(new URL('../curriculum/catalog.json', import.meta.url), 'utf8'));
 const freeLesson = catalogData.lessons.findLast(lesson => lesson.free).day;
 const lockedLesson = catalogData.lessons.find(lesson => !lesson.free).day;
 const freeQuiz = catalogData.chapters[0].quiz;
 const lockedQuiz = catalogData.chapters.at(-1).quiz;
 const quizLength = 10;
+const password = 'test-password-123';
+const origin = 'https://practice.example';
+const configured = { TURSO_DATABASE_URL: ':memory:', TURSO_AUTH_TOKEN: 'local-test' };
 
-function database() {
-  const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(readFileSync(new URL('./drizzle/0000_practice_lab.sql', import.meta.url), 'utf8'));
-  sqlite.exec("INSERT INTO users (id,username,password,joined) VALUES (900,'legacy','unneeded',1)");
-  sqlite.exec("INSERT INTO work (user_id,activity,draft,status,class_status) VALUES (900,'1:ex-1','legacy draft','passed','passed')");
-  for (const file of ['0001_learner_accounts.sql', '0002_account_details.sql', '0003_owner_reporting.sql', '0004_quiz_results.sql', '0005_account_recovery.sql', '0006_learner_feedback.sql']) {
-    const upgrade = readFileSync(new URL('./drizzle/' + file, import.meta.url), 'utf8');
-    sqlite.exec(upgrade);
-    sqlite.exec(upgrade);
-  }
-  assert.equal(sqlite.prepare('SELECT draft FROM work WHERE user_id=900').get().draft, 'legacy draft');
-  return {
-    prepare(sql) {
-      return { bind(...values) {
-        const statement = sqlite.prepare(sql);
-        return {
-          first: async field => {
-            const row = statement.get(...values);
-            return row && field ? row[field] : row ?? null;
-          },
-          run: async () => statement.run(...values),
-          all: async () => ({ results: statement.all(...values) }),
-        };
-      } };
-    },
-    async batch(statements) {
-      sqlite.exec('BEGIN');
-      try {
-        for (const statement of statements) await statement.run();
-        sqlite.exec('COMMIT');
-      } catch (error) {
-        sqlite.exec('ROLLBACK');
-        throw error;
-      }
-    },
-  };
+// A site with its own empty database. `api` sends one request and returns the parsed answer.
+async function site(t) {
+  const database = openDatabase(configured);
+  t.after(() => database.close());
+  await setupDatabase(database);
+  const server = createApi(configured, () => database);
+  return { database, server, api: apiClient(server) };
 }
 
-// The owner is never created over the web, so tests add the account to the database directly.
-async function addOwner(env, api, password) {
-  await env.DB.prepare("INSERT INTO users (username,password,admin) VALUES ('owner',?,1)").bind(await passwordHash(password)).run();
+const apiClient = server => async (path, body, cookie, headers = {}) => {
+  const response = await server.fetch(new Request(`${origin}/api/${path}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '192.0.2.1', ...(cookie ? { Cookie: cookie } : {}), ...headers },
+  }));
+  return { status: response.status, data: await response.json(), cookie: response.headers.get('Set-Cookie')?.split(';')[0] };
+};
+
+// The owner is never created over the web.
+async function addOwner({ database, api }) {
+  await setOwner(database, 'owner', password);
   return api('login', { username: 'owner', password });
 }
 
-function apiClient(site, env) {
-  const origin = 'https://practice.example';
-  return async (path, body, cookie, headers = {}) => {
-    const request = new Request(`${origin}/api/${path}`, {
-      method: body === undefined ? 'GET' : 'POST',
-      body: body === undefined ? undefined : JSON.stringify(body),
-      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.1', ...(cookie ? { Cookie: cookie } : {}), ...headers },
-    });
-    const response = await site.fetch(request, env);
-    return { status: response.status, data: await response.json(), cookie: response.headers.get('Set-Cookie')?.split(';')[0] };
-  };
-}
+test('Guests can study before a database is connected', async () => {
+  const server = createApi({});
+  const api = apiClient(server);
+  assert.deepEqual((await api('me')).data, { user: null });
+  assert.equal((await api('catalog')).data.lessons.length, catalogData.lessons.length);
+  assert.equal((await api(`lesson?day=${freeLesson}`)).data.lesson.day, freeLesson);
+  assert.equal((await api(`lesson?day=${lockedLesson}`)).status, 401);
+  assert.equal((await api('signup', {})).status, 503);
+  // Vercel passes the action as a parameter.
+  const rewritten = await server.fetch(new Request(`${origin}/api/index?labAction=lesson&day=${freeLesson}`));
+  assert.equal((await rewritten.json()).lesson.day, freeLesson);
+});
 
-test('Hosted site gates lessons and keeps personal details out of the owner dashboard', async () => {
-  const env = { DB: database() };
-  const api = apiClient(worker, env);
-  const guest = apiClient(worker, {});
-  const password = 'test-password-123';
-  const catalog = await guest('catalog');
+test('Setting up the database again keeps what older versions saved', async t => {
+  const { database, api } = await site(t);
+  await database.execute("INSERT INTO users(id,username,password,joined) VALUES (900,'legacy','unneeded',1)");
+  await database.execute("INSERT INTO work(user_id,activity,draft,status,class_status) VALUES (900,'1:ex-1','legacy draft','passed','passed')");
+  await setupDatabase(database);
+  assert.equal((await database.execute('SELECT draft FROM work WHERE user_id = 900')).rows[0].draft, 'legacy draft');
+  const owner = await addOwner({ database, api });
+  const report = (await api('owner', undefined, owner.cookie)).data;
+  assert.equal(report.learners[0].createdAt, null);
+  assert.deepEqual(report.learners[0].startedDayNumbers, [1]);
+  assert.deepEqual(report.lessons[0], { day: 1, started: 1, completed: 0 });
+});
+
+test('Hosted site gates lessons and keeps personal details out of the owner dashboard', async t => {
+  const { database, server, api } = await site(t);
+  const catalog = await api('catalog');
   assert.equal(catalog.status, 200);
   assert.equal(catalog.data.lessons.length, catalogData.lessons.length);
   assert.equal(catalog.data.lessons.some(lesson => 'cards' in lesson || lesson.tasks.some(task => 'starter' in task)), false);
-  assert.equal((await guest(`lesson?day=${freeLesson}`)).data.lesson.day, freeLesson);
-  assert.equal((await guest(`lesson?day=${lockedLesson}`)).status, 401);
+  assert.equal((await api(`lesson?day=${freeLesson}`)).data.lesson.day, freeLesson);
+  assert.equal((await api(`lesson?day=${lockedLesson}`)).status, 401);
   // Shared content may be cached and revalidated; anything behind sign-in must never be.
   for (const path of ['catalog', `lesson?day=${freeLesson}`]) {
-    const read = headers => worker.fetch(new Request('https://practice.example/api/' + path, { headers }), {});
+    const read = headers => server.fetch(new Request('https://practice.example/api/' + path, { headers }));
     const response = await read({});
     assert.match(response.headers.get('Cache-Control'), /^public, max-age=0/);
     assert.equal((await read({ 'If-None-Match': `W/${response.headers.get('ETag')}` })).status, 304);
@@ -91,11 +85,8 @@ test('Hosted site gates lessons and keeps personal details out of the owner dash
   assert.equal((await api(`lesson?day=${lockedLesson}`)).status, 401);
   assert.equal((await api('lesson?day=9999')).status, 404);
   assert.equal((await api('owner')).status, 401);
-  for (const asset of ['/catalog.json', '/quizzes.json', '/lessons.json', '/curriculum/lessons.json']) {
-    assert.equal((await worker.fetch(new Request('https://practice.example' + asset), env)).status, 404);
-  }
   assert.equal((await api('owner-setup', { code: 'any', username: 'owner', password })).status, 404);
-  const owner = await addOwner(env, api, password);
+  const owner = await addOwner({ database, api });
   assert.equal(owner.status, 200);
   assert.equal((await api('profile', { displayName: '', birthDate: '', ownerEmail: 'owner@example.com' }, owner.cookie)).status, 200);
   assert.equal((await api('login', { username: 'OWNER@example.com', password })).status, 200);
@@ -105,15 +96,15 @@ test('Hosted site gates lessons and keeps personal details out of the owner dash
   assert.equal(peer.status, 200);
   assert.equal((await api(`lesson?day=${lockedLesson}`, undefined, student.cookie)).data.lesson.day, lockedLesson);
   for (const path of ['me', `lesson?day=${lockedLesson}`]) {
-    const response = await worker.fetch(new Request('https://practice.example/api/' + path, { headers: { Cookie: student.cookie } }), env);
+    const response = await server.fetch(new Request('https://practice.example/api/' + path, { headers: { Cookie: student.cookie } }));
     assert.equal(response.headers.get('Cache-Control'), 'no-store');
   }
   assert.deepEqual((await api('me', undefined, student.cookie)).data.work, {});
   assert.deepEqual((await api('owner', undefined, student.cookie)).data, (await api('no-such-page', undefined, student.cookie)).data);
-  const quiz = await guest(`quiz?day=${freeQuiz}`);
+  const quiz = await api(`quiz?day=${freeQuiz}`);
   assert.equal(quiz.data.questions.length, quizLength);
   assert.ok(quiz.data.questions.every(question => !Object.hasOwn(question, 'correct')));
-  assert.equal((await guest(`quiz?day=${lockedQuiz}`)).status, 401);
+  assert.equal((await api(`quiz?day=${lockedQuiz}`)).status, 401);
   const firstAttempt = await api(`quiz?day=${lockedQuiz}`, { answers: Array(quizLength).fill(0) }, student.cookie);
   assert.equal(firstAttempt.status, 200);
   assert.equal(firstAttempt.data.record.bestScore, firstAttempt.data.score);
@@ -138,7 +129,7 @@ test('Hosted site gates lessons and keeps personal details out of the owner dash
   assert.equal('avatar' in learnerWithAvatar, false);
   assert.equal((await api('owner-picture?username=student', undefined, student.cookie)).status, 404);
   const request = new Request('https://practice.example/api/owner-picture?username=student', { headers: { Cookie: owner.cookie } });
-  const image = await worker.fetch(request, env);
+  const image = await server.fetch(request);
   assert.equal(image.headers.get('Content-Type'), 'image/jpeg');
   assert.deepEqual(new Uint8Array(await image.arrayBuffer()), new Uint8Array([255, 216, 255, 255, 217]));
   assert.equal((await api('avatar', { avatar: '' }, student.cookie)).status, 200);
@@ -151,11 +142,11 @@ test('Hosted site gates lessons and keeps personal details out of the owner dash
   me = (await api('me', undefined, student.cookie)).data.user;
   assert.equal(me.currentStreak, 1);
   assert.equal(me.longestStreak, 1);
-  assert.deepEqual((await api('work', undefined, peer.cookie)).data, {});
+  assert.deepEqual((await api('me', undefined, peer.cookie)).data.work, {});
   assert.equal((await api('save', { activity: '3:ex-1', draft: 'foreign origin' }, student.cookie, { Origin: 'https://elsewhere.example' })).status, 403);
   const second = await api('login', { username: 'student', password });
   const snapshot = (await api('owner', undefined, owner.cookie)).data;
-  assert.equal(snapshot.totalAccounts, 3);
+  assert.equal(snapshot.totalAccounts, 2);
   assert.equal(snapshot.signedInAccounts, 2);
   assert.equal(snapshot.activeThisWeek, 2);
   assert.equal(snapshot.totalSignIns, 3);
@@ -172,10 +163,6 @@ test('Hosted site gates lessons and keeps personal details out of the owner dash
   assert.equal(learner.certificateIssuedAt, null);
   assert.ok(learner.createdAt > 0);
   assert.match(learner.lastStudyDay, /^\d{4}-\d{2}-\d{2}$/);
-  const legacy = snapshot.learners.find(item => item.username === 'legacy');
-  assert.equal(legacy.createdAt, null);
-  assert.deepEqual(legacy.startedDayNumbers, [1]);
-  assert.deepEqual(snapshot.lessons[0], { day: 1, started: 1, completed: 0 });
   assert.equal(snapshot.trend.length, 14);
   const trendSum = metric => snapshot.trend.reduce((sum, entry) => sum + entry[metric], 0);
   assert.equal(trendSum('signIns'), 3);
@@ -188,54 +175,41 @@ test('Hosted site gates lessons and keeps personal details out of the owner dash
   assert.equal((await api('me', undefined, second.cookie)).data.user, null);
   assert.ok((await api('me', undefined, student.cookie)).data.user);
   assert.equal((await api('login', { username: 'student', password: 'new-password-234' })).status, 200);
-  const sandbox = await worker.fetch(new Request('https://practice.example/runner.html?cache=0'), env);
-  assert.match(sandbox.headers.get('Content-Security-Policy'), /worker-src blob:/);
 });
 
-test('Certificates require all review activities and remain stable after issuing', async () => {
-  // Lesson 3 belongs to a specialization, and bonus exercises are optional: neither is needed.
-  const course = [1, 2, 3].map(day => ({
-    day, certificate: day < 3,
-    tasks: [...['ex-1', 'ex-2', 'ex-3'].map(id => ({ id, kind: 'python' })), { id: 'bonus-1', kind: 'python', optional: true }],
-  }));
-  const env = { DB: database() };
-  const api = apiClient(createSiteWorker({ lessons: course, finalProject: '2:ex-3' }), env);
-  const password = 'a-test-password';
-  const owner = await addOwner(env, api, password);
+test('Certificates need every core exercise and stay the same after issuing', async t => {
+  const { database, api } = await site(t);
+  const owner = await addOwner({ database, api });
   const learner = await api('signup', { username: 'learner', password });
   assert.equal((await api('certificate')).status, 401);
   assert.deepEqual((await api('certificate', undefined, learner.cookie)).data, { eligible: false, certificate: null });
   assert.equal((await api('profile', { displayName: 'Award Recipient', birthDate: '' }, learner.cookie)).status, 200);
-  for (const day of course.slice(0, 2)) {
-    for (const { id, optional } of day.tasks) {
-      if (optional || (day.day === 2 && id === 'ex-3')) continue;
-      assert.equal((await api('save', { activity: `${day.day}:${id}`, status: 'passed' }, learner.cookie)).status, 200);
-    }
-  }
+  // Everything in the plan except the last exercise. Bonus exercises and specializations are not in it.
+  const last = certificatePlan.at(-1);
+  await database.batch(certificatePlan.slice(0, -1).map(activity => ({
+    sql: "INSERT INTO work(user_id,activity,status) SELECT id, ?, 'passed' FROM users WHERE username = 'learner'", args: [activity],
+  })), 'write');
   assert.equal((await api('certificate', {}, learner.cookie)).status, 409);
-  assert.equal((await api('save', { activity: '2:ex-3', status: 'passed' }, learner.cookie)).status, 200);
+  assert.equal((await api('save', { activity: last, status: 'passed' }, learner.cookie)).status, 200);
   assert.deepEqual((await api('certificate', undefined, learner.cookie)).data, { eligible: true, certificate: null });
   const issued = await api('certificate', {}, learner.cookie);
-  assert.equal(issued.status, 200);
   assert.equal(issued.data.certificate.displayName, 'Award Recipient');
   assert.match(issued.data.certificate.code, /^PPL-[A-F0-9]{16}$/);
   assert.equal((await api('profile', { displayName: 'New Name', birthDate: '' }, learner.cookie)).status, 200);
   assert.deepEqual((await api('certificate', {}, learner.cookie)).data, issued.data);
   const stats = (await api('owner', undefined, owner.cookie)).data;
   assert.equal(stats.certificatesIssued, 1);
-  const report = stats.learners.find(item => item.username === 'learner');
-  assert.equal(report.completedDays, 2);
-  assert.deepEqual(report.completedDayNumbers, [1, 2]);
-  assert.deepEqual(report.startedDayNumbers, [1, 2]);
-  assert.equal(report.completedActivities, 6);
+  const days = lessonPlan.filter(lesson => lesson.certificate).map(lesson => lesson.day);
+  const [report] = stats.learners;
+  assert.deepEqual(report.completedDayNumbers, days);
+  assert.deepEqual(report.startedDayNumbers, days);
+  assert.equal(report.completedActivities, certificatePlan.length);
   assert.equal(report.finalProjectComplete, true);
   assert.equal(report.certificateIssuedAt, issued.data.certificate.issuedAt);
 });
 
-test('Hosted sign-in: one answer for mismatches, per-account throttle, and sign-out that always works', async () => {
-  const env = { DB: database() };
-  const api = apiClient(createSiteWorker(catalogData), env);
-  const password = 'test-password-123';
+test('Hosted sign-in: one answer for mismatches, per-account throttle, and sign-out that always works', async t => {
+  const { database, server, api } = await site(t);
   const learner = await api('signup', { username: '  learner ', password });
   assert.equal(learner.status, 200);
   assert.equal((await api('login', { username: 'LEARNER', password })).status, 200);
@@ -244,12 +218,12 @@ test('Hosted sign-in: one answer for mismatches, per-account throttle, and sign-
   assert.equal((await api('signup', { username: 'spaces', password: ' '.repeat(12) })).status, 400);
 
   for (let attempt = 1; attempt < 8; attempt++) {
-    assert.equal((await api('login', { username: 'learner', password: 'wrong-password' }, '', { 'CF-Connecting-IP': `198.51.100.${attempt}` })).status, 401);
+    assert.equal((await api('login', { username: 'learner', password: 'wrong-password' }, '', { 'X-Forwarded-For': `198.51.100.${attempt}` })).status, 401);
   }
-  const locked = await api('login', { username: 'learner', password }, '', { 'CF-Connecting-IP': '203.0.113.9' });
+  const locked = await api('login', { username: 'learner', password }, '', { 'X-Forwarded-For': '203.0.113.9' });
   assert.equal(locked.status, 429);
 
-  const expired = await api('work', undefined, 'pythonlab=' + 'a'.repeat(64));
+  const expired = await api('certificate', undefined, 'pythonlab=' + 'a'.repeat(64));
   assert.equal(expired.status, 401);
   assert.equal(expired.data.code, 'signin_required');
   assert.match(expired.cookie, /^pythonlab=$/);
@@ -259,22 +233,20 @@ test('Hosted sign-in: one answer for mismatches, per-account throttle, and sign-
   assert.equal((await api('logout', {})).status, 200);
 });
 
-test('Recovery codes and reset links work once, expire, and never unlock the owner account', async () => {
-  const env = { DB: database() };
-  const api = apiClient(createSiteWorker(catalogData), env);
-  const password = 'test-password-123';
+test('Recovery codes and reset links work once, expire, and never unlock the owner account', async t => {
+  const { database, server, api } = await site(t);
   // Each call comes from its own address, so the per-address limit stays out of the way.
   let address = 0;
   const recover = (username, code, newPassword = 'recovered-password') =>
-    api('recover', { username, code, newPassword }, '', { 'CF-Connecting-IP': `198.51.100.${++address}` });
-  const owner = await addOwner(env, api, password);
+    api('recover', { username, code, newPassword }, '', { 'X-Forwarded-For': `198.51.100.${++address}` });
+  const owner = await addOwner({ database, api });
   const learner = await api('signup', { username: 'learner', password, admin: 1 });
   await api('signup', { username: 'other', password });
   const first = learner.data.recoveryCode;
   const me = (await api('me', undefined, learner.cookie)).data.user;
-  assert.equal(me.admin, 0);
+  assert.equal(me.admin, false);
   assert.equal(me.hasRecoveryCode, true);
-  const stored = (await env.DB.prepare('SELECT token FROM account_recovery').bind().all()).results;
+  const stored = (await database.execute('SELECT token FROM account_recovery')).rows;
   assert.ok(stored.every(row => /^[a-f0-9]{64}$/.test(row.token)));
 
   assert.equal((await recover('learner', 'AAAA-AAAA-AAAA-AAAA-AAAA')).status, 401);
@@ -293,7 +265,7 @@ test('Recovery codes and reset links work once, expire, and never unlock the own
   assert.equal((await api('owner-reset', { username: 'owner' }, owner.cookie)).status, 404);
   assert.equal((await api('recovery-code', { currentPassword: password }, owner.cookie)).status, 404);
   const link = (await api('owner-reset', { username: 'learner' }, owner.cookie)).data;
-  await env.DB.prepare("UPDATE account_recovery SET expires = 1 WHERE kind = 'reset'").bind().run();
+  await database.execute("UPDATE account_recovery SET expires = 1 WHERE kind = 'reset'");
   assert.equal((await recover('learner', link.code)).status, 401);
   const fresh = (await api('owner-reset', { username: 'learner' }, owner.cookie)).data;
   const reset = await recover('learner', fresh.code, 'password-from-link');
@@ -308,11 +280,9 @@ test('Recovery codes and reset links work once, expire, and never unlock the own
   assert.equal((await recover('learner', changed.data.recoveryCode)).status, 200);
 });
 
-test('Help requests and hard exercises reach the owner only', async () => {
-  const env = { DB: database() };
-  const api = apiClient(createSiteWorker(catalogData), env);
-  const password = 'test-password-123';
-  const owner = await addOwner(env, api, password);
+test('Help requests and hard exercises reach the owner only', async t => {
+  const { database, server, api } = await site(t);
+  const owner = await addOwner({ database, api });
   const learner = await api('signup', { username: 'learner', password });
   const peer = await api('signup', { username: 'peer', password });
   const activity = '1:ex-1';
@@ -332,4 +302,23 @@ test('Help requests and hard exercises reach the owner only', async () => {
   assert.equal((await api('owner-resolve', { id }, learner.cookie)).status, 404);
   assert.equal((await api('owner-resolve', { id }, owner.cookie)).status, 200);
   assert.equal((await api('owner', undefined, owner.cookie)).data.helpRequests.length, 19);
+});
+
+test('Taking ownership back keeps progress and locks out the old owner', async t => {
+  const { database, api } = await site(t);
+  const owner = await addOwner({ database, api });
+  const student = await api('signup', { username: 'student', password });
+  await api('save', { activity: '1:ex-1', status: 'passed' }, student.cookie);
+  await assert.rejects(setOwner(database, 'x', password), /3–30/);
+  await assert.rejects(setOwner(database, 'owner', 'short'), /10–128/);
+  await api('profile', { displayName: '', birthDate: '', ownerEmail: 'old@example.com' }, owner.cookie);
+  await setOwner(database, 'Student', 'replacement-password');
+  assert.equal(await currentOwner(database), 'student');
+  assert.equal((await api('me', undefined, owner.cookie)).data.user, null);
+  assert.equal((await api('login', { username: 'old@example.com', password })).status, 401);
+  const former = await api('login', { username: 'owner', password });
+  assert.equal((await api('owner', undefined, former.cookie)).status, 404);
+  const taken = await api('login', { username: 'student', password: 'replacement-password' });
+  assert.equal((await api('owner', undefined, taken.cookie)).status, 200);
+  assert.equal((await api('me', undefined, taken.cookie)).data.work['1:ex-1'].status, 'passed');
 });

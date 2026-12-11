@@ -1,8 +1,9 @@
-﻿"""Browser smoke check. Requires Playwright and Chrome."""
+"""Browser smoke check. Requires Playwright and Chrome."""
 
 import argparse
 import json
 import sqlite3
+import sys
 import threading
 from contextlib import closing
 from pathlib import Path
@@ -10,9 +11,11 @@ from tempfile import TemporaryDirectory
 
 from playwright.sync_api import expect, sync_playwright
 
-from server import make_server, provision_admin
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from server import make_server, provision_admin  # noqa: E402
 
-CURRICULUM = Path(__file__).resolve().parent / 'curriculum'
+CURRICULUM = ROOT / 'curriculum'
 CATALOG = json.loads((CURRICULUM / 'catalog.json').read_text(encoding='utf-8'))
 LESSONS = json.loads((CURRICULUM / 'lessons.json').read_text(encoding='utf-8'))
 PASSWORD = 'browser-test-password'
@@ -186,6 +189,17 @@ def check(page, base, skip_python, screenshots):
         page.goto(base + '/#lesson/1/0', wait_until='domcontentloaded')
         page.locator('#steps').click()
         expect(page.locator('.step-count')).to_be_visible(timeout=30000)
+
+    # A right answer earns XP and is scheduled for review. Both must be saved.
+    day, index, card_info = next(
+        (day, index, item) for day, record in LESSONS.items()
+        for index, item in enumerate(record['lesson']['cards']) if item['type'] == 'predict')
+    page.goto(base + f'/#lesson/{day}/{index}', wait_until='domcontentloaded')
+    page.locator(f'[data-choice="{card_info["correct"]}"]').click()
+    expect(page.locator('#explanation')).to_contain_text('Correct')
+    page.wait_for_timeout(1000)   # the learner record is saved in the background
+    saved = json.loads(page.evaluate("fetch('/api/me').then(response => response.json())")['work']['0:state']['draft'])
+    assert sum(saved['xp'].values()) >= 10 and f'{day}:{card_info["id"]}' in saved['review'], saved
 
     page.goto(base + '/#certificate', wait_until='domcontentloaded')
     expect(page.get_by_role('heading', name='Certificate progress')).to_be_visible()

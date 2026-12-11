@@ -36,7 +36,7 @@ warnings.filterwarnings('ignore')
 
 sys.path.insert(0, str(HERE / "content"))
 from content import EXTRAS, PATHS, PLACEMENT  # noqa: E402
-from dsl import RESOURCE_KINDS  # noqa: E402
+from dsl import C, RESOURCE_KINDS  # noqa: E402
 
 FREE_CHAPTERS = 2          # guests can study the first two chapters
 QUIZ_BASE = 100            # chapter quizzes are stored under IDs above this
@@ -166,9 +166,9 @@ def compile_extras(source, label, packages):
         if not extra_page['heading'] or not extra_page['text']:
             raise AuthoringError(f'{label} page {index} needs a heading and text')
         page_packages = sorted({*packages, *extra_page['packages']})
-        _, output = run(extra_page['example'], f'{label} page {index}')
+        run(extra_page['example'], f'{label} page {index}')
         cards.append({'type': 'concept', 'heading': extra_page['heading'], 'text': extra_page['text'],
-                      'code': extra_page['example'], 'output': output, 'packages': page_packages})
+                      'code': extra_page['example'], 'packages': page_packages})
     resources = list(item['resources'])
     kinds = {resource['kind'] for resource in resources}
     if not {'video', 'docs'} <= kinds:
@@ -301,7 +301,6 @@ def main():
     ids = PermanentIds()
     number = 0
     chapter_number = 0
-    certificate_tasks = []
     seen_titles = set()
     used_titles = set()
     for path in PATHS:
@@ -330,34 +329,33 @@ def main():
                     raise AuthoringError(f'{label} needs goals, a concept, and exercises')
                 slots = Slots(f'lesson-{number}')
                 packages = source['packages']
-                _, example_output = run(source['example'], label + ' example')
+                run(source['example'], label + ' example')
                 extra_cards, resources = compile_extras(source, label, packages)
                 used_titles.add(source['title'])
                 cards = [{'type': 'concept', 'heading': 'Learn', 'text': source['concept'], 'code': source['example'],
-                          'output': example_output, 'packages': packages}, *extra_cards]
+                          'packages': packages}, *extra_cards]
                 tasks = []
                 for index, item in enumerate(source['exercises'], 1):
                     exercise = compile_exercise(item, f'{label} exercise {index}', slots, packages)
                     exercise['id'] = f'ex-{index}'
                     cards.append(exercise)
-                    tasks.append({'id': exercise['id'], 'kind': 'python', 'title': exercise['title'], 'type': exercise['type']})
+                    tasks.append({'id': exercise['id'], 'title': exercise['title'], 'type': exercise['type']})
                 for index, item in enumerate(source['bonus'], 1):
                     exercise = compile_exercise(item, f'{label} bonus {index}', slots, packages)
                     exercise['id'] = f'bonus-{index}'
                     exercise['optional'] = True
                     cards.append(exercise)
-                    tasks.append({'id': exercise['id'], 'kind': 'python', 'title': exercise['title'],
+                    tasks.append({'id': exercise['id'], 'title': exercise['title'],
                                   'type': exercise['type'], 'optional': True})
                 free = current_chapter is not None and current_chapter <= FREE_CHAPTERS
                 summary = {'day': lesson_id, 'number': number, 'title': source['title'], 'path': path['id'], 'chapter': current_chapter,
-                           'level': path['level'], 'minutes': source['minutes'] + 3 * len(extra_cards), 'goals': source['goals'],
-                           'learn': len(cards) - len(tasks), 'resources': resources,
-                           'free': free, 'project': bool(source.get('project')), 'tasks': tasks}
+                           'minutes': source['minutes'] + 3 * len(extra_cards), 'goals': source['goals'],
+                           'learn': len(cards) - len(tasks), 'free': free, 'tasks': tasks}
                 if path['kind'] == 'core':
                     summary['certificate'] = True
-                    certificate_tasks += [f"{lesson_id}:{task['id']}" for task in tasks if not task.get('optional')]
                 catalog['lessons'].append(summary)
-                lessons[str(lesson_id)] = {'lesson': {**summary, 'cards': cards}}
+                # The catalog has everything shown before a lesson opens. This is loaded when it does.
+                lessons[str(lesson_id)] = {'lesson': {'day': lesson_id, 'free': free, 'resources': resources, 'cards': cards}}
                 lesson_ids.append(lesson_id)
             if is_project:
                 project_id = lesson_ids[0]
@@ -396,20 +394,14 @@ def main():
         raise AuthoringError(f'EXTRAS has entries for lessons that do not exist: {sorted(unused)}')
     core_projects = [path['project'] for path in catalog['paths'] if path['kind'] == 'core']
     catalog['finalProject'] = f'{core_projects[-1]}:ex-1'
-    catalog['certificateTasks'] = len(certificate_tasks)
     ids.save()
     write('catalog.json', catalog)
     write('lessons.json', lessons)
     write('quizzes.json', quizzes)
-    exercises = sum(len(item['lesson']['tasks']) for item in lessons.values())
+    exercises = sum(len(lesson['tasks']) for lesson in catalog['lessons'])
     print(f"Verified {len(catalog['paths'])} paths, {len(catalog['chapters'])} chapters, {number} lessons, "
           f"{exercises} exercises, {sum(len(q['questions']) for q in quizzes.values())} quiz questions, "
           f"and {len(catalog['placement'])} placement questions.")
-
-
-def C(text):
-    from textwrap import dedent
-    return dedent(text).strip('\n')
 
 
 def write(name, data):

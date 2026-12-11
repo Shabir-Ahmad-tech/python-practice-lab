@@ -1,5 +1,6 @@
-﻿import json
+import json
 import sqlite3
+import sys
 import threading
 import unittest
 from contextlib import closing
@@ -10,9 +11,10 @@ from tempfile import TemporaryDirectory
 from urllib.error import HTTPError
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 
-from server import backup_database, configure_owner_login, make_server, provision_admin
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from server import backup_database, configure_owner_login, make_server, provision_admin  # noqa: E402
 
-ROOT = Path(__file__).parent
 CATALOG = json.loads((ROOT / 'curriculum/catalog.json').read_text(encoding='utf-8'))
 LESSONS = json.loads((ROOT / 'curriculum/lessons.json').read_text(encoding='utf-8'))
 QUIZZES = json.loads((ROOT / 'curriculum/quizzes.json').read_text(encoding='utf-8'))
@@ -68,15 +70,18 @@ class CourseTest(unittest.TestCase):
                   for day in [*(day for number in path['chapters'] for day in CATALOG['chapters'][number - 1]['lessons']),
                               path['project']]]
         self.assertEqual(listed, [lesson['day'] for lesson in COURSE])
+        projects = {path['project'] for path in CATALOG['paths']}
         for summary in COURSE:
             with self.subTest(lesson=summary['title']):
-                self.assertTrue(summary['goals'] and summary['minutes'] and summary['resources'])
+                lesson = LESSONS[str(summary['day'])]['lesson']
+                self.assertTrue(summary['goals'] and summary['minutes'] and lesson['resources'])
+                self.assertEqual(lesson['free'], summary['free'])
                 # The public catalog never carries starters, solutions, or answers.
                 self.assertNotIn('cards', summary)
-                self.assertTrue(all(set(task) <= {'id', 'kind', 'title', 'type', 'optional'} for task in summary['tasks']))
-                cards = LESSONS[str(summary['day'])]['lesson']['cards']
+                self.assertTrue(all(set(task) <= {'id', 'title', 'type', 'optional'} for task in summary['tasks']))
+                cards = lesson['cards']
                 self.assertEqual([card['id'] for card in cards if 'id' in card], [task['id'] for task in summary['tasks']])
-                self.assertGreaterEqual(sum(card['type'] == 'concept' for card in cards), 1 if summary['project'] else 3)
+                self.assertGreaterEqual(sum(card['type'] == 'concept' for card in cards), 1 if summary['day'] in projects else 3)
                 self.assertTrue(all(card['solution'] and card['expected'] is not None
                                     for card in cards if card['type'] in ('code', 'blanks', 'fix', 'order')))
         # The certificate covers the core paths and ends with the last core project.
@@ -191,7 +196,7 @@ class LearningApiTest(unittest.TestCase):
         self.sign_up(self.learner)
         state = json.dumps({'placed': [101, 102]})
         self.assertEqual(self.api(self.learner, 'save', {'activity': '0:state', 'draft': state})[0], 200)
-        self.assertEqual(self.api(self.learner, 'work')[1]['0:state']['draft'], state)
+        self.assertEqual(self.api(self.learner, 'me')[1]['work']['0:state']['draft'], state)
         self.assertEqual(self.api(self.learner, 'save', {'activity': '0:state', 'draft': state, 'status': 'passed'})[0], 400)
         self.assertEqual(self.api(self.learner, 'me')[1]['user']['currentStreak'], 0)
 
@@ -303,7 +308,7 @@ class LearningApiTest(unittest.TestCase):
         self.sign_up(self.learner)
         with closing(sqlite3.connect(self.database)) as db, db:
             db.execute('UPDATE sessions SET expires = 0')
-        status, body = self.api(self.learner, 'work')
+        status, body = self.api(self.learner, 'certificate')
         self.assertEqual((status, body.get('code')), (401, 'signin_required'))
         self.assertEqual(self.api(self.learner, 'logout', {}), (200, {'ok': True}))
         self.assertEqual(self.api(self.peer, 'logout', {}), (200, {'ok': True}))
@@ -408,7 +413,6 @@ class LearningApiTest(unittest.TestCase):
         self.assertEqual(self.api(self.learner, 'import', {'records': [{'activity': final, 'status': 'passed'}]})[0], 403)
         self.assertEqual(self.api(self.learner, 'import', {'records': [{'activity': '1:ex-1', 'status': 'passed'}]})[0], 200)
         tasks = [activity for lesson in COURSE if lesson.get('certificate') for activity in required(lesson)]
-        self.assertEqual(len(tasks), CATALOG['certificateTasks'])
         for activity in tasks:
             if activity != final:
                 self.assertEqual(self.api(self.learner, 'save', {'activity': activity, 'draft': 'Verified sample', 'status': 'passed'})[0], 200)
@@ -420,7 +424,7 @@ class LearningApiTest(unittest.TestCase):
         self.assertEqual(result['certificate'], self.api(self.learner, 'certificate', {})[1]['certificate'])
         self.sign_up(self.peer, 'peer')
         self.assertIsNone(self.api(self.peer, 'certificate')[1]['certificate'])
-        self.assertEqual(self.api(self.peer, 'work')[1], {})
+        self.assertEqual(self.api(self.peer, 'me')[1]['work'], {})
 
 
 if __name__ == '__main__':

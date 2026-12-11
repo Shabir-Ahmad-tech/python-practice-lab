@@ -1,4 +1,4 @@
-import { openDatabase, setupDatabase } from './database.mjs';
+import { openDatabase, setupDatabase } from '../backend/database.mjs';
 
 const database = openDatabase(process.env);
 try {

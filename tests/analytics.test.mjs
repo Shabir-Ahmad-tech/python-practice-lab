@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { pageFor, speedReport, withoutPrivateParts } from './web/analytics.js';
+import { pageFor, speedReport, withoutPrivateParts } from '../web/analytics.js';
 
 test('Pages are counted by name, and private pages are never reported', () => {
   assert.deepEqual(pageFor(''), { path: '/', route: '/' });
