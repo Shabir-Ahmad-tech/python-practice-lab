@@ -134,10 +134,13 @@ export function createCourse(lab) {
     if (user && !user.admin && !passed(summary, card.id)) api('attempt', { activity: summary.day + ':' + card.id }).catch(() => {});
   }
 
-  const stuckForm = () => !lab.user() || lab.user().admin ? '' : `<details class="hint stuck"><summary>I’m stuck</summary>
-    <form id="stuck-form"><label class="field">What’s confusing?<textarea name="message" required maxlength="1000" rows="3"></textarea></label>
+  const stuckForm = () => `<details class="hint stuck"><summary>I’m stuck</summary>${stuckContent()}</details>`;
+
+  const stuckContent = () => !lab.user() ? `<p><a href="#account">Sign in or create a free account</a> to send a note about what’s confusing.</p>`
+    : lab.user().admin ? `<p>Learners can send you a note from here. Their notes appear in your <a href="#owner">owner dashboard</a>.</p>`
+    : `<form id="stuck-form"><label class="field">What’s confusing?<textarea name="message" required maxlength="1000" rows="3"></textarea></label>
       <p class="muted">Your username, your note, and any code you’ve written here go to the person who runs this course. You won’t get a reply on this page, but it helps them fix the lesson.</p>
-      <button class="button">Send note</button><p class="banner" role="status" id="stuck-status"></p></form></details>`;
+      <button class="button">Send note</button><p class="banner" role="status" id="stuck-status"></p></form>`;
 
   function bindStuck(summary, card) {
     bind('#stuck-form', 'submit', async event => {

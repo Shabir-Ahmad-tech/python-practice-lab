@@ -236,6 +236,14 @@ def check_owner(page, base, screenshots, skip_python):
     return page.locator('#owner-reset-link').input_value()
 
 
+def check_stuck_note(page, base, text):
+    """Guests and the owner see the button too, with an explanation instead of the form."""
+    page.goto(base + '/#lesson/1/3', wait_until='domcontentloaded')
+    page.get_by_text('I’m stuck').click()
+    expect(page.locator('.stuck')).to_contain_text(text)
+    expect(page.locator('#stuck-form')).to_have_count(0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--skip-python', action='store_true')
@@ -249,8 +257,11 @@ def main():
             browser = playwright.chromium.launch(channel='chrome', headless=True)
             base = f'http://127.0.0.1:{server.server_port}'
             check(browser.new_page(viewport={'width': 1440, 'height': 900}), base, args.skip_python, args.screenshots)
+            check_stuck_note(browser.new_page(), base, 'create a free account')
             check_recovery(browser.new_page(viewport={'width': 1440, 'height': 900}), base, server.database, args.screenshots)
-            link = check_owner(browser.new_page(viewport={'width': 1440, 'height': 900}), base, args.screenshots, args.skip_python)
+            owner_page = browser.new_page(viewport={'width': 1440, 'height': 900})
+            link = check_owner(owner_page, base, args.screenshots, args.skip_python)
+            check_stuck_note(owner_page, base, 'Learners can send you a note')
             open_reset_link(browser.new_page(), link, args.screenshots)
             browser.close()
             print('Browser checks passed.' + (' Python runtime skipped.' if args.skip_python else ''))
