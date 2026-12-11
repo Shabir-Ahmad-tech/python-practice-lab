@@ -1,3 +1,4 @@
+import { countPage } from './analytics.js';
 import { createCourse } from './course.js';
 
 const main = document.querySelector('#main');
@@ -956,6 +957,7 @@ function render() {
   const id = ++renderId;
   cancel('Run stopped when you left the page.');
   const destination = location.hash;
+  countPage();
   const [page, first, second] = destination.slice(1).split('/');
   if (page === 'lesson' && /^[0-9]+$/.test(first)) void learning.showLesson(id, first, second);
   else if (page === 'path') learning.showPath(first);

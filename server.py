@@ -28,7 +28,7 @@ SESSION_AGE = 30 * 24 * 3600
 STATE_ACTIVITY = '0:state'   # one JSON record per learner: daily goal, XP history, review schedule, placement
 STATIC = {'/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css',
           '/learning.css': 'learning.css', '/course.css': 'course.css', '/course.js': 'course.js', '/stepper.js': 'stepper.js',
-          '/errors.js': 'errors.js',
+          '/errors.js': 'errors.js', '/analytics.js': 'analytics.js',
           '/runner.html': 'runner.html',
           '/runner.js': 'runner.js', '/python-worker.js': 'python-worker.js'}
 

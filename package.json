@@ -13,6 +13,7 @@
     "test:vercel": "node --test vercel/api.test.mjs"
   },
   "dependencies": {
-    "@libsql/client": "0.18.0"
+    "@libsql/client": "0.18.0",
+    "@vercel/analytics": "^2.0.1"
   }
 }

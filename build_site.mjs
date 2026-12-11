@@ -6,7 +6,7 @@ const files = {
   '/app.js': ['app.js', 'application/javascript'],
   '/learning.css': ['learning.css', 'text/css'], '/course.css': ['course.css', 'text/css'],
   '/course.js': ['course.js', 'application/javascript'], '/stepper.js': ['stepper.js', 'application/javascript'],
-  '/errors.js': ['errors.js', 'application/javascript'],
+  '/errors.js': ['errors.js', 'application/javascript'], '/analytics.js': ['analytics.js', 'application/javascript'],
   '/runner.html': ['runner.html', 'text/html'], '/runner.js': ['runner.js', 'application/javascript'],
   '/python-worker.js': ['python-worker.js', 'application/javascript'],
 };

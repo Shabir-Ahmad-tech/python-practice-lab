@@ -125,7 +125,7 @@ The owner dashboard shows account and progress summaries. A date of birth is vis
 
 - Local checks · `python -B -m unittest discover -s .`
 - Browser checks · `python -B browser_check.py` with Chrome and Playwright
-- Error explanations · `node --test test_errors.mjs`
+- Error explanations and page counting · `node --test test_errors.mjs test_analytics.mjs`
 - Sites Worker · `node build_site.mjs` and `node --test test_site.mjs` with Node 22 or later
 - Vercel checks · `npm run test:vercel`
 - Verify and rebuild the course · `npm run build:curriculum` (needs Matplotlib and Beautiful Soup)
